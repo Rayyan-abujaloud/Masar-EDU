@@ -1,0 +1,46 @@
+/* Phase 02.1: scoped to chapter pages only. */
+.read:has(.lesson-workspace){max-width:1120px;margin-inline:auto}
+.lesson-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,215px);align-items:start;gap:clamp(16px,2.5vw,32px)}
+.lesson-main,.lesson-rail{min-width:0}
+.lesson-rail{position:sticky;top:calc(var(--bar) + 16px);align-self:start;border-inline-start:1px solid var(--border);padding-inline-start:16px;max-height:calc(100dvh - var(--bar) - 36px);overflow:auto;scrollbar-width:thin}
+.lesson-rail h2{font-size:.83rem;line-height:1.5;color:var(--muted);font-weight:600;margin:0 0 10px}
+.lesson-rail h2:not(:first-child){margin-top:20px}
+.lesson-chapters,.lesson-outline,[data-saved-lessons]{display:grid;gap:3px}
+.lesson-chapters a,.lesson-outline a,[data-saved-lessons] a{display:flex;align-items:baseline;gap:8px;padding:7px 8px;font-size:.84rem;color:var(--muted);border-radius:5px;text-decoration:none;overflow-wrap:anywhere}
+.lesson-chapters a[aria-current=page]{background:#292536;color:var(--accent);box-shadow:inset 2px 0 var(--accent)}
+.lesson-chapters a:hover,.lesson-outline a:hover,[data-saved-lessons] a:hover{background:var(--panel);color:var(--text)}
+.lesson-chapters [data-completion]{flex:none;font:12px var(--mono);color:var(--muted)}
+.lesson-chapters [data-completion].done{color:#4ebd91}
+.lesson-rail-progress{border-top:1px solid var(--border);padding-top:14px;margin-top:12px;color:var(--muted)}
+.lesson-rail-progress .progress-line{margin-top:6px}
+.lesson-workspace [id]{scroll-margin-top:calc(var(--bar) + 18px)}
+.lesson-main .lesson-section{padding-block:18px 24px}
+.lesson-main .lesson-section h2{margin-top:0;font-size:1.35rem}
+.lesson-main .lesson-section h3{margin-top:24px}
+.lesson-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lesson-toolbar{padding-bottom:16px;border-bottom:1px solid var(--border)}
+.lesson-button{font-size:.85rem;min-height:34px;padding:6px 11px}
+.lesson-button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.lesson-actions [role=status]{font-size:.8rem;color:var(--muted)}
+.lesson-main .codebox{box-shadow:none;border-radius:7px}
+.lesson-main .editor-head{justify-content:flex-start}
+.lesson-main .editor-head button{margin-inline-start:auto}
+.lesson-copy{font:12px var(--mono);border:1px solid var(--border);border-radius:4px;background:transparent;color:var(--text);padding:4px 8px;cursor:pointer}
+.lesson-main .lesson-output figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lesson-trap{border-inline-start:3px solid #ddb66b;background:#25231f;padding:14px 16px;margin-block:24px;color:#ddb66b}
+.lesson-trap p{margin:5px 0 0}
+.lesson-check,.lesson-notes{border-top:1px solid var(--border);padding-top:10px;margin-top:26px}
+.lesson-check h2,.lesson-notes h2{font-size:1.25rem}
+.lesson-main .lesson-hint{font-size:.85rem;color:var(--muted)}
+.lesson-check fieldset{padding:0;background:none;border:0;margin:14px 0}
+.lesson-check legend{margin-bottom:12px;font-size:.95rem}
+.lesson-option{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:6px;cursor:pointer;overflow-wrap:anywhere;font-size:.9rem}
+.lesson-option:has(input:checked){border-color:var(--accent);background:#292536}
+.lesson-option input{accent-color:var(--accent);flex:none}
+.lesson-option.is-correct{border-color:#4ebd91}.lesson-option.is-wrong{border-color:#e57979}
+.lesson-main .lesson-feedback{margin-top:12px;color:#4ebd91}.lesson-main .lesson-feedback.wrong{color:#e57979}
+.lesson-notes label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.lesson-notes textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:112px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:12px;font:inherit;line-height:1.6;margin-bottom:10px}
+.lesson-workspace :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lesson-workspace [hidden]{display:none!important}
+@media(max-width:1050px){.lesson-workspace{grid-template-columns:minmax(0,1fr)}.lesson-rail{position:static;max-height:none;overflow:visible;border-inline-start:0;padding:12px 0 0;border-top:1px solid var(--border);grid-row:1}.lesson-rail-inner{display:block}.lesson-chapters{display:flex;overflow:auto;gap:4px;padding-bottom:6px}.lesson-chapters a{flex:0 0 auto;max-width:230px}.lesson-outline{display:flex;overflow:auto}.lesson-outline a{flex:0 0 auto}.lesson-rail h2:not(:first-child){margin-top:12px}[data-saved-lessons]{display:flex;flex-wrap:wrap}}
