@@ -25,7 +25,7 @@ const escape = text => String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':
 const fmt = text => escape(text).replace(/‹([^›]+)›/g, '<bdi dir="ltr" lang="en">$1</bdi>');
 
 const navItems = [
- ['الرئيسية','/','⌂','الرئيسية'],['المواد الدراسية','/courses/','▤','المواد'],['الاختبارات','/exam/','☷','الاختبارات'],['دفتر ملاحظاتي','/notebook/','▤','الدفتر'],['مراجعة الأخطاء','/review/','↻','المراجعة'],['تقدّمي','/progress/','▥','تقدّمي'],
+ ['الرئيسية','/','⌂','الرئيسية'],['المواد الدراسية','/courses/','▤','المواد'],['الاختبارات','/exam/','☷','الاختبارات'],['بيئة البرمجة','/studio/','⌘','Studio'],['دفتر ملاحظاتي','/notebook/','▤','الدفتر'],['مراجعة الأخطاء','/review/','↻','المراجعة'],['تقدّمي','/progress/','▥','تقدّمي'],
  ['الإشعارات','/notifications/','🔔︎','تنبيهات'],['حسابي','/account/','◎','حسابي'],['الإعدادات','/settings/','⚙','الإعدادات'],['حول المنصة','/about/','ⓘ','حول']
 ];
 const subjects = [
@@ -35,6 +35,7 @@ const subjects = [
 ];
 const catalog = [
  ...subjects.filter(subject=>subject.url).map(subject=>({title:subject.title,en:subject.english,url:subject.url,prefix:'مادة',released:true})),
+ {title:'بيئة البرمجة',en:'Masar Code Studio IDE Java Python SQL projects',url:'/studio/',prefix:'Masar EDU'},
  {title:'مراجعة الأخطاء',en:'Mistake Review weak topics spaced repetition',url:'/review/',prefix:'Masar EDU'},
  {title:'دفتر ملاحظاتي',en:'My Notebook notes bookmarks code snippets',url:'/notebook/',prefix:'Masar EDU'},
  {title:'الإشعارات',en:'Notifications',url:'/notifications/',prefix:'Masar EDU'},
@@ -134,6 +135,7 @@ const navIcons = {
  '/account/':'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
  '/settings/':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',
  '/about/':'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
+ '/studio/':'<path d="M4 5h16v14H4zM7 9l3 3-3 3m6 0h4"/>',
  '/labs/':'<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
 };
 const iconSvg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -148,7 +150,7 @@ function shell(route,title,body,tab='') {
  const inExams = route.startsWith('/exam/');
  const inCourse = [javaCourse,'/chapters/','/labs/','/keywords/'].some(prefix=>route.startsWith(prefix));
  const current = inExams ? '/exam/' : inCourse ? '/courses/' : route;
- const nav=navItems.map(([name,url,icon,compact],i)=>(i===0?'<p class="nav-section" data-en="Workspace">مساحة الدراسة</p>':i===7?'<hr><p class="nav-section" data-en="Preferences">التفضيلات</p>':'')+sidebarLink(name,url,icon,current===url,null,compact)).join('');
+ const nav=navItems.map(([name,url,icon,compact],i)=>(i===0?'<p class="nav-section" data-en="Workspace">مساحة الدراسة</p>':url==='/account/'?'<hr><p class="nav-section" data-en="Preferences">التفضيلات</p>':'')+sidebarLink(name,url,icon,current===url,null,compact)).join('');
  const explorer=inCourse?'<nav class="course-explorer" aria-label="محتوى مادة Java"><div class="side-head"><strong>محتوى مادة Java</strong></div>'
   +sidebarLink('الوحدات الدراسية',javaCourse,'▤',route===javaCourse,null,'الوحدات')
   +courseUnits.map(unit=>{
@@ -160,7 +162,7 @@ function shell(route,title,body,tab='') {
  const workspace=inCourse?'<div class="workspace"><span class="active">◫ '+escape(tab||'Course.java')+'</span><a class="path" href="/courses/">/ courses</a><a class="path" href="'+javaCourse+'">/ java</a><span class="status">Java Fundamentals</span></div>':'';
  const search='<button class="ghost" type="button" data-search dir="rtl" aria-label="بحث"><span class="search-symbol" aria-hidden="true">⌕</span><span>بحث</span><kbd class="search-key" dir="ltr">Ctrl K</kbd></button>';
  const aside='<aside class="side" id="sidebar"><div class="sidebar-inner">'+brand+'<button class="ghost sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="طي القائمة" title="طي القائمة">'+iconSvg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>')+'</button><nav aria-label="أقسام المنصة">'+nav+'</nav><div class="nav-search">'+search+'</div><button type="button" class="ghost language-switch" data-language-toggle lang="en">English</button>'+explorer+'</div></aside>';
- return '<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141519"><title>'+escape(title)+' | Masar EDU</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/learning.css"><script defer src="/catalog.js"></script><script defer src="/language.js"></script><script defer src="/review-store.js"></script><script defer src="/app.js"></script><script defer src="/study-time.js"></script><script defer src="/releases.js"></script>'+(route==='/'?'<script defer src="/welcome.js"></script><script defer src="/dashboard.js"></script>':'')+(/^\/chapters\/[1-7]\/$/.test(route)?'<link rel="stylesheet" href="/lesson-workspace.css"><script defer src="/lesson-workspace.js"></script>':'')+(route==='/review/'?'<link rel="stylesheet" href="/review.css"><script defer src="/review-questions.js"></script><script defer src="/review.js"></script>':'')+(route==='/notebook/'?'<link rel="stylesheet" href="/notebook.css"><script defer src="/notebook.js"></script>':'')+(route===trapRoute?'<link rel="stylesheet" href="/traps.css"><script defer src="/traps-data.js"></script><script defer src="/traps.js"></script>':'')+(route==='/progress/'?'<script defer src="/traps-progress.js"></script>':'')+(route===javaBank?'<script defer src="/bank-app.js"></script>':'')+(route.startsWith('/labs/')&&route!=='/labs/'?'<script defer src="/lab-app.js"></script>':'')+'</head><body class="approved'+(inCourse?' has-course':' platform')+'">'
+ return '<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141519"><title>'+escape(title)+' | Masar EDU</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/learning.css"><script defer src="/catalog.js"></script><script defer src="/language.js"></script><script defer src="/review-store.js"></script><script defer src="/app.js"></script><script defer src="/study-time.js"></script><script defer src="/releases.js"></script>'+(route==='/'?'<script defer src="/welcome.js"></script><script defer src="/dashboard.js"></script>':'')+(/^\/chapters\/[1-7]\/$/.test(route)?'<link rel="stylesheet" href="/lesson-workspace.css"><script defer src="/lesson-workspace.js"></script>':'')+(route==='/review/'?'<link rel="stylesheet" href="/review.css"><script defer src="/review-questions.js"></script><script defer src="/review.js"></script>':'')+(route==='/studio/'?'<link rel="stylesheet" href="/studio-vendor/codemirror.css"><link rel="stylesheet" href="/studio.css"><script defer src="/studio-vendor/codemirror.js"></script>'+['xml','javascript','css','htmlmixed','clike','python','sql','go','php','matchbrackets','closebrackets','searchcursor','dialog','search','show-hint','anyword-hint'].map(n=>'<script defer src="/studio-vendor/'+n+'.js"></script>').join('')+'<script defer src="/studio-languages.js"></script><script defer src="/studio.js"></script>':'')+(route==='/notebook/'?'<link rel="stylesheet" href="/notebook.css"><script defer src="/notebook.js"></script>':'')+(route===trapRoute?'<link rel="stylesheet" href="/traps.css"><script defer src="/traps-data.js"></script><script defer src="/traps.js"></script>':'')+(route==='/progress/'?'<script defer src="/traps-progress.js"></script>':'')+(route===javaBank?'<script defer src="/bank-app.js"></script>':'')+(route.startsWith('/labs/')&&route!=='/labs/'?'<script defer src="/lab-app.js"></script>':'')+'</head><body class="approved'+(inCourse?' has-course':' platform')+'">'
  +'<div class="layout approved-layout">'+aside+'<div class="approved-main">'+workspace+'<main id="main">'+body+'</main><footer class="signature" dir="rtl">صُمّمت هذه المنصّة من قبل ريان أبو جلود.</footer></div></div>'
  +'<dialog id="search-dialog" dir="rtl"><div class="dialog-top"><h2>البحث في المنصة</h2><form method="dialog"><button class="ghost">إغلاق</button></form></div><input type="search" id="search-input" placeholder="اسم مادة أو فصل أو مختبر" aria-label="عبارة البحث"><div id="search-results"></div></dialog></body></html>';
 }
@@ -345,5 +347,6 @@ fs.writeFileSync(path.join(root,'review-questions.js'),'window.masarReviewQuesti
 fs.writeFileSync(path.join(root,'traps-data.js'),'window.masarTraps = '+JSON.stringify(traps)+';\n');
 write(trapRoute,shell(trapRoute,'أفخاخ الامتحانات','<section id="traps-workspace" dir="rtl"></section>'));
 write('/review/',shell('/review/','مراجعة الأخطاء','<section id="review-workspace" dir="rtl"></section>'));
+write('/studio/',shell('/studio/','بيئة البرمجة','<section id="masar-studio" dir="ltr"></section>'));
 write('/notebook/',shell('/notebook/','دفتر ملاحظاتي','<section id="notebook" class="notebook" dir="rtl"></section>'));
 fs.writeFileSync(path.join(root,'catalog.js'),'window.courseCatalog = '+JSON.stringify(catalog)+';\n');
