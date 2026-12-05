@@ -23,7 +23,7 @@ const escape = text => String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':
 const fmt = text => escape(text).replace(/‹([^›]+)›/g, '<bdi dir="ltr" lang="en">$1</bdi>');
 
 const navItems = [
- ['الرئيسية','/','⌂','الرئيسية'],['المواد الدراسية','/courses/','▤','المواد'],['الاختبارات','/exam/','☷','الاختبارات'],['تقدّمي','/progress/','▥','تقدّمي'],
+ ['الرئيسية','/','⌂','الرئيسية'],['المواد الدراسية','/courses/','▤','المواد'],['الاختبارات','/exam/','☷','الاختبارات'],['دفتر ملاحظاتي','/notebook/','▤','الدفتر'],['تقدّمي','/progress/','▥','تقدّمي'],
  ['الإشعارات','/notifications/','🔔︎','تنبيهات'],['حسابي','/account/','◎','حسابي'],['الإعدادات','/settings/','⚙','الإعدادات'],['حول المنصة','/about/','ⓘ','حول']
 ];
 const subjects = [
@@ -33,6 +33,7 @@ const subjects = [
 ];
 const catalog = [
  ...subjects.filter(subject=>subject.url).map(subject=>({title:subject.title,en:subject.english,url:subject.url,prefix:'مادة',released:true})),
+ {title:'دفتر ملاحظاتي',en:'My Notebook notes bookmarks code snippets',url:'/notebook/',prefix:'Masar EDU'},
  {title:'الإشعارات',en:'Notifications',url:'/notifications/',prefix:'Masar EDU'},
  {title:'حسابي',en:'My account',url:'/account/',prefix:'الحساب'},
  {title:'الإعدادات',en:'Settings',url:'/settings/',prefix:'الحساب'},
@@ -122,6 +123,7 @@ const navIcons = {
  '/':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
  '/courses/':'<path d="M12 7c-3-3-7-3-10-2v14c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2zm0 0v14"/>',
  '/exam/':'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>',
+ '/notebook/':'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M3 7h4M3 12h4M3 17h4M12 8h5m-5 4h5"/>',
  '/progress/':'<path d="M3 3v18h18M8 16v-4m5 4V8m5 8V5"/>',
  '/notifications/':'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
  '/account/':'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
@@ -141,7 +143,7 @@ function shell(route,title,body,tab='') {
  const inExams = route.startsWith('/exam/');
  const inCourse = [javaCourse,'/chapters/','/labs/','/keywords/'].some(prefix=>route.startsWith(prefix));
  const current = inExams ? '/exam/' : inCourse ? '/courses/' : route;
- const nav=navItems.map(([name,url,icon,compact],i)=>(i===0?'<p class="nav-section" data-en="Workspace">مساحة الدراسة</p>':i===5?'<hr><p class="nav-section" data-en="Preferences">التفضيلات</p>':'')+sidebarLink(name,url,icon,current===url,null,compact)).join('');
+ const nav=navItems.map(([name,url,icon,compact],i)=>(i===0?'<p class="nav-section" data-en="Workspace">مساحة الدراسة</p>':i===6?'<hr><p class="nav-section" data-en="Preferences">التفضيلات</p>':'')+sidebarLink(name,url,icon,current===url,null,compact)).join('');
  const explorer=inCourse?'<nav class="course-explorer" aria-label="محتوى مادة Java"><div class="side-head"><strong>محتوى مادة Java</strong></div>'
   +sidebarLink('الوحدات الدراسية',javaCourse,'▤',route===javaCourse,null,'الوحدات')
   +courseUnits.map(unit=>{
@@ -153,7 +155,7 @@ function shell(route,title,body,tab='') {
  const workspace=inCourse?'<div class="workspace"><span class="active">◫ '+escape(tab||'Course.java')+'</span><a class="path" href="/courses/">/ courses</a><a class="path" href="'+javaCourse+'">/ java</a><span class="status">Java Fundamentals</span></div>':'';
  const search='<button class="ghost" type="button" data-search dir="rtl" aria-label="بحث"><span class="search-symbol" aria-hidden="true">⌕</span><span>بحث</span><kbd class="search-key" dir="ltr">Ctrl K</kbd></button>';
  const aside='<aside class="side" id="sidebar"><div class="sidebar-inner">'+brand+'<button class="ghost sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="طي القائمة" title="طي القائمة">'+iconSvg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>')+'</button><nav aria-label="أقسام المنصة">'+nav+'</nav><div class="nav-search">'+search+'</div><button type="button" class="ghost language-switch" data-language-toggle lang="en">English</button>'+explorer+'</div></aside>';
- return '<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141519"><title>'+escape(title)+' | Masar EDU</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/learning.css"><script defer src="/catalog.js"></script><script defer src="/language.js"></script><script defer src="/app.js"></script><script defer src="/study-time.js"></script><script defer src="/releases.js"></script>'+(route==='/'?'<script defer src="/welcome.js"></script><script defer src="/dashboard.js"></script>':'')+(/^\/chapters\/[1-7]\/$/.test(route)?'<link rel="stylesheet" href="/lesson-workspace.css"><script defer src="/lesson-workspace.js"></script>':'')+(route===javaBank?'<script defer src="/bank-app.js"></script>':'')+(route.startsWith('/labs/')&&route!=='/labs/'?'<script defer src="/lab-app.js"></script>':'')+'</head><body class="approved'+(inCourse?' has-course':' platform')+'">'
+ return '<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141519"><title>'+escape(title)+' | Masar EDU</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/learning.css"><script defer src="/catalog.js"></script><script defer src="/language.js"></script><script defer src="/app.js"></script><script defer src="/study-time.js"></script><script defer src="/releases.js"></script>'+(route==='/'?'<script defer src="/welcome.js"></script><script defer src="/dashboard.js"></script>':'')+(/^\/chapters\/[1-7]\/$/.test(route)?'<link rel="stylesheet" href="/lesson-workspace.css"><script defer src="/lesson-workspace.js"></script>':'')+(route==='/notebook/'?'<link rel="stylesheet" href="/notebook.css"><script defer src="/notebook.js"></script>':'')+(route===javaBank?'<script defer src="/bank-app.js"></script>':'')+(route.startsWith('/labs/')&&route!=='/labs/'?'<script defer src="/lab-app.js"></script>':'')+'</head><body class="approved'+(inCourse?' has-course':' platform')+'">'
  +'<div class="layout approved-layout">'+aside+'<div class="approved-main">'+workspace+'<main id="main">'+body+'</main><footer class="signature" dir="rtl">صُمّمت هذه المنصّة من قبل ريان أبو جلود.</footer></div></div>'
  +'<dialog id="search-dialog" dir="rtl"><div class="dialog-top"><h2>البحث في المنصة</h2><form method="dialog"><button class="ghost">إغلاق</button></form></div><input type="search" id="search-input" placeholder="اسم مادة أو فصل أو مختبر" aria-label="عبارة البحث"><div id="search-results"></div></dialog></body></html>';
 }
@@ -332,4 +334,5 @@ write('/settings/',shell('/settings/','الإعدادات',read('الإعداد�
 const released = subjects.filter(subject=>subject.url);
 const releaseList = released.map(subject=>'<li data-release="'+subject.url+'"><div><span class="release-unread" data-release-unread hidden>غير مقروء</span><h2 data-en="'+escape(subject.english)+'">'+subject.title+'</h2><p>مادة متاحة للدراسة.</p>'+duration(subject)+'</div><a class="button alt" data-release-link href="'+subject.url+'">عرض المادة</a></li>').join('');
 write('/notifications/',shell('/notifications/','الإشعارات',read('الإشعارات','','هنا تظهر الإعلانات عند فتح مادة جديدة.','<div class="release-actions"><button type="button" class="button alt" data-release-clear hidden>تحديد الكل كمقروء</button><p role="status" data-release-status hidden></p></div><ul class="release-list">'+releaseList+'</ul>',false)));
+write('/notebook/',shell('/notebook/','دفتر ملاحظاتي','<section id="notebook" class="notebook" dir="rtl"></section>'));
 fs.writeFileSync(path.join(root,'catalog.js'),'window.courseCatalog = '+JSON.stringify(catalog)+';\n');
