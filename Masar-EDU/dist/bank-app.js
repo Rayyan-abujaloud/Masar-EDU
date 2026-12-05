@@ -13,6 +13,7 @@
   const memoryKey = 'masar-java-bank-selection-v1';
   let matches = [];
   let index = 0;
+  let recorded = false;
 
   const normalize = string => string.replace(/\r\n?/g,'\n').trim().split('\n')
     .map(line => line.trim().replace(/[ \t]+/g,' ')).join('\n');
@@ -44,6 +45,7 @@
 
   function showQuestion(nextIndex) {
     index = nextIndex;
+    recorded = false;
     const question = matches[index];
     controls.picker.value = question.id;
     controls.meta.textContent = ui(chapterNames[question.chapter]) + ' · ' + ui(question.kind === 'trace' ? 'تتبّع الشيفرة' : 'فهم المفاهيم');
@@ -95,6 +97,7 @@
       ? normalize(controls.answer.value)
       : controls.choices.querySelector('input:checked')?.value;
     const correct = answer === (isTrace ? normalize(question.answer) : question.answer);
+    if(answer && !recorded){window.MasarReview?.record('bank:'+question.id,correct,'bank',answer);recorded=true;}
     controls.feedback.hidden = false;
     controls.feedback.classList.toggle('wrong',!correct);
     controls.result.textContent = ui(!answer ? 'أدخل إجابة أولًا.' : correct ? 'إجابة صحيحة.' : 'الإجابة تحتاج إلى مراجعة.');
@@ -124,6 +127,8 @@
   controls.previous.addEventListener('click',() => showQuestion(index - 1));
   controls.next.addEventListener('click',() => showQuestion(index + 1));
   controls.check.addEventListener('click',checkAnswer);
+  controls.choices.addEventListener('change',()=>{recorded=false;});
+  controls.answer.addEventListener('input',()=>{recorded=false;});
   controls.answer.addEventListener('keydown',event => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') checkAnswer();
   });
