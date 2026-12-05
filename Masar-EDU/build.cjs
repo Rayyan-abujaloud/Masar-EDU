@@ -1,0 +1,320 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, 'dist');
+const chapterNames = [
+ ['مقدمة في البرمجة','Computers, programs & Java'],
+ ['بنية برنامج Java','Syntax, identifiers & output'],
+ ['العمليات والتعبيرات','Operators & precedence'],
+ ['الإدخال والإخراج','Scanner & strings'],
+ ['الشروط واتخاذ القرار','if, switch & ternary'],
+ ['الحلقات والتكرار','while, for & nested loops'],
+ ['الدوال والكائنات','Methods, constructors & this']
+];
+const labNames = ['تشغيل أول برنامج','تنسيق المخرجات','العمليات والإسناد','قراءة بيانات الطالب','القرارات والقوائم','while و do-while','for والأنماط','الدوال وتطبيقاتها'];
+const chapter = n => '/chapters/' + n + '/';
+const lab = n => '/labs/' + n + '/';
+const javaCourse = '/courses/java/';
+const javaBank = '/exam/java/';
+const javaPractice = '/exam/java/practice/';
+const bank = require('./content/question-bank.json');
+const chapterMinutes = [25,30,35,40,50,55,65];
+const javaMinutes = chapterMinutes.reduce((total,minutes)=>total+minutes,0);
+const escape = text => String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt = text => escape(text).replace(/‹([^›]+)›/g, '<bdi dir="ltr" lang="en">$1</bdi>');
+
+const navItems = [
+ ['الرئيسية','/','⌂','الرئيسية'],['المواد الدراسية','/courses/','▤','المواد'],['الاختبارات','/exam/','☷','الاختبارات'],['تقدّمي','/progress/','▥','تقدّمي'],
+ ['الإشعارات','/notifications/','🔔︎','تنبيهات'],['حسابي','/account/','◎','حسابي'],['الإعدادات','/settings/','⚙','الإعدادات'],['حول المنصة','/about/','ⓘ','حول']
+];
+const subjects = [
+ {symbol:'{ }',title:'أساسيات البرمجة بلغة Java',english:'Java Programming Fundamentals',description:'من أول برنامج إلى الشروط والحلقات والدوال. 7 فصول و8 مختبرات وأسئلة امتحان باللغة الإنجليزية.',url:javaCourse,minutes:javaMinutes},
+ {symbol:'⌘',title:'أساسيات الشبكات',english:'Networking Fundamentals',description:'مفاهيم الشبكات، عناوين IP، وآلية نقل البيانات.'},
+ {symbol:'[ ]',title:'البرمجة كائنية التوجّه',english:'Object-Oriented Programming · OOP',description:'الأصناف والكائنات والوراثة وتعدد الأشكال.'}
+];
+const catalog = [
+ ...subjects.filter(subject=>subject.url).map(subject=>({title:subject.title,en:subject.english,url:subject.url,prefix:'مادة',released:true})),
+ {title:'الإشعارات',en:'Notifications',url:'/notifications/',prefix:'Masar EDU'},
+ {title:'حسابي',en:'My account',url:'/account/',prefix:'الحساب'},
+ {title:'الإعدادات',en:'Settings',url:'/settings/',prefix:'الحساب'},
+ {title:'حول المنصة',en:'About Masar EDU',url:'/about/',prefix:'Masar EDU'},
+ ...chapterNames.map(([title,en], i) => ({title,en,url:chapter(i+1),prefix:'Java · الفصل '+(i+1)})),
+ ...labNames.map((title,i) => ({title,en:'Lab '+(i+1),url:lab(i+1),prefix:'Java · مختبر '+(i+1)})),
+ {title:'الاختبارات حسب المادة',en:'Exam subjects',url:'/exam/',prefix:'Masar EDU'},
+ {title:'بنك أسئلة Java',en:'Java question bank tracing',url:javaBank,prefix:'الاختبارات'},
+ {title:'اختبار Java التدريبي',en:'Java practice exam',url:javaPractice,prefix:'الاختبارات'},
+ {title:'مصطلحات الاختبار',en:'Exam keywords glossary',url:'/keywords/',prefix:'Java'},
+ {title:'تقدّمي',en:'Progress',url:'/progress/',prefix:'الحساب'}
+];
+const guide = ['guide-1.txt','guide-2.txt','guide-3.txt','guide-examples.txt'].map(file =>
+ fs.readFileSync(path.join(__dirname,'content',file),'utf8').replace(/^\uFEFF/,'')
+).join('\n').split(/^# /m).slice(1).map(page => {
+ const [title,...body] = page.trim().split(/\r?\n/);
+ return {title,body};
+});
+function tokens(text) {
+ const re = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|\b(?:class|public|static|int|double|long|boolean|void|char|new|if|else|for|do|while|return|switch|case|break|default|true|false|import)\b|\b\d+(?:\.\d+)?\b)/g;
+ let html='', pos=0;
+ for (const m of text.matchAll(re)) {
+   html += escape(text.slice(pos,m.index));
+   const type=m[0].startsWith('//')?'comment':/^["']/.test(m[0])?'st':/^\d/.test(m[0])?'num':'kw';
+   html += '<span class="'+type+'">'+escape(m[0])+'</span>';
+   pos=m.index+m[0].length;
+ }
+ return html + escape(text.slice(pos));
+}
+
+function editor(code, file='Main.java') {
+ return '<div class="codebox"><div class="editor-head"><b>'+escape(file)+'</b><span>JAVA</span></div><pre dir="ltr" aria-label="Java code"><code>'+code.split('\n').map(line=>'<span class="code-line">'+tokens(line)+'</span>').join('')+'</code></pre></div>';
+}
+function readBody(lines) {
+ let html='', list='', block=null, blockType='', question=false;
+ const closeList=()=>{if(list) html+='</'+list+'>';list='';};
+ for (const line of lines) {
+  if(line==='~~~' || (block===null && line==='~~~ output')) {
+   closeList();
+   if(block===null) {
+    block=[];
+    blockType=line==='~~~ output'?'output':'code';
+   } else {
+    const text=block.join('\n');
+    html+=blockType==='output'
+     ? '<figure class="lesson-output"><figcaption>الناتج المتوقع</figcaption><pre dir="ltr"><samp>'+escape(text)+'</samp></pre></figure>'
+     : editor(text);
+    block=null;
+   }
+   continue;
+  }
+  if(block!==null){block.push(line);continue;}
+  if(!line.trim() || line.startsWith('@ ')) continue;
+  const marker=line.match(/^(- |\d+\. )(.*)$/);
+  if(marker){
+   const type=marker[1]==='- '?'ul':'ol';
+   if(list!==type){closeList();html+='<'+type+(type==='ol'?' dir="ltr" lang="en"':'')+'>';list=type;}
+   html+='<li>'+fmt(marker[2])+'</li>';continue;
+  }
+  closeList();
+  if(line.startsWith('## ')) html+='<h3>'+fmt(line.slice(3))+'</h3>';
+  else if(line.startsWith('? ')){question=true;html+='<p class="question" dir="ltr" lang="en">'+escape(line.slice(2))+'</p>';}
+  else if(line.startsWith('= ')){html+='<details><summary>الحل والتفسير</summary><p>'+fmt(line.slice(2))+'</p></details>';question=false;}
+  else html+='<p>'+fmt(line)+'</p>';
+ }
+ closeList();
+ if(block!==null||question) throw Error('Incomplete lesson source');
+ return html;
+}
+const courseUnits = [
+ {title:'مقدمة وبنية البرنامج',en:'Getting Started with Java',chapters:[1,2]},
+ {title:'العمليات والإدخال والشروط',en:'Operators, Input & Decisions',chapters:[3,4,5]},
+ {title:'الحلقات والدوال والكائنات',en:'Loops, Methods & Objects',chapters:[6,7]}
+];
+const shortChapterNames = ['Introduction to Programming','Java Program Structure','Operators & Expressions','Input & Output','Selection Statements','Loops','Methods & Objects'];
+const chapterDescriptions = [
+ 'الحاسوب ولغات البرمجة وأول برنامج',
+ 'صياغة البرنامج والتسمية والطباعة',
+ 'الحساب والمقارنة وأولوية العمليات',
+ 'قراءة البيانات وعرضها',
+ 'الفروع الشرطية وتعدّد الحالات',
+ 'الحلقات البسيطة والمتداخلة',
+ 'الدوال والمعاملات والمُنشئات'
+];
+const brand = '<a class="brand masar-brand" href="/" aria-label="Masar EDU" dir="ltr"><span class="logo" aria-hidden="true">⟫</span><b>Masar</b><span>EDU</span></a>';
+const navIcons = {
+ '/':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ '/courses/':'<path d="M12 7c-3-3-7-3-10-2v14c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2zm0 0v14"/>',
+ '/exam/':'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>',
+ '/progress/':'<path d="M3 3v18h18M8 16v-4m5 4V8m5 8V5"/>',
+ '/notifications/':'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+ '/account/':'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+ '/settings/':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',
+ '/about/':'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
+ '/labs/':'<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
+};
+const iconSvg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+function sidebarLink(title,url,icon,selected,number,compact) {
+ const iconAttrs = number ? ' data-completion="'+number+'"' : ' aria-hidden="true"';
+ const named = compact ? ' aria-label="'+escape(title)+'"' : '';
+ const counter = url==='/notifications/'?'<span class="unread-count" data-unread hidden aria-hidden="true"></span>':'';
+ return '<a class="side-link" href="'+url+'"'+named+(selected?' aria-current="page"':'')+'><span class="file"'+iconAttrs+'>'+(navIcons[url]&&!number?iconSvg(navIcons[url]):icon)+'</span><span class="label">'+title+'</span>'
+  +(compact?'<span class="compact-label" aria-hidden="true">'+compact+'</span>':'')+counter+'</a>';
+}
+function shell(route,title,body,tab='') {
+ const inExams = route.startsWith('/exam/');
+ const inCourse = [javaCourse,'/chapters/','/labs/','/keywords/'].some(prefix=>route.startsWith(prefix));
+ const current = inExams ? '/exam/' : inCourse ? '/courses/' : route;
+ const nav=navItems.map(([name,url,icon,compact],i)=>(i===0?'<p class="nav-section" data-en="Workspace">مساحة الدراسة</p>':i===5?'<hr><p class="nav-section" data-en="Preferences">التفضيلات</p>':'')+sidebarLink(name,url,icon,current===url,null,compact)).join('');
+ const explorer=inCourse?'<nav class="course-explorer" aria-label="محتوى مادة Java"><div class="side-head"><strong>محتوى مادة Java</strong></div>'
+  +sidebarLink('الوحدات الدراسية',javaCourse,'▤',route===javaCourse,null,'الوحدات')
+  +courseUnits.map(unit=>{
+    const selected=unit.chapters.some(n=>route===chapter(n));
+    return '<details name="sidebar-units"'+(selected?' open':'')+'><summary><span>'+unit.title+'</span><bdi lang="en" dir="ltr">'+escape(unit.en)+'</bdi></summary>'+unit.chapters.map(n=>sidebarLink(chapterNames[n-1][0],chapter(n),String(n).padStart(2,'0'),route===chapter(n),n)).join('')+'</details>';
+  }).join('')
+  +sidebarLink('المختبرات','/labs/','⌘',route.startsWith('/labs/'),null,'المختبرات')
+  +sidebarLink('مصطلحات الاختبار','/keywords/','EN',route==='/keywords/',null,'مصطلحات')+'</nav>':'';
+ const workspace=inCourse?'<div class="workspace"><span class="active">◫ '+escape(tab||'Course.java')+'</span><a class="path" href="/courses/">/ courses</a><a class="path" href="'+javaCourse+'">/ java</a><span class="status">Java Fundamentals</span></div>':'';
+ const search='<button class="ghost" type="button" data-search dir="rtl" aria-label="بحث"><span class="search-symbol" aria-hidden="true">⌕</span><span>بحث</span><kbd class="search-key" dir="ltr">Ctrl K</kbd></button>';
+ const aside='<aside class="side" id="sidebar"><div class="sidebar-inner">'+brand+'<button class="ghost sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="طي القائمة" title="طي القائمة">'+iconSvg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>')+'</button><nav aria-label="أقسام المنصة">'+nav+'</nav><div class="nav-search">'+search+'</div><button type="button" class="ghost language-switch" data-language-toggle lang="en">English</button>'+explorer+'</div></aside>';
+ return '<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141519"><title>'+escape(title)+' | Masar EDU</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/learning.css"><script defer src="/catalog.js"></script><script defer src="/language.js"></script><script defer src="/app.js"></script><script defer src="/study-time.js"></script><script defer src="/releases.js"></script>'+(route==='/'?'<script defer src="/welcome.js"></script><script defer src="/dashboard.js"></script>':'')+(route===javaBank?'<script defer src="/bank-app.js"></script>':'')+(route.startsWith('/labs/')&&route!=='/labs/'?'<script defer src="/lab-app.js"></script>':'')+'</head><body class="approved'+(inCourse?' has-course':' platform')+'">'
+ +'<div class="layout approved-layout">'+aside+'<div class="approved-main">'+workspace+'<main id="main">'+body+'</main><footer class="signature" dir="rtl">صُمّمت هذه المنصّة من قبل ريان أبو جلود.</footer></div></div>'
+ +'<dialog id="search-dialog" dir="rtl"><div class="dialog-top"><h2>البحث في المنصة</h2><form method="dialog"><button class="ghost">إغلاق</button></form></div><input type="search" id="search-input" placeholder="اسم مادة أو فصل أو مختبر" aria-label="عبارة البحث"><div id="search-results"></div></dialog></body></html>';
+}
+function write(route, html) {
+ const dir = path.join(root,route);
+ fs.mkdirSync(dir,{recursive:true});
+ fs.writeFileSync(path.join(dir,'index.html'), html);
+}
+const crumb = name => '<nav class="crumb" aria-label="مسار الصفحة"><a href="/courses/">المواد</a><span>/</span><a href="'+javaCourse+'">Java</a><span>/</span><b>'+name+'</b></nav>';
+const read = (title,tag,intro,body,course=true) => (course?crumb(title):'')+'<article class="read">'+(tag?'<span class="overline" dir="ltr">'+tag+'</span>':'')+'<h1>'+title+'</h1>'+(intro?'<p class="lead">'+intro+'</p>':'')+body+'</article>';
+const cards = items => '<div class="cards">'+items.map(({label,title,description,url,n})=>'<a class="card" href="'+url+'"><span class="tag" dir="ltr"'+(n?' data-completion-tag="'+n+'"':'')+'>'+label+'</span><strong>'+title+'</strong><small>'+description+'</small></a>').join('')+'</div>';
+const labCards = labNames.map((title,i)=>({title,description:'تطبيق عملي على مفاهيم المادة',label:'LAB '+String(i+1).padStart(2,'0'),url:lab(i+1)}));
+const bar = '<div class="progress-track" data-meter role="progressbar" aria-label="نسبة إنجاز مادة Java" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><bdi class="progress-value" data-percent>0%</bdi>';
+const progress = '<div class="course-progress" dir="rtl"><strong>نسبة الإنجاز</strong><div class="progress-line">'+bar+'</div></div>';
+const resumeSection = '<section class="resume-card" dir="rtl" aria-labelledby="resume-title"><div class="resume-content"><span class="resume-kicker" data-last-course>مادتك الأولى</span><h2 id="resume-title" data-last-lesson>أساسيات البرمجة بلغة Java</h2><p data-last-detail>لا تترك حالك للآخر... بلّش خطوة اليوم.</p><div class="progress-line">'+bar+'</div></div><div class="resume-actions"><a class="button" data-resume="dashboard" href="'+javaCourse+'">بلّش من هون</a></div></section>';
+const currentCourses = '<section class="current-courses" dir="rtl"><div class="sectionhead"><h2>الدورات الحالية</h2></div><article class="current-card" data-current-course hidden><span class="subject-icon" aria-hidden="true" dir="ltr">{ }</span><div><strong>'+subjects[0].title+'</strong><div class="progress-line">'+bar+'</div><a class="button alt" href="'+javaCourse+'">عرض محتوى المادة</a></div></article><p class="empty-courses" data-empty-courses>ستظهر هنا الدورات التي تسجّل فيها.</p></section>';
+const stats = '<dl class="learning-stats" dir="rtl" aria-label="إحصاءات التعلّم"><div><dt>الدورات المسجّلة</dt><dd data-enrolled>0</dd></div><div><dt>الدروس المكتملة</dt><dd data-lessons>0</dd></div><div><dt>وقت التعلّم</dt><dd data-study-time>0 د</dd></div></dl>';
+function unitCard(unit,index) {
+ const range = 'Ch '+unit.chapters[0]+'–'+unit.chapters.at(-1);
+ const lessons = unit.chapters.map(n=>'<li><a href="'+chapter(n)+'"><bdi class="chapter-number">'+String(n).padStart(2,'0')+'</bdi>'
+  +'<span class="chapter-name"><strong>'+chapterNames[n-1][0]+'</strong><bdi lang="en" dir="ltr">'+escape(shortChapterNames[n-1])+'</bdi><small>'+chapterDescriptions[n-1]+'</small></span>'
+  +'<span class="chapter-meta"><time datetime="PT'+chapterMinutes[n-1]+'M">'+chapterMinutes[n-1]+' <span>دقيقة</span></time><span data-chapter-status="'+n+'">لم يبدأ</span></span></a></li>').join('');
+ return '<details class="course-unit" name="course-units"'+(index===0?' open':'')+'><summary><span class="unit-toggle-icon" aria-hidden="true"></span>'
+  +'<span class="unit-title"><span class="unit-number"><span>الوحدة</span> '+(index+1)+'</span><strong>'+unit.title+'</strong><bdi lang="en" dir="ltr">'+escape(unit.en)+'</bdi></span>'
+  +'<bdi class="unit-range" lang="en" dir="ltr">'+range+'</bdi></summary><ol>'+lessons+'</ol></details>';
+}
+const unitList = '<section class="unit-list" aria-labelledby="units-title"><h2 id="units-title">الوحدات الدراسية</h2><p>اختر وحدة لعرض فصولها ومتابعة المكان الذي وصلت إليه.</p>'+courseUnits.map(unitCard).join('')+'</section>';
+const duration = subject => subject.minutes
+ ? '<span class="course-duration"><time datetime="PT'+subject.minutes+'M">'+(subject.minutes/60)+' <span>ساعات تعليمية تقريبًا</span></time></span>'
+ : '';
+const applications = '<section class="course-applications"><h2>التطبيق والمراجعة</h2><div class="actions"><a class="button alt" href="/labs/">مختبرات Java</a><a class="button alt" href="/keywords/">مصطلحات الاختبار</a><a class="button alt" href="/exam/java/">بنك الأسئلة</a><a class="button alt" href="/exam/java/practice/">الاختبار التدريبي</a></div></section>';
+const subjectCards = '<div class="subject-cards" dir="rtl">'+subjects.map(subject=>{
+ const content='<div class="subject-head"><span class="subject-icon" aria-hidden="true" dir="ltr">'+subject.symbol+'</span><span class="availability">'+(subject.url?'متاحة الآن':'قريبًا')+'</span></div><h3>'+subject.title+'</h3><span class="subject-en" lang="en" dir="ltr">'+subject.english+'</span><p>'+subject.description+'</p>'+duration(subject)+(subject.url?'<span class="subject-cta">افهمها صح</span>':'');
+ return subject.url?'<a class="subject-card available" href="'+subject.url+'">'+content+'</a>':'<article class="subject-card upcoming">'+content+'</article>';
+}).join('')+'</div>';
+
+const welcomeExample = [
+ 'public class MasarEDU {',
+ '    public static void main(String[] args) {',
+ '        String course = "Java Fundamentals";',
+ '        int labs = '+labNames.length+';',
+ '        System.out.println("Hello, Masar EDU!");',
+ '        System.out.println(course + " | Labs: " + labs);',
+ '        System.out.println("Interactive labs + exam practice");',
+ '    }',
+ '}'
+];
+const welcome = '<section class="welcome-panel codebox" data-welcome-terminal aria-label="معاينة شيفرة الترحيب"><header><div class="terminal-title" dir="ltr"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><b>MasarEDU.java</b></div><button type="button" class="button alt" data-welcome-run dir="rtl"><span aria-hidden="true">▶</span> تشغيل المعاينة</button></header><pre dir="ltr" tabindex="0" aria-label="Java code"><code>'+welcomeExample.map(line=>'<span class="code-line">'+tokens(line)+'</span>').join('')+'</code></pre><div class="welcome-output"><pre dir="auto" data-welcome-output role="status" aria-live="polite">اضغط «تشغيل المعاينة» لعرض الناتج.</pre></div></section>';
+const homeHero = '<header class="dashboard-hero"><div class="dashboard-intro">'
+ +'<h1>اعرف وين تدرس، <span>وبلّش صح.</span></h1>'
+ +'<p>ادرس بفهم، مو بحفظ وتوتر.</p>'
+ +'<div class="actions"><a class="button" href="/courses/">بلّش من هون</a>'
+ +'<a class="button alt" href="#resume-title">كمّل طريقك</a></div></div>'+welcome+'</header>';
+const homePractice = '<section class="dashboard-practice" aria-labelledby="dashboard-practice-title">'
+ +'<h2 id="dashboard-practice-title">التطبيق والمراجعة</h2>'
+ +'<p>تدرّب بإيدك لتتأكد إنك فاهم صح.</p>'
+ +'<div class="actions"><a class="button alt" href="/labs/">مختبرات Java</a>'
+ +'<a class="button alt" href="/exam/">بنك الأسئلة</a></div></section>';
+const features = [
+ {badge:'Ch 1 – Ch 7',color:'summary',url:'/chapters/',title:'الزبدة وأفخاخ الامتحانات',description:'شرح مرتب ومقسم لكل السلايدات مع الجداول والأكواد، وتنبيهات على التركات اللي بتيجي بالامتحان عشان ما توقع فيها.',en:'Chapter summaries & exam traps',enDescription:'Slide-by-slide explanations, tables, code and tips for spotting common exam traps.'},
+ {badge:bank.length+' سؤالًا',color:'questions',url:javaBank,title:'بنك أسئلة لكل المستويات',description:'بتتدرّب على '+bank.length+' سؤال من كل الفصول، منها أسئلة لتتبّع الكود. بتحل وبيطلعلك التصحيح فوراً مع شرح ليش هاد الجواب صح.',en:'Question bank for every level',enDescription:'Practice '+bank.length+' questions across all chapters, including code tracing. Get immediate feedback and explanations.'},
+ {badge:'Lab 1 – Lab '+labNames.length,color:'labs',url:'/labs/',title:'التيرمنال ومصحح اللابات',description:'محرر جافا تفاعلي بدعم Scanner و if و switch؛ اكتب كودك وبيقيّم حلك فوراً من 0% لـ 100%.',en:'Terminal & lab grader',enDescription:'Write Java with Scanner, if and switch in the interactive editor and get a score from 0% to 100%.'},
+ {badge:'تواصل مباشر',color:'contact',url:'/about/#contact',title:'اسألني مباشرة',description:'عندك سؤال أو علقت بكود؟ تواصل معي مباشرة على واتساب للاستفسارات والمتابعة أول بأول.',en:'Ask me directly',enDescription:'Have a question or stuck on some code? Message me on WhatsApp for help and follow-up.'}
+];
+const featureCards = '<section class="home-features" aria-labelledby="features-title"><h2 id="features-title">مميزات المنصة</h2><div class="feature-grid">'
+ +features.map(f=>'<a class="feature-card" href="'+f.url+'"><bdi class="feature-badge feature-'+f.color+'">'+escape(f.badge)+'</bdi><h3 data-en="'+escape(f.en)+'">'+escape(f.title)+'</h3><p data-en="'+escape(f.enDescription)+'">'+escape(f.description)+'</p></a>').join('')+'</div></section>';
+const dashboardStats = '<dl class="learning-stats dashboard-stats" aria-label="إحصاءات التعلّم"><div><dt data-en="Chapters completed">الفصول المكتملة</dt><dd><bdi><span data-lessons>0</span> / 7</bdi></dd></div><div><dt data-en="Labs passed">المختبرات المجتازة</dt><dd><bdi><span data-dashboard-labs>0</span> / 8</bdi></dd></div><div><dt>وقت التعلّم</dt><dd data-study-time>0 د</dd></div></dl>';
+const dashboardActivity = '<section class="dashboard-activity" aria-labelledby="activity-title"><div class="dashboard-sectionhead"><h2 id="activity-title" data-en="Study activity">نشاط الدراسة</h2><span data-en="Last 7 days">آخر 7 أيام</span></div><p class="activity-total" data-week-total>0 د</p><div class="activity-chart" data-week-chart role="group" aria-label="نشاط آخر سبعة أيام"></div><p class="dashboard-muted" data-week-note>يبدأ تسجيل النشاط اليومي من هذه النسخة.</p></section>';
+const dashboardNext = '<section class="dashboard-next" aria-labelledby="next-title"><div class="dashboard-sectionhead"><h2 id="next-title" data-en="Up next">خطوتك التالية</h2></div><div class="next-list" data-next-list></div></section>';
+const dashboardCourses = '<section class="dashboard-courses" aria-labelledby="courses-title"><div class="dashboard-sectionhead"><h2 id="courses-title" data-en="Your courses">موادك الدراسية</h2><a href="/courses/" data-en="View all">عرض الكل</a></div><div class="dashboard-course-list">'+subjects.map((subject,i)=>{
+ const icon = i===0?navIcons['/labs/']:i===1?'<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>':'<path d="m12 2 9 5v10l-9 5-9-5V7l9-5zm0 10 9-5m-9 5L3 7m9 5v10"/>';
+ const details='<span class="dashboard-course-icon">'+iconSvg(icon)+'</span><span class="dashboard-course-name"><strong data-en="'+escape(subject.english)+'">'+subject.title+'</strong><small '+(i===0?'data-en="7 chapters · 8 labs"':'data-en="Coming soon"')+'>'+(i===0?'7 فصول · 8 مختبرات':'قريبًا')+'</small></span>';
+ return subject.url?'<a class="dashboard-course-row" href="'+subject.url+'">'+details+'<bdi data-percent>0%</bdi>'+iconSvg('<path d="m9 18 6-6-6-6"/>')+'</a>':'<div class="dashboard-course-row upcoming">'+details+iconSvg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')+'</div>';
+}).join('')+'</div></section>';
+const home = '<div class="dashboard dashboard-v2" dir="rtl">'+homeHero+'<section class="dashboard-overview" aria-labelledby="overview-title"><div class="dashboard-sectionhead"><h2 id="overview-title" data-en="Your learning workspace">مساحة دراستك</h2><a href="/progress/" data-en="My progress">تقدّمي</a></div>'+dashboardStats+'</section>'+resumeSection+'<div class="dashboard-lower">'+dashboardActivity+dashboardNext+'</div>'+dashboardCourses+homePractice+featureCards+'</div>';
+write('/',shell('/','الرئيسية',home));
+write('/courses/',shell('/courses/','المواد الدراسية',read('المواد الدراسية','COURSES','كل اللي بتحتاجه بالمادة بمكان واحد مرتب.',subjectCards,false)));
+
+const about = '<div class="about-grid" dir="rtl"><section class="about-panel"><h2>ماذا تقدّم منصة Masar EDU؟</h2><ul><li><strong>شرح وملخّصات</strong> بالعربية مع المصطلحات التقنية باللغة الإنجليزية.</li><li><strong>مختبرات مواد البرمجة</strong> تتضمّن محرّرًا للتجربة، وتصحيح لحالات مختلفة، وحل نموذجي.</li><li><strong>تدريب للاختبار</strong> بأسئلة باللغة الإنجليزية وتلميحات لفهم المطلوب وتفسير بعد الإجابة.</li><li><strong>تقدّمك</strong> يعرض الفصول المكتملة ويتيح العودة إلى آخر درس أو مختبر.</li></ul></section><section class="about-panel contact-panel" id="contact"><h2>تواصل مع ريان</h2><p>للاستفسار عن المادة أو المختبرات، أو لإرسال ملاحظات حول المنصة، افتح محادثة عبر واتساب.</p><div class="contact-number"><span>رقم التواصل</span><bdi dir="ltr">0795053014</bdi></div><a class="button whatsapp" href="https://wa.me/962795053014" target="_blank" rel="noopener noreferrer">فتح محادثة واتساب</a></section></div><h2>المواد المتاحة والقادمة</h2>'+subjectCards;
+write('/about/',shell('/about/','حول المنصة',read('حول منصة Masar EDU','ABOUT','Masar EDU منصة لمواد كلية تكنولوجيا المعلومات. بدأنا بمادة أساسيات البرمجة بلغة Java، وستُضاف المواد الأخرى على مراحل.',about,false)));
+const overview=read(subjects[0].title,'JAVA','طريقك المرتب للفهم بدل الضياع.',
+ '<p class="course-estimate">'+duration(subjects[0])+'<small>تقدير لوقت قراءة الفصول والتطبيق العملي.</small></p><div class="course-overview-progress">'+progress+'<a class="button" data-resume="course" href="'+chapter(1)+'">التسجيل وبدء التعلّم</a></div>'
+ +'<a class="button alt" href="/chapters/">ملخّصات الفصول</a>'+unitList+applications);
+write(javaCourse,shell(javaCourse,subjects[0].title,overview,'Course.java'));
+write('/chapters/',shell('/chapters/','الوحدات الدراسية',read('الوحدات الدراسية','JAVA','ملخصات زبدة... بتوصلك للفكرة بسرعة.',unitList+applications),'Chapters.java'));
+write('/labs/',shell('/labs/','مختبرات Java',read('مختبرات Java','LABS','تعلم صح... خطوة بخطوة بدون تعقيد.',cards(labCards)),'Labs.java'));
+const labForChapter=[[1],[2],[3],[4],[5],[6,7],[8]];
+const workedExamplesTitle='شرح موسّع وأمثلة محلولة';
+chapterNames.forEach(([title,en],i)=>{
+ const n=i+1;
+ const blocks=guide.filter(page=>page.title.startsWith('الفصل '+n+' —'));
+ const hasWorkedExamples=blocks.some(block=>block.title.endsWith(' — '+workedExamplesTitle));
+ const content=blocks.map(({title,body},j)=>{
+  const heading=title.split(' — ')[1];
+  const anchor=heading===workedExamplesTitle?' id="worked-examples"':'';
+  return '<section class="reading-panel"'+anchor+'>'+(j?'<h2>'+fmt(heading)+'</h2>':'')+readBody(body)+'</section>';
+ }).join('');
+ const links=labForChapter[i].map(number=>'<a class="button alt" href="'+lab(number)+'">مختبر '+number+'</a>').join('');
+ const footer='<nav class="pagination" aria-label="إجراءات الفصل"><button class="button" data-mark="'+n+'">علّم الفصل كمكتمل</button>'+links+(n<7?'<a class="button alt" href="'+chapter(n+1)+'">الفصل التالي</a>':'<a class="button alt" href="/exam/java/practice/">اختبار تدريبي</a>')+'</nav>';
+ const unit=courseUnits.find(item=>item.chapters.includes(n));
+ const intro = '<bdi lang="en" dir="ltr">'+escape(unit.en)+' / '+escape(shortChapterNames[n-1])+'</bdi> · <time datetime="PT'+chapterMinutes[n-1]+'M">'+chapterMinutes[n-1]+' <span>دقيقة</span></time>'+(n===1?'<br><span>هون بتفهم المادة من جذورها، مو بس بتمرّ عليها.</span>':'');
+ const examplesLink=hasWorkedExamples?'<p><a class="worked-examples-link" href="#worked-examples">الأمثلة المحلولة</a></p>':'';
+ write(chapter(n),shell(chapter(n),title,read(title,'CHAPTER '+String(n).padStart(2,'0'),intro,examplesLink+'<div class="lesson-content" lang="ar" dir="rtl">'+content+'</div>'+footer),'Chapter'+n+'.java'));
+});
+
+const labs = require('./content/labs.json');
+const exercises = require('./content/exercises.json');
+function labWorkspace(exercise) {
+ const {n,task,hint,starter,initial,model,why,cases}=exercise;
+ const data=JSON.stringify(cases).replace(/</g,'\\u003c');
+ return '<section class="lab-exercise"><h2>تطبيق عملي</h2><p class="question" dir="ltr" lang="en">'+escape(task)+'</p><details><summary>مصطلحات السؤال بالعربية</summary><p>'+fmt(hint)+'</p></details>'
+ +'<div class="lab-workspace" data-java-lab="'+n+'"'+(n===8?' data-required-method="toFahrenheit"':'')+'><div class="editor-head" dir="ltr"><b>Main.java</b><span>JAVA LAB</span></div>'
+ +'<label class="sr-only" for="java-source">شيفرة Java</label><textarea id="java-source" dir="ltr" lang="en" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="16000" rows="12">'+escape(starter)+'</textarea>'
+ +'<div class="lab-controls"><div class="actions"><button class="button" type="button" data-execute="run">جرّب حلك</button><button class="button alt" type="button" data-execute="grade">تصحيح الشيفرة</button><button class="ghost" type="button" data-solution aria-expanded="false" aria-controls="java-solution">حل نموذجي</button></div><p>يستخدم التشغيل مدخلاتك. وعند التصحيح تُختبَر شيفرتك في عدة حالات.</p></div>'
+ +'<div class="lab-console"><div><div class="lab-console-heading"><label for="java-input" dir="ltr">Terminal input</label></div><textarea id="java-input" dir="ltr" rows="3" maxlength="4000" spellcheck="false" placeholder="اكتب المدخلات التي يتطلّبها البرنامج هنا">'+escape(initial)+'</textarea></div><div><div class="lab-console-heading"><strong dir="ltr">Terminal output</strong><button class="ghost" type="button" data-clear-terminal aria-controls="java-output java-report">مسح التيرمنل</button></div><pre id="java-output" dir="auto" role="status" aria-live="polite">يظهر الناتج هنا بعد التشغيل.</pre><span class="sr-only" role="status" data-terminal-status></span></div></div>'
+ +'<div id="java-report" hidden></div></div><script id="lab-cases" type="application/json">'+data+'</script>'
+ +'<p class="runner-scope">التشغيل داخل المتصفح يدعم أساسيات Java المستخدمة في هذه التمارين، ومنها الطباعة وScanner والشروط والحلقات والدوال static.</p>'
+ +'<details id="java-solution"><summary>الحل النموذجي وشرح الفكرة</summary><p>'+escape(why)+'</p>'+editor(model)+'</details></section>';
+}
+labs.forEach(({n,parent,description,tasks,code})=>{
+ const exercise=exercises.find(item=>item.n===n);
+ if(!exercise) throw new Error('Missing exercise '+n);
+ const content=labWorkspace(exercise)+'<section class="reading-panel"><h2>مهام المختبر</h2><ul>'+tasks.map(t=>'<li>'+fmt(t)+'</li>').join('')+'</ul><details><summary>مثال إضافي من المختبر</summary>'+editor(code,'Lab'+n+'.java')+'</details></section><nav class="pagination"><a class="button alt" href="'+chapter(parent)+'">راجع شرح الفصل</a>'+(n<8?'<a class="button alt" href="'+lab(n+1)+'">المختبر التالي</a>':'')+'</nav>';
+ write(lab(n),shell(lab(n),labNames[n-1],read(labNames[n-1],'LAB '+String(n).padStart(2,'0'),description,content),'Lab'+n+'.java'));
+});
+const questionData=require('./content/quiz.json');
+const questions=questionData.map(([prompt,choices,correct,hint,explanation],i)=>'<fieldset data-question data-correct="'+correct+'"><legend lang="en">'+(i+1)+'. '+escape(prompt)+'</legend>'+choices.map((answer,j)=>'<label class="choice" lang="en"><input type="radio" value="'+j+'" name="answer-'+i+'"><span>'+escape(answer)+'</span></label>').join('')+'<details><summary>تلميح بالعربية</summary><p>'+fmt(hint)+'</p></details><div data-feedback data-explanation="'+escape(explanation)+'" hidden></div></fieldset>').join('');
+const traceTotal=bank.filter(question=>question.kind==='trace').length;
+const bankJSON=JSON.stringify(bank).replace(/</g,'\\u003c');
+const examSubjects='<div class="exam-subjects">'+subjects.map(subject=>{
+ const available=subject.url===javaCourse;
+ return '<article class="exam-subject'+(available?' available':'')+'"><div class="exam-subject-head"><h2>'+escape(subject.title)+'</h2><span class="availability">'+(available?'متاحة الآن':'قريبًا')+'</span></div>'
+ +(available?'<p>'+bank.length+' سؤالًا موزّعة على الفصول السبعة، منها '+traceTotal+' سؤالًا لتتبّع الشيفرة.</p><div class="actions"><a class="button" href="'+javaBank+'">فتح بنك Java</a><a class="button alt" href="'+javaPractice+'">الاختبار التدريبي</a></div>':'<p>سيظهر بنك الأسئلة عند إضافة المادة.</p>')+'</article>';
+}).join('')+'</div>';
+write('/exam/',shell('/exam/','الاختبارات',read('الاختبارات','','اختر المادة للوصول إلى بنك أسئلتها وتدريباتها.',examSubjects,false)));
+const bankContent='<div class="exam-path" aria-label="مسار الصفحة"><a href="/exam/">الاختبارات</a><span>/</span><bdi>Java</bdi></div><div class="bank" data-bank>'
+ +'<aside class="bank-filters" aria-label="تصفّح بنك الأسئلة"><label>الفصل<select data-bank-chapter><option value="all">جميع الفصول</option>'+chapterNames.map(([title],i)=>'<option value="'+(i+1)+'">'+escape(title)+'</option>').join('')+'</select></label>'
+ +'<label>نوع السؤال<select data-bank-kind><option value="all">جميع الأنواع</option><option value="trace">تتبّع الشيفرة</option><option value="concept">فهم المفاهيم</option></select></label>'
+ +'<label>السؤال<select data-bank-picker></select></label><a class="button alt" href="'+javaPractice+'">الاختبار التدريبي</a></aside>'
+ +'<section class="bank-question" aria-label="السؤال الحالي"><div class="bank-heading"><span data-bank-meta></span><span data-bank-position aria-live="polite"></span></div>'
+ +'<h2 lang="en" dir="ltr" data-bank-prompt></h2><pre data-bank-code dir="ltr" hidden><code></code></pre>'
+ +'<div class="bank-input" data-bank-input hidden>مدخلات المسألة<pre dir="ltr"></pre></div>'
+ +'<label class="bank-answer" data-bank-answer-wrap hidden>اكتب المخرجات بالترتيب، وحافظ على فواصل الأسطر.<textarea data-bank-answer dir="ltr" rows="3" spellcheck="false" maxlength="1500"></textarea></label>'
+ +'<fieldset class="bank-choices" data-bank-choices dir="ltr" lang="en" aria-label="خيارات الإجابة" hidden></fieldset>'
+ +'<button class="button" type="button" data-bank-check>تحقّق من الإجابة</button>'
+ +'<div class="bank-feedback" data-bank-feedback role="status" aria-live="polite" hidden><strong data-bank-result></strong><p data-bank-explanation></p>'
+ +'<table data-bank-trace hidden><thead><tr><th scope="col">خطوة التنفيذ</th><th scope="col">القيم أو الشرط</th><th scope="col">المخرجات حتى هذه الخطوة</th></tr></thead><tbody></tbody></table></div>'
+ +'<nav class="bank-pagination" aria-label="التنقّل بين الأسئلة"><button class="button alt" type="button" data-bank-previous>السؤال السابق</button><button class="button alt" type="button" data-bank-next>السؤال التالي</button></nav></section></div>'
+ +'<script type="application/json" id="question-bank-data">'+bankJSON+'</script>';
+write(javaBank,shell(javaBank,'بنك أسئلة Java',read('بنك أسئلة Java','',bank.length+' سؤالًا تشمل الفصول السبعة. اختر فصلًا أو نوعًا للتمرين.',bankContent,false)));
+write(javaPractice,shell(javaPractice,'اختبار Java التدريبي',read('اختبار Java التدريبي','','كل خطوة صغيرة هون بتفرّق معك بالامتحان. أجب بالإنجليزية وراجع التفسير بالعربية بعد التصحيح.','<div class="actions"><a class="button alt" href="'+javaBank+'">العودة إلى بنك Java</a><a class="button alt" href="/keywords/">مصطلحات الاختبار</a></div><form data-quiz>'+questions+'<div class="actions"><button class="button">صحّح الإجابات</button><button class="button alt" type="reset">ابدأ من جديد</button></div><p data-score role="status" tabindex="-1" hidden></p></form>',false)));
+const keywords=guide[0].body;
+const start=keywords.findIndex(line=>line.includes('كيف تقرأ'));
+const end=keywords.findIndex(line=>line.includes('طريقة مذاكرة'));
+write('/keywords/',shell('/keywords/','مصطلحات الاختبار',read('مصطلحات الاختبار','EXAM KEYWORDS','اختصرنا عليك اللف والدوران، وخلّينا الفهم واضح. حدّد الفعل والمفهوم والقيد قبل كتابة الحل.',readBody(keywords.slice(start+1,end))+'<a class="button" href="/exam/java/">فتح بنك أسئلة Java</a>'),'Keywords.md'));
+
+const labProgress='<p data-lab-progress>لم تُنجز أي مختبر بعد.</p>';
+write('/progress/',shell('/progress/','تقدّمي',read('تقدّمي','', 'شوف وين وصلت، وكمل بنفس النفس. تُحفَظ بيانات التعلّم في هذا المتصفح.',stats+resumeSection+currentCourses+'<section class="reading-panel"><h2>المختبرات والاختبار</h2>'+labProgress+'<p data-last-score>لم تُقدّم الاختبار الشامل بعد.</p><div class="actions"><a class="button alt" href="/labs/">عرض المختبرات</a><a class="button alt" href="/exam/java/practice/">فتح الاختبار</a></div></section>',false)));
+write('/account/',shell('/account/','حسابي',read('حسابي','','إدارة حسابك والوصول إلى تقدّمك الدراسي.','<section class="account-panel"><h2>حساب الطالب</h2><p>تسجيل الدخول عبر Google قيد الإعداد. يُحفَظ تقدّمك حاليًا في هذا المتصفح.</p><a class="button alt" href="/progress/">عرض تقدّمي</a></section>',false)));
+write('/settings/',shell('/settings/','الإعدادات',read('الإعدادات','','اضبط طريقة عرض المحتوى الدراسي.','<section class="account-panel"><h2>تفضيلات العرض</h2><label for="site-language">لغة الواجهة</label><select id="site-language" data-language-setting><option value="ar" lang="ar">العربية</option><option value="en" lang="en">English</option></select><p>شروحات الدروس متاحة بالعربية.</p><label for="text-size">حجم النص</label><select id="text-size" data-text-size-setting><option value="normal">عادي</option><option value="large">كبير</option></select><p data-settings-status role="status" hidden></p></section>',false)));
+const released = subjects.filter(subject=>subject.url);
+const releaseList = released.map(subject=>'<li data-release="'+subject.url+'"><div><span class="release-unread" data-release-unread hidden>غير مقروء</span><h2 data-en="'+escape(subject.english)+'">'+subject.title+'</h2><p>مادة متاحة للدراسة.</p>'+duration(subject)+'</div><a class="button alt" data-release-link href="'+subject.url+'">عرض المادة</a></li>').join('');
+write('/notifications/',shell('/notifications/','الإشعارات',read('الإشعارات','','هنا تظهر الإعلانات عند فتح مادة جديدة.','<div class="release-actions"><button type="button" class="button alt" data-release-clear hidden>تحديد الكل كمقروء</button><p role="status" data-release-status hidden></p></div><ul class="release-list">'+releaseList+'</ul>',false)));
+fs.writeFileSync(path.join(root,'catalog.js'),'window.courseCatalog = '+JSON.stringify(catalog)+';\n');

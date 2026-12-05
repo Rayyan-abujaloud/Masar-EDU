@@ -1,0 +1,121 @@
+[
+  {
+    "n": 1,
+    "parent": 1,
+    "description": "تدرّب على خطوات كتابة برنامج Java وترجمته وتشغيله.",
+    "tasks": [
+      "تحقّق من ‹java -version› و‹javac -version›.",
+      "في Apache NetBeans، أنشئ ‹Java Application›، وحزمة وصنف باسم ‹WelcomeApp›.",
+      "اطبع رسالتين على سطرين وشغّل المشروع."
+    ],
+    "code": "public class WelcomeApp {\n    public static void main(String[] args) {\n        System.out.println(\"Welcome to Java!\");\n        System.out.println(\"Lab 1\");\n    }\n}",
+    "result": "Welcome to Java!\nLab 1",
+    "question": "What is the exact output of this program?",
+    "solution": "Welcome to Java!\nLab 1"
+  },
+  {
+    "n": 2,
+    "parent": 2,
+    "description": "تدرّب على print وprintln وتنسيق السطور.",
+    "tasks": [
+      "اطبع ‹Welcome to Java› ثم اعرض ثلاث رسائل على أسطر منفصلة.",
+      "جرّب ‹\\t› للأعمدة و‹\\n› للأسطر الجديدة.",
+      "أعد إنتاج المثال في ملف الكلية بما فيه الاقتباسات والشرطة المائلة."
+    ],
+    "code": "System.out.print(\"Java\");\nSystem.out.println(\" Lab\");\nSystem.out.println(\"Ready\");",
+    "result": "Java Lab\nReady",
+    "question": "Write the output on separate lines exactly as shown by Java.",
+    "solution": "Java Lab\nReady"
+  },
+  {
+    "n": 3,
+    "parent": 3,
+    "description": "احسب ناتج التعبيرات وانتبه للفرق بين قيمة المتغيّر وقيمته المستعملة.",
+    "tasks": [
+      "اجمع العلامات واقسم حسب صيغة المختبر المحددة.",
+      "حل ‹x++ * ++y› عندما ‹x = 5› و‹y = 6›.",
+      "افحص الزوجية والقسمة باستخدام الباقي.",
+      "اكتب شرط الأهلية لحضور 75 وعلامة 40 على الأقل.",
+      "رتّب أولوية عمليات الإسناد والحساب والمقارنة."
+    ],
+    "code": "int x = 5;\nint y = 6;\nint z = x++ * ++y;\nSystem.out.println(z);",
+    "result": "35",
+    "question": "What is the printed value of z?",
+    "solution": "35"
+  },
+  {
+    "n": 4,
+    "parent": 4,
+    "description": "اقرأ القيم باستخدام Scanner، واطبعها بالصيغة المحدّدة في السؤال.",
+    "tasks": [
+      "اقرأ الاسم والرقم والعمر والمعدّل.",
+      "ادمج الاسم الأول والأخير والتخصص مع مسافات.",
+      "استخدم if لاختبار عدد أكبر من صفر.",
+      "اطبع ‹Hot Weather› لحرارة 30 أو أعلى."
+    ],
+    "code": "int temperature = 30;\nif (temperature >= 30) {\n    System.out.println(\"Hot Weather\");\n} else {\n    System.out.println(\"Normal Weather\");\n}",
+    "result": "Hot Weather",
+    "question": "What is displayed when the temperature is exactly 30?",
+    "solution": "Hot Weather"
+  },
+  {
+    "n": 5,
+    "parent": 5,
+    "description": "اختَر صيغة الشرط المناسبة حسب طبيعة السؤال.",
+    "tasks": [
+      "صنّف العلامة باستعمال ‹else if›.",
+      "اعثر على أكبر ثلاثة أعداد باستعمال ‹nested if›.",
+      "ابنِ قائمة ‹switch› للغات Java وC++ وPython والخروج.",
+      "اطبع ‹Even› أو ‹Odd› باستعمال العامل الثلاثي."
+    ],
+    "code": "int number = 0;\nString type = number % 2 == 0 ? \"Even\" : \"Odd\";\nSystem.out.println(type);",
+    "result": "Even",
+    "question": "What is the output for the integer zero?",
+    "solution": "Even"
+  },
+  {
+    "n": 6,
+    "parent": 6,
+    "description": "كرّر القراءة أو العرض حسب شرط يحدد متى تتوقف الحلقة.",
+    "tasks": [
+      "اطبع الأعداد 1 إلى 10 واحسب مجموعها باستخدام while.",
+      "اطبع الزوجيات من 2 حتى N باستخدام while.",
+      "استخدم do-while لعد المدخلات قبل الصفر.",
+      "اعرض القائمة لأول مرة وكرّرها حتى اختيار Exit."
+    ],
+    "code": "int count = 0;\nint n = 1;\nwhile (n <= 10) {\n    count += n;\n    n++;\n}\nSystem.out.println(count);",
+    "result": "55",
+    "question": "What value is printed after the loop finishes?",
+    "solution": "55"
+  },
+  {
+    "n": 7,
+    "parent": 6,
+    "description": "استعمل عدّاد for للتحكم بعدد الدورات، وحلقة داخلية للتحكم بالأعمدة.",
+    "tasks": [
+      "اطبع 1 حتى 20 واجمع الأعداد الزوجية.",
+      "احسب العاملي N! باستعمال for.",
+      "اطبع مستطيل 4 صفوف و5 أعمدة من النجوم.",
+      "اطبع مثلث أرقام متزايد من خمسة صفوف."
+    ],
+    "code": "int product = 1;\nfor (int i = 1; i <= 5; i++) {\n    product *= i;\n}\nSystem.out.println(product);",
+    "result": "120",
+    "question": "What does the factorial loop display when it multiplies 1 through 5?",
+    "solution": "120"
+  },
+  {
+    "n": 8,
+    "parent": 7,
+    "description": "حدّد من السؤال متى تكتب return ومتى تطبع باستخدام void.",
+    "tasks": [
+      "طبّق دوال Math على عدد عشري، وقارن عددين بـmax وmin.",
+      "اكتب دالتي تحويل حرارة تعيدان النتيجة إلى main.",
+      "اكتب دالة void تطبع التصنيف حسب العلامة.",
+      "احسب الراتب بعد الزيادة حسب سنوات الخبرة وأعد القيمة."
+    ],
+    "code": "static double celsiusToFahrenheit(double c) {\n    return c * (9.0 / 5.0) + 32;\n}\n// In main:\nSystem.out.println(celsiusToFahrenheit(25));",
+    "result": "77.0",
+    "question": "What exactly does println display for a Celsius input of 25?",
+    "solution": "77.0"
+  }
+]

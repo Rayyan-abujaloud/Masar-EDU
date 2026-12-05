@@ -1,0 +1,1222 @@
+[
+  {
+    "id": "1-1",
+    "chapter": 1,
+    "kind": "trace",
+    "prompt": "What does this program print to the console?",
+    "code": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, Java!\");\n    }\n}",
+    "answer": "Hello, Java!",
+    "explanation": "يبدأ التنفيذ من main، ثم تطبع println الرسالة كما كُتبت.",
+    "steps": [
+      [
+        "بدء main",
+        "—",
+        ""
+      ],
+      [
+        "تنفيذ println",
+        "—",
+        "Hello, Java!"
+      ]
+    ]
+  },
+  {
+    "id": "1-2",
+    "chapter": 1,
+    "kind": "trace",
+    "prompt": "List the two lines printed by main.",
+    "code": "System.out.println(\"Start\");\nSystem.out.println(\"Ready\");",
+    "answer": "Start\nReady",
+    "explanation": "تنفّذ Java التعليمات بالتسلسل، وتضيف println نهاية سطر بعد كل رسالة.",
+    "steps": [
+      [
+        "السطر الأول",
+        "—",
+        "Start"
+      ],
+      [
+        "السطر الثاني",
+        "—",
+        "Start\nReady"
+      ]
+    ]
+  },
+  {
+    "id": "1-3",
+    "chapter": 1,
+    "kind": "concept",
+    "prompt": "Which component executes Java bytecode?",
+    "choices": [
+      "javac",
+      "A Java source file",
+      "JVM",
+      "A keyboard"
+    ],
+    "answer": "JVM",
+    "explanation": "تنفّذ آلة Java الافتراضية الشيفرة الوسيطة التي ينتجها المترجم."
+  },
+  {
+    "id": "1-4",
+    "chapter": 1,
+    "kind": "concept",
+    "prompt": "What does javac produce from a valid .java file?",
+    "choices": [
+      "An HTML document",
+      "A plain-text copy of the source",
+      "An operating system",
+      "A .class file containing bytecode"
+    ],
+    "answer": "A .class file containing bytecode",
+    "explanation": "يترجم javac الشيفرة المصدرية إلى شيفرة وسيطة داخل ملف ‎.class."
+  },
+  {
+    "id": "1-5",
+    "chapter": 1,
+    "kind": "concept",
+    "prompt": "What is the usual entry point for a console program in this course?",
+    "choices": [
+      "public static void main(String[] args)",
+      "public void start()",
+      "static int run()",
+      "System.out.println()"
+    ],
+    "answer": "public static void main(String[] args)",
+    "explanation": "تبدأ أمثلة المساق من الدالة main ذات الصيغة المعروضة."
+  },
+  {
+    "id": "1-6",
+    "chapter": 1,
+    "kind": "concept",
+    "prompt": "Which operation saves data for later use?",
+    "choices": [
+      "Input",
+      "Storage",
+      "Processing",
+      "Output"
+    ],
+    "answer": "Storage",
+    "explanation": "التخزين هو الاحتفاظ بالبيانات لاستعمالها لاحقًا."
+  },
+  {
+    "id": "1-7",
+    "chapter": 1,
+    "kind": "concept",
+    "prompt": "Which device primarily provides input?",
+    "choices": [
+      "Speaker",
+      "Monitor",
+      "Keyboard",
+      "Projector"
+    ],
+    "answer": "Keyboard",
+    "explanation": "تنقل لوحة المفاتيح ما يكتبه المستخدم إلى الحاسوب."
+  },
+  {
+    "id": "1-8",
+    "chapter": 1,
+    "kind": "concept",
+    "prompt": "Why can the same Java bytecode run on different operating systems?",
+    "choices": [
+      "Every system has identical hardware.",
+      "The .java file is executed directly by the CPU.",
+      "Java programs contain no instructions.",
+      "Each system can use a compatible JVM."
+    ],
+    "answer": "Each system can use a compatible JVM.",
+    "explanation": "تتيح آلة افتراضية متوافقة تشغيل الشيفرة الوسيطة على أنظمة تشغيل مختلفة."
+  },
+  {
+    "id": "1-9",
+    "chapter": 1,
+    "kind": "concept",
+    "prompt": "Which example is hardware?",
+    "choices": [
+      "A physical processor",
+      "A web browser",
+      "The Java source code",
+      "The operating system"
+    ],
+    "answer": "A physical processor",
+    "explanation": "المعالج مكوّن مادي، بينما الخيارات الأخرى برمجيات."
+  },
+  {
+    "id": "1-10",
+    "chapter": 1,
+    "kind": "concept",
+    "prompt": "Which kind of instruction does a CPU execute directly?",
+    "choices": [
+      "Java source code",
+      "Machine-language instruction",
+      "A compiler command in plain English",
+      "An assembly mnemonic before translation"
+    ],
+    "answer": "Machine-language instruction",
+    "explanation": "تنفّذ وحدة المعالجة تعليمات لغة الآلة، بينما تحتاج التعليمات الأعلى مستوى إلى ترجمة أو تنفيذ عبر وسيط."
+  },
+  {
+    "id": "2-1",
+    "chapter": 2,
+    "kind": "trace",
+    "prompt": "What is the output on the first and second lines?",
+    "code": "System.out.print(\"A\");\nSystem.out.println(\"B\");\nSystem.out.print(\"C\");",
+    "answer": "AB\nC",
+    "explanation": "لا تنهي print السطر. وتطبع println الحرف B في السطر الحالي ثم تبدأ سطرًا جديدًا.",
+    "steps": [
+      [
+        "طباعة A",
+        "—",
+        "A"
+      ],
+      [
+        "طباعة B وإنهاء السطر",
+        "—",
+        "AB"
+      ],
+      [
+        "طباعة C",
+        "—",
+        "AB\nC"
+      ]
+    ]
+  },
+  {
+    "id": "2-2",
+    "chapter": 2,
+    "kind": "trace",
+    "prompt": "What three lines are printed?",
+    "code": "System.out.print(\"Java\\nLab\");\nSystem.out.println(\"!\");\nSystem.out.println(\"Done\");",
+    "answer": "Java\nLab!\nDone",
+    "explanation": "تبدأ Lab في سطر جديد بسبب رمز السطر الجديد داخل النص. وتضيف println علامة التعجّب إلى ذلك السطر.",
+    "steps": [
+      [
+        "طباعة النص الأول",
+        "—",
+        "Java\nLab"
+      ],
+      [
+        "طباعة علامة التعجّب",
+        "—",
+        "Java\nLab!"
+      ],
+      [
+        "طباعة Done",
+        "—",
+        "Java\nLab!\nDone"
+      ]
+    ]
+  },
+  {
+    "id": "2-3",
+    "chapter": 2,
+    "kind": "trace",
+    "prompt": "What does the following code print?",
+    "code": "char letter = 'A';\nboolean ready = false;\nSystem.out.println(letter);\nSystem.out.println(ready);",
+    "answer": "A\nfalse",
+    "explanation": "تطبع println الحرف دون علامات الاقتباس، ثم تطبع القيمة المنطقية في سطر مستقل.",
+    "steps": [
+      [
+        "تهيئة المتغيّرين",
+        "letter = 'A'; ready = false",
+        ""
+      ],
+      [
+        "طباعة الحرف",
+        "letter = 'A'",
+        "A"
+      ],
+      [
+        "طباعة الحالة",
+        "ready = false",
+        "A\nfalse"
+      ]
+    ]
+  },
+  {
+    "id": "2-4",
+    "chapter": 2,
+    "kind": "concept",
+    "prompt": "Which is a valid Java identifier?",
+    "choices": [
+      "2student",
+      "student2",
+      "student-name",
+      "class"
+    ],
+    "answer": "student2",
+    "explanation": "يمكن أن يتضمّن المعرّف أرقامًا بعد رمز البداية. الشرطة والكلمات المحجوزة غير صالحة في هذه الأسماء."
+  },
+  {
+    "id": "2-5",
+    "chapter": 2,
+    "kind": "concept",
+    "prompt": "Which declaration can store a whole number such as 23?",
+    "choices": [
+      "boolean age = 23;",
+      "char age = 23.5;",
+      "int age = 23;",
+      "String age = 23;"
+    ],
+    "answer": "int age = 23;",
+    "explanation": "يمثّل int الأعداد الصحيحة، مثل 23."
+  },
+  {
+    "id": "2-6",
+    "chapter": 2,
+    "kind": "concept",
+    "prompt": "Which type stores a single character such as 'A'?",
+    "choices": [
+      "String",
+      "boolean",
+      "int[]",
+      "char"
+    ],
+    "answer": "char",
+    "explanation": "تمثَّل قيمة char برمز واحد بين علامتَي اقتباس مفردتين."
+  },
+  {
+    "id": "2-7",
+    "chapter": 2,
+    "kind": "concept",
+    "prompt": "Which sequence represents a newline in a Java string?",
+    "choices": [
+      "\\n",
+      "\\t",
+      "\\\\",
+      "\\\""
+    ],
+    "answer": "\\n",
+    "explanation": "ينقل \\n الطباعة إلى سطر جديد، بينما يضيف \\t تبويبًا أفقيًا."
+  },
+  {
+    "id": "2-8",
+    "chapter": 2,
+    "kind": "concept",
+    "prompt": "How do you start a single-line comment in Java?",
+    "choices": [
+      "/*",
+      "//",
+      "<!--",
+      "#"
+    ],
+    "answer": "//",
+    "explanation": "تجعل العلامتان // بقية السطر تعليقًا."
+  },
+  {
+    "id": "2-9",
+    "chapter": 2,
+    "kind": "concept",
+    "prompt": "A file declares public class WelcomeApp. What must the source file be named?",
+    "choices": [
+      "welcomeapp.java",
+      "Main.java",
+      "WelcomeApp.java",
+      "WelcomeApp.class"
+    ],
+    "answer": "WelcomeApp.java",
+    "explanation": "يجب أن يطابق اسم الملف اسم الصنف العام، بما في ذلك حالة الأحرف."
+  },
+  {
+    "id": "2-10",
+    "chapter": 2,
+    "kind": "concept",
+    "prompt": "Which method prints text and then ends the current line?",
+    "choices": [
+      "System.out.print()",
+      "Scanner.nextLine()",
+      "System.in.read()",
+      "System.out.println()"
+    ],
+    "answer": "System.out.println()",
+    "explanation": "تنتقل println إلى سطر جديد بعد طباعة القيمة."
+  },
+  {
+    "id": "3-1",
+    "chapter": 3,
+    "kind": "trace",
+    "prompt": "What are the two printed values?",
+    "code": "int a = 17, b = 5;\nSystem.out.println(a / b);\nSystem.out.println(a % b);",
+    "answer": "3\n2",
+    "explanation": "خارج القسمة الصحيحة 3، وباقي القسمة 2 لأن 17 تساوي 5 × 3 + 2.",
+    "steps": [
+      [
+        "القسمة الصحيحة",
+        "a / b = 3",
+        "3"
+      ],
+      [
+        "باقي القسمة",
+        "a % b = 2",
+        "3\n2"
+      ]
+    ]
+  },
+  {
+    "id": "3-2",
+    "chapter": 3,
+    "kind": "trace",
+    "prompt": "What does this program print?",
+    "code": "int n = 3;\nSystem.out.print(n++ + \" \");\nSystem.out.print(++n);",
+    "answer": "3 5",
+    "explanation": "تستخدم الزيادة اللاحقة القيمة القديمة أولًا. وترفع الزيادة السابقة القيمة قبل استخدامها.",
+    "steps": [
+      [
+        "الزيادة اللاحقة",
+        "n = 4",
+        "3"
+      ],
+      [
+        "الزيادة السابقة",
+        "n = 5",
+        "3 5"
+      ]
+    ]
+  },
+  {
+    "id": "3-3",
+    "chapter": 3,
+    "kind": "trace",
+    "prompt": "What values appear on the two output lines?",
+    "code": "int x = 6;\nx += 4 * 2;\nSystem.out.println(x);\nSystem.out.println((6 + 4) * 2);",
+    "answer": "14\n20",
+    "explanation": "يُحسب الضرب أولًا في الإسناد المركّب، بينما تفرض الأقواس الجمع أولًا في التعبير الثاني.",
+    "steps": [
+      [
+        "الضرب أولًا",
+        "4 * 2 = 8",
+        ""
+      ],
+      [
+        "تحديث x وطباعتها",
+        "x = 14",
+        "14"
+      ],
+      [
+        "تقييم الأقواس والضرب",
+        "(6 + 4) * 2 = 20",
+        "14\n20"
+      ]
+    ]
+  },
+  {
+    "id": "3-4",
+    "chapter": 3,
+    "kind": "trace",
+    "prompt": "What is printed after evaluating the boolean expressions?",
+    "code": "int x = 0;\nboolean first = x != 0 && 10 / x > 1;\nboolean second = x == 0 || ++x > 2;\nSystem.out.println(first + \" \" + second + \" \" + x);",
+    "answer": "false true 0",
+    "explanation": "يتجاوز التقييم المختصر الطرف الأيمن عندما يحسم الطرف الأيسر النتيجة. لذلك لا تُجرى القسمة ولا تتغيّر x.",
+    "steps": [
+      [
+        "تقييم &&",
+        "first = false; x = 0",
+        ""
+      ],
+      [
+        "تقييم ||",
+        "second = true; x = 0",
+        ""
+      ],
+      [
+        "الطباعة",
+        "x = 0",
+        "false true 0"
+      ]
+    ]
+  },
+  {
+    "id": "3-5",
+    "chapter": 3,
+    "kind": "concept",
+    "prompt": "What is the value of 17 / 5 when both operands are int?",
+    "choices": [
+      "3",
+      "3.4",
+      "4",
+      "2"
+    ],
+    "answer": "3",
+    "explanation": "تزيل القسمة الصحيحة الجزء الكسري باتجاه الصفر."
+  },
+  {
+    "id": "3-6",
+    "chapter": 3,
+    "kind": "concept",
+    "prompt": "Which expression is true exactly when n is even?",
+    "choices": [
+      "n / 2 == 0",
+      "n % 2 == 0",
+      "n % 2 == 1",
+      "n * 2 == 0"
+    ],
+    "answer": "n % 2 == 0",
+    "explanation": "يكون باقي قسمة العدد الزوجي على 2 مساويًا للصفر."
+  },
+  {
+    "id": "3-7",
+    "chapter": 3,
+    "kind": "concept",
+    "prompt": "What does a != b test?",
+    "choices": [
+      "Whether a is greater than b",
+      "Whether a equals b",
+      "Whether a and b are unequal",
+      "Whether to assign b to a"
+    ],
+    "answer": "Whether a and b are unequal",
+    "explanation": "العامل != يقارن القيمتين ويعطي true إذا اختلفتا."
+  },
+  {
+    "id": "3-8",
+    "chapter": 3,
+    "kind": "concept",
+    "prompt": "Which expression checks that age is at least 18 and at most 30?",
+    "choices": [
+      "age > 18 && age < 30",
+      "age >= 18 || age <= 30",
+      "age < 18 && age > 30",
+      "age >= 18 && age <= 30"
+    ],
+    "answer": "age >= 18 && age <= 30",
+    "explanation": "يشمل النطاق الحدّين، ويجب أن يتحقّق الشرطان معًا."
+  },
+  {
+    "id": "3-9",
+    "chapter": 3,
+    "kind": "concept",
+    "prompt": "Which operation is evaluated first in 6 + 4 * 2?",
+    "choices": [
+      "4 * 2",
+      "6 + 4",
+      "6 + 2",
+      "All operations at once"
+    ],
+    "answer": "4 * 2",
+    "explanation": "الضرب أعلى أولوية من الجمع ما لم تغيّر الأقواس ترتيب التقييم."
+  },
+  {
+    "id": "3-10",
+    "chapter": 3,
+    "kind": "concept",
+    "prompt": "For an int x, what is the effect of x += 3?",
+    "choices": [
+      "Compare x with 3.",
+      "Store x + 3 back in x.",
+      "Replace x with 3.",
+      "Print x + 3 without changing x."
+    ],
+    "answer": "Store x + 3 back in x.",
+    "explanation": "الإسناد المركّب يضيف 3 ثم يخزّن الناتج في المتغيّر نفسه."
+  },
+  {
+    "id": "4-1",
+    "chapter": 4,
+    "kind": "trace",
+    "prompt": "What two lines are printed?",
+    "code": "int a = 2, b = 3;\nSystem.out.println(\"Total: \" + a + b);\nSystem.out.println(\"Total: \" + (a + b));",
+    "answer": "Total: 23\nTotal: 5",
+    "explanation": "في السطر الأول يبدأ الربط بالنص قبل الوصول إلى b. وفي السطر الثاني يُحسب المجموع داخل القوسين أولًا.",
+    "steps": [
+      [
+        "الربط من اليسار",
+        "\"Total: \" + 2 → \"Total: 2\"",
+        "Total: 23"
+      ],
+      [
+        "الجمع داخل القوسين",
+        "a + b = 5",
+        "Total: 23\nTotal: 5"
+      ]
+    ]
+  },
+  {
+    "id": "4-2",
+    "chapter": 4,
+    "kind": "trace",
+    "prompt": "Given the terminal input shown below, what is the output?",
+    "code": "Scanner in = new Scanner(System.in);\nString name = in.nextLine();\nint age = in.nextInt();\nSystem.out.println(name + \" is \" + age);",
+    "input": "Dana Ali\n19",
+    "answer": "Dana Ali is 19",
+    "explanation": "تقرأ nextLine الاسم كاملًا مع المسافة، ثم تقرأ nextInt العدد في السطر التالي.",
+    "steps": [
+      [
+        "قراءة الاسم",
+        "name = \"Dana Ali\"",
+        ""
+      ],
+      [
+        "قراءة العمر",
+        "age = 19",
+        ""
+      ],
+      [
+        "ربط النص وطباعته",
+        "—",
+        "Dana Ali is 19"
+      ]
+    ]
+  },
+  {
+    "id": "4-3",
+    "chapter": 4,
+    "kind": "trace",
+    "prompt": "Given the input, what two lines are printed, including the brackets?",
+    "code": "Scanner in = new Scanner(System.in);\nint n = in.nextInt();\nString rest = in.nextLine();\nString word = in.next();\nSystem.out.println(\"[\" + rest + \"]\");\nSystem.out.println(\"[\" + word + \"]\");",
+    "input": "7\nJava",
+    "answer": "[]\n[Java]",
+    "explanation": "تبقى نهاية السطر بعد قراءة العدد. تستهلك nextLine بقية السطر الفارغة، ثم تقرأ next الكلمة التالية.",
+    "steps": [
+      [
+        "قراءة العدد",
+        "n = 7",
+        ""
+      ],
+      [
+        "قراءة بقية السطر",
+        "rest = \"\"",
+        ""
+      ],
+      [
+        "قراءة الكلمة",
+        "word = \"Java\"",
+        ""
+      ],
+      [
+        "الطباعة",
+        "—",
+        "[]\n[Java]"
+      ]
+    ]
+  },
+  {
+    "id": "4-4",
+    "chapter": 4,
+    "kind": "concept",
+    "prompt": "Which Scanner method reads the remainder of the current line?",
+    "choices": [
+      "next()",
+      "nextLine()",
+      "nextInt()",
+      "close()"
+    ],
+    "answer": "nextLine()",
+    "explanation": "تقرأ nextLine بقية السطر، بما في ذلك المسافات."
+  },
+  {
+    "id": "4-5",
+    "chapter": 4,
+    "kind": "concept",
+    "prompt": "What is System.in normally used for in these console exercises?",
+    "choices": [
+      "Displaying ordinary output",
+      "Closing the program",
+      "Reading standard input",
+      "Declaring a method"
+    ],
+    "answer": "Reading standard input",
+    "explanation": "يمثّل System.in الإدخال القياسي، ويُمرَّر إلى Scanner لقراءة المدخلات."
+  },
+  {
+    "id": "4-6",
+    "chapter": 4,
+    "kind": "concept",
+    "prompt": "Which Scanner method reads an integer?",
+    "choices": [
+      "nextLine()",
+      "nextDouble()",
+      "println()",
+      "nextInt()"
+    ],
+    "answer": "nextInt()",
+    "explanation": "تحاول nextInt تفسير الرمز التالي على أنه عدد صحيح."
+  },
+  {
+    "id": "4-7",
+    "chapter": 4,
+    "kind": "concept",
+    "prompt": "Which method should you use for a decimal value such as 19.5?",
+    "choices": [
+      "nextDouble()",
+      "nextInt()",
+      "nextBoolean()",
+      "print()"
+    ],
+    "answer": "nextDouble()",
+    "explanation": "تقرأ nextDouble عددًا بالنوع double، بما في ذلك الجزء العشري."
+  },
+  {
+    "id": "4-8",
+    "chapter": 4,
+    "kind": "concept",
+    "prompt": "After nextInt(), what might the first nextLine() return if Enter immediately follows the number?",
+    "choices": [
+      "The integer as an int",
+      "An empty string",
+      "Always the next complete line",
+      "A boolean"
+    ],
+    "answer": "An empty string",
+    "explanation": "قد تبقى نهاية سطر العدد دون استهلاك، فتقرأ nextLine الجزء المتبقّي من السطر الحالي."
+  },
+  {
+    "id": "4-9",
+    "chapter": 4,
+    "kind": "concept",
+    "prompt": "Which expression joins firstName and lastName with one space?",
+    "choices": [
+      "firstName + lastName",
+      "firstName - lastName",
+      "firstName + \" \" + lastName",
+      "firstName + \"\" + lastName"
+    ],
+    "answer": "firstName + \" \" + lastName",
+    "explanation": "تضيف السلسلة التي تحتوي مسافة واحدة فاصلًا واضحًا بين الاسمين."
+  },
+  {
+    "id": "4-10",
+    "chapter": 4,
+    "kind": "concept",
+    "prompt": "How can you make the sum of a and b appear after the text Total:?",
+    "choices": [
+      "\"Total: \" + a + b",
+      "\"Total: a + b\"",
+      "\"Total: \" + (a - b)",
+      "\"Total: \" + (a + b)"
+    ],
+    "answer": "\"Total: \" + (a + b)",
+    "explanation": "تُحسب العملية داخل القوسين قبل ربط نتيجتها بالنص."
+  },
+  {
+    "id": "5-1",
+    "chapter": 5,
+    "kind": "trace",
+    "prompt": "What is printed when mark is exactly 50?",
+    "code": "int mark = 50;\nif (mark >= 50) {\n    System.out.println(\"Pass\");\n} else {\n    System.out.println(\"Retry\");\n}",
+    "answer": "Pass",
+    "explanation": "تشمل المقارنة >= المساواة؛ لذلك يُنفّذ فرع النجاح عند 50.",
+    "steps": [
+      [
+        "فحص الشرط",
+        "50 >= 50 → true",
+        ""
+      ],
+      [
+        "تنفيذ الفرع الأول",
+        "mark = 50",
+        "Pass"
+      ]
+    ]
+  },
+  {
+    "id": "5-2",
+    "chapter": 5,
+    "kind": "trace",
+    "prompt": "Which branch prints a line?",
+    "code": "int mark = 85;\nif (mark >= 80) {\n    System.out.println(\"Good\");\n} else if (mark >= 85) {\n    System.out.println(\"Excellent\");\n} else {\n    System.out.println(\"Review\");\n}",
+    "answer": "Good",
+    "explanation": "تُنفَّذ أول حالة صحيحة في السلسلة، ولو كانت حالة لاحقة ستعطي true إذا فُحصت منفردة.",
+    "steps": [
+      [
+        "فحص الشرط الأول",
+        "85 >= 80 → true",
+        ""
+      ],
+      [
+        "تنفيذ الفرع وتجاوز البقية",
+        "—",
+        "Good"
+      ]
+    ]
+  },
+  {
+    "id": "5-3",
+    "chapter": 5,
+    "kind": "trace",
+    "prompt": "What is printed by the switch statement?",
+    "code": "int choice = 1;\nswitch (choice) {\n    case 1: System.out.print(\"A\");\n    case 2: System.out.print(\"B\"); break;\n    default: System.out.print(\"C\");\n}",
+    "answer": "AB",
+    "explanation": "ينفّذ switch الحالة المطابقة، ثم يواصل إلى الحالة التالية لغياب break بعد A.",
+    "steps": [
+      [
+        "مطابقة الحالة الأولى",
+        "choice = 1",
+        "A"
+      ],
+      [
+        "تنفيذ الحالة الثانية ثم break",
+        "—",
+        "AB"
+      ]
+    ]
+  },
+  {
+    "id": "5-4",
+    "chapter": 5,
+    "kind": "trace",
+    "prompt": "What text is printed for n = -3?",
+    "code": "int n = -3;\nString sign = n < 0 ? \"negative\" : \"nonnegative\";\nSystem.out.println(sign);",
+    "answer": "negative",
+    "explanation": "الشرط n < 0 صحيح، ولذلك يختار العامل الثلاثي القيمة الواقعة قبل النقطتين.",
+    "steps": [
+      [
+        "فحص الشرط",
+        "-3 < 0 → true",
+        ""
+      ],
+      [
+        "الإسناد والطباعة",
+        "sign = \"negative\"",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "id": "5-5",
+    "chapter": 5,
+    "kind": "concept",
+    "prompt": "Which condition includes a passing score of exactly 50?",
+    "choices": [
+      "mark >= 50",
+      "mark > 50",
+      "mark < 50",
+      "mark != 50"
+    ],
+    "answer": "mark >= 50",
+    "explanation": "تشمل المقارنة >= القيمة 50 وكل قيمة أكبر منها."
+  },
+  {
+    "id": "5-6",
+    "chapter": 5,
+    "kind": "concept",
+    "prompt": "In an if–else if chain, what happens after the first true condition?",
+    "choices": [
+      "All later true branches also run.",
+      "Its branch runs and the remaining branches are skipped.",
+      "The else branch always runs.",
+      "The entire program stops."
+    ],
+    "answer": "Its branch runs and the remaining branches are skipped.",
+    "explanation": "تُنفّذ سلسلة if–else if أول فرع يحقّق شرطه ثم تتجاوز بقية الفروع."
+  },
+  {
+    "id": "5-7",
+    "chapter": 5,
+    "kind": "concept",
+    "prompt": "When is a traditional switch most appropriate?",
+    "choices": [
+      "Testing whether a score lies in a numeric range",
+      "Repeating until input is valid",
+      "Choosing among a set of fixed menu values",
+      "Reading a line of input"
+    ],
+    "answer": "Choosing among a set of fixed menu values",
+    "explanation": "يناسب switch اختيار حالة من قيم محدّدة، بينما يناسب if المقارنات والنطاقات."
+  },
+  {
+    "id": "5-8",
+    "chapter": 5,
+    "kind": "concept",
+    "prompt": "What can happen if a matching traditional switch case has no break?",
+    "choices": [
+      "The switch always restarts.",
+      "The code always fails to compile.",
+      "The program skips immediately to the end.",
+      "Execution can continue into the following case."
+    ],
+    "answer": "Execution can continue into the following case.",
+    "explanation": "يزول الحاجز الذي ينهي الحالة، فيستمر التنفيذ حتى break أو نهاية switch."
+  },
+  {
+    "id": "5-9",
+    "chapter": 5,
+    "kind": "concept",
+    "prompt": "What does the expression score >= 50 ? \"Pass\" : \"Fail\" return when score is 49?",
+    "choices": [
+      "Fail",
+      "Pass",
+      "true",
+      "49"
+    ],
+    "answer": "Fail",
+    "explanation": "عندما يكون الشرط خاطئًا، يختار العامل الثلاثي القيمة بعد النقطتين."
+  },
+  {
+    "id": "5-10",
+    "chapter": 5,
+    "kind": "concept",
+    "prompt": "Which condition detects that n is outside the inclusive range 0–100?",
+    "choices": [
+      "n <= 0 || n >= 100",
+      "n < 0 || n > 100",
+      "n < 0 && n > 100",
+      "n >= 0 && n <= 100"
+    ],
+    "answer": "n < 0 || n > 100",
+    "explanation": "تقع القيمة خارج النطاق إذا كانت أقل من 0 أو أكبر من 100."
+  },
+  {
+    "id": "6-1",
+    "chapter": 6,
+    "kind": "trace",
+    "prompt": "What sequence of numbers does this code print?",
+    "code": "int x = 2;\nfor (int i = 1; i <= 3; i++) {\n    x += i;\n    System.out.print(x + \" \");\n}",
+    "answer": "3 5 8",
+    "explanation": "تبدأ x بالقيمة 2. في كل دورة تُضاف قيمة i إلى x ثم تُطبع القيمة الجديدة.",
+    "steps": [
+      [
+        "الدورة الأولى",
+        "i = 1; x = 3",
+        "3"
+      ],
+      [
+        "الدورة الثانية",
+        "i = 2; x = 5",
+        "3 5"
+      ],
+      [
+        "الدورة الثالثة",
+        "i = 3; x = 8",
+        "3 5 8"
+      ]
+    ]
+  },
+  {
+    "id": "6-2",
+    "chapter": 6,
+    "kind": "trace",
+    "prompt": "What is the output of this do-while loop?",
+    "code": "int n = 0;\ndo {\n    System.out.println(n);\n    n++;\n} while (n < 0);",
+    "answer": "0",
+    "explanation": "تُنفّذ do-while الجسم مرة واحدة قبل الفحص. وبعد الزيادة تصبح n مساوية لـ1، فيفشل الشرط.",
+    "steps": [
+      [
+        "دخول جسم الحلقة",
+        "n = 0",
+        "0"
+      ],
+      [
+        "الزيادة وفحص الشرط",
+        "n = 1; 1 < 0 → false",
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "6-3",
+    "chapter": 6,
+    "kind": "trace",
+    "prompt": "Which numbers are printed before the loop stops?",
+    "code": "for (int i = 1; i <= 5; i++) {\n    if (i == 2) continue;\n    if (i == 4) break;\n    System.out.print(i + \" \");\n}",
+    "answer": "1 3",
+    "explanation": "يتجاوز continue الطباعة عند 2، ويُنهي break الحلقة قبل الطباعة عند 4.",
+    "steps": [
+      [
+        "الدورة الأولى",
+        "i = 1",
+        "1"
+      ],
+      [
+        "تجاوز الطباعة",
+        "i = 2",
+        "1"
+      ],
+      [
+        "الدورة الثالثة",
+        "i = 3",
+        "1 3"
+      ],
+      [
+        "الخروج من الحلقة",
+        "i = 4",
+        "1 3"
+      ]
+    ]
+  },
+  {
+    "id": "6-4",
+    "chapter": 6,
+    "kind": "trace",
+    "prompt": "What is the printed value of count?",
+    "code": "int count = 0;\nfor (int row = 1; row <= 2; row++) {\n    for (int col = 1; col <= 3; col++) {\n        count++;\n    }\n}\nSystem.out.println(count);",
+    "answer": "6",
+    "explanation": "تعمل الحلقة الداخلية ثلاث مرات في كل دورة خارجية، لذلك تُزاد count ستّ مرات.",
+    "steps": [
+      [
+        "انتهاء الصف الأول",
+        "count = 3",
+        ""
+      ],
+      [
+        "انتهاء الصف الثاني",
+        "count = 6",
+        ""
+      ],
+      [
+        "طباعة العداد",
+        "count = 6",
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": "6-5",
+    "chapter": 6,
+    "kind": "concept",
+    "prompt": "Which loop executes its body at least once?",
+    "choices": [
+      "while",
+      "for",
+      "do-while",
+      "switch"
+    ],
+    "answer": "do-while",
+    "explanation": "يُفحص شرط do-while بعد تنفيذ جسم الحلقة."
+  },
+  {
+    "id": "6-6",
+    "chapter": 6,
+    "kind": "concept",
+    "prompt": "What does continue do inside a loop?",
+    "choices": [
+      "Terminate the entire program.",
+      "Restart the program from main.",
+      "Exit the nearest loop immediately.",
+      "Skip the remaining statements in the current iteration."
+    ],
+    "answer": "Skip the remaining statements in the current iteration.",
+    "explanation": "يتجاوز continue بقية الدورة الحالية، ثم يستأنف التحكم من نقطة المتابعة الخاصة بالحلقة."
+  },
+  {
+    "id": "6-7",
+    "chapter": 6,
+    "kind": "concept",
+    "prompt": "In a standard for loop, when does the update expression run?",
+    "choices": [
+      "After the current iteration and before the next condition check",
+      "Before initialization",
+      "Only after the loop terminates",
+      "Before the first condition check"
+    ],
+    "answer": "After the current iteration and before the next condition check",
+    "explanation": "الترتيب هو التهيئة، ثم الشرط، ثم جسم الحلقة، ثم التحديث قبل الفحص التالي."
+  },
+  {
+    "id": "6-8",
+    "chapter": 6,
+    "kind": "concept",
+    "prompt": "Which initial value is appropriate for a counter that accumulates a sum?",
+    "choices": [
+      "1",
+      "0",
+      "-1",
+      "The last number to add"
+    ],
+    "answer": "0",
+    "explanation": "الصفر هو القيمة المحايدة في الجمع، فلا يغيّر المجموع."
+  },
+  {
+    "id": "6-9",
+    "chapter": 6,
+    "kind": "concept",
+    "prompt": "If 0 is a sentinel marking the end of input, what should be counted?",
+    "choices": [
+      "All values including the first 0",
+      "Only the values after 0",
+      "The values entered before the first 0",
+      "Only the zero values"
+    ],
+    "answer": "The values entered before the first 0",
+    "explanation": "قيمة الإيقاف تنهي القراءة ولا تُعدّ جزءًا من البيانات المطلوبة."
+  },
+  {
+    "id": "6-10",
+    "chapter": 6,
+    "kind": "concept",
+    "prompt": "An outer loop runs 3 times and the inner loop runs 4 times per outer iteration. How many inner iterations occur?",
+    "choices": [
+      "7",
+      "4",
+      "3",
+      "12"
+    ],
+    "answer": "12",
+    "explanation": "تُنفّذ الحلقة الداخلية أربع مرات في كل دورة خارجية، فيكون الناتج 3 × 4."
+  },
+  {
+    "id": "7-1",
+    "chapter": 7,
+    "kind": "trace",
+    "prompt": "What does main print when it calls doubleIt?",
+    "code": "public class Main {\n    static int doubleIt(int n) {\n        return n * 2;\n    }\n    public static void main(String[] args) {\n        int result = doubleIt(4);\n        System.out.println(result + 1);\n    }\n}",
+    "answer": "9",
+    "explanation": "تعيد doubleIt القيمة 8، وتخزّنها main ثم تطبع المجموع 8 + 1.",
+    "steps": [
+      [
+        "تمرير الوسيط",
+        "n = 4",
+        ""
+      ],
+      [
+        "إعادة القيمة",
+        "result = 8",
+        ""
+      ],
+      [
+        "حساب التعبير وطباعته",
+        "result + 1 = 9",
+        "9"
+      ]
+    ]
+  },
+  {
+    "id": "7-2",
+    "chapter": 7,
+    "kind": "trace",
+    "prompt": "What two numbers are printed?",
+    "code": "public class Main {\n    static void increase(int n) {\n        n++;\n        System.out.println(n);\n    }\n    public static void main(String[] args) {\n        int x = 4;\n        increase(x);\n        System.out.println(x);\n    }\n}",
+    "answer": "5\n4",
+    "explanation": "تتغيّر نسخة المعامل n وحدها داخل increase، وتبقى x في main مساوية لـ4.",
+    "steps": [
+      [
+        "استدعاء increase",
+        "n = 4; x = 4",
+        ""
+      ],
+      [
+        "زيادة النسخة المحلية",
+        "n = 5",
+        "5"
+      ],
+      [
+        "العودة إلى main",
+        "x = 4",
+        "5\n4"
+      ]
+    ]
+  },
+  {
+    "id": "7-3",
+    "chapter": 7,
+    "kind": "trace",
+    "prompt": "What is printed by the two String methods?",
+    "code": "String word = \"water\";\nSystem.out.println(word.charAt(1));\nSystem.out.println(word.substring(1, 4));",
+    "answer": "a\nate",
+    "explanation": "تبدأ الفهرسة من صفر. تبدأ substring عند الفهرس 1 وتستثني الفهرس 4.",
+    "steps": [
+      [
+        "طباعة الحرف عند الفهرس 1",
+        "word.charAt(1) = 'a'",
+        "a"
+      ],
+      [
+        "طباعة الحروف في الفهارس 1–3",
+        "word.substring(1, 4) = \"ate\"",
+        "a\nate"
+      ]
+    ]
+  },
+  {
+    "id": "7-4",
+    "chapter": 7,
+    "kind": "trace",
+    "prompt": "What values are printed by these Math calls?",
+    "code": "System.out.println(Math.round(-4.5));\nSystem.out.println(Math.sqrt(81));",
+    "answer": "-4\n9.0",
+    "explanation": "تقرّب Math.round حالة التعادل نحو العدد الأكبر. وتعيد Math.sqrt قيمة من نوع double، فتظهر 9.0.",
+    "steps": [
+      [
+        "تقريب القيمة",
+        "Math.round(-4.5) = -4",
+        "-4"
+      ],
+      [
+        "حساب الجذر",
+        "Math.sqrt(81) = 9.0",
+        "-4\n9.0"
+      ]
+    ]
+  },
+  {
+    "id": "7-5",
+    "chapter": 7,
+    "kind": "concept",
+    "prompt": "Which part of a basic Java method signature distinguishes overloaded methods?",
+    "choices": [
+      "The method name and parameter types",
+      "Only the return type",
+      "Only parameter variable names",
+      "Only the access modifier"
+    ],
+    "answer": "The method name and parameter types",
+    "explanation": "يعتمد الحمل الزائد في هذه الأمثلة على اسم الدالة وأنواع معاملاتِها وترتيبها، لا على نوع الإرجاع وحده."
+  },
+  {
+    "id": "7-6",
+    "chapter": 7,
+    "kind": "concept",
+    "prompt": "What is the role of return in a non-void method?",
+    "choices": [
+      "Always print a value to the terminal.",
+      "Send a value back to the caller and end the invocation.",
+      "Restart the method.",
+      "Declare a field."
+    ],
+    "answer": "Send a value back to the caller and end the invocation.",
+    "explanation": "تعيد return قيمة إلى المستدعي وتنهي استدعاء الدالة؛ والطباعة عملية منفصلة."
+  },
+  {
+    "id": "7-7",
+    "chapter": 7,
+    "kind": "concept",
+    "prompt": "Which method checks whether two strings have the same text?",
+    "choices": [
+      "length()",
+      "charAt()",
+      "equals()",
+      "substring()"
+    ],
+    "answer": "equals()",
+    "explanation": "تقارن equals محتوى النصين، بينما تستعمل الدوال الأخرى للطول أو الفهرسة أو استخراج مقطع."
+  },
+  {
+    "id": "7-8",
+    "chapter": 7,
+    "kind": "concept",
+    "prompt": "What does this.age refer to in an instance method?",
+    "choices": [
+      "Always a local parameter named age",
+      "The age field of a different object",
+      "The name of a constructor",
+      "The age field of the current object"
+    ],
+    "answer": "The age field of the current object",
+    "explanation": "تشير this إلى الكائن الحالي، وتحدّد this.age الحقل التابع له."
+  },
+  {
+    "id": "7-9",
+    "chapter": 7,
+    "kind": "concept",
+    "prompt": "What is the defining name of a constructor?",
+    "choices": [
+      "It matches the class name.",
+      "It must always be main.",
+      "It must be called new.",
+      "It must match a field name."
+    ],
+    "answer": "It matches the class name.",
+    "explanation": "يحمل المُنشئ اسم الصنف نفسه ولا يكتب له نوع إرجاع."
+  },
+  {
+    "id": "7-10",
+    "chapter": 7,
+    "kind": "concept",
+    "prompt": "When an int is passed to a method, what does the method receive?",
+    "choices": [
+      "A reference to the caller's variable",
+      "A copy of the integer value",
+      "The entire caller object",
+      "The name of the caller's variable"
+    ],
+    "answer": "A copy of the integer value",
+    "explanation": "تُمرَّر القيم في Java بالنسخ، ولذلك لا يغيّر تعديل معامل int متغيّر المستدعي."
+  }
+]

@@ -1,0 +1,146 @@
+[
+  [
+    "Which tool produces Java bytecode from source code?",
+    [
+      "java",
+      "javac",
+      "JVM",
+      "Scanner"
+    ],
+    1,
+    "produces = ينتج. Compiler = مترجم.",
+    "javac هو المترجم الذي ينتج ملفات .class."
+  ],
+  [
+    "Which is a valid Java identifier?",
+    [
+      "2value",
+      "class",
+      "firstName",
+      "first-name"
+    ],
+    2,
+    "valid identifier = اسم صالح.",
+    "firstName صالح. لا يجوز الرقم في البداية أو الشرطة أو الكلمة المحجوزة."
+  ],
+  [
+    "If a starts at 8, what is the output of a++ + 7 / 2?",
+    [
+      "11",
+      "12",
+      "11.5",
+      "9"
+    ],
+    0,
+    "احسب القيمة المستعملة من a قبل الزيادة، وراجع قسمة int.",
+    "a++ تستخدم 8 أولًا. 7 / 2 بالقسمة الصحيحة تساوي 3. النتيجة 11."
+  ],
+  [
+    "Which Scanner method reads a whole line, including spaces?",
+    [
+      "next()",
+      "nextInt()",
+      "nextDouble()",
+      "nextLine()"
+    ],
+    3,
+    "whole line = سطر كامل، including spaces = شامل المسافات.",
+    "nextLine تقرأ بقية السطر بما فيه المسافات."
+  ],
+  [
+    "Which condition tests whether mark is between 60 and 90 inclusive?",
+    [
+      "mark > 60 && mark < 90",
+      "mark >= 60 && mark <= 90",
+      "mark >= 60 || mark <= 90",
+      "mark > 90"
+    ],
+    1,
+    "inclusive = الحدّان مشمولان، وbetween تتطلب التحقق من الحدين.",
+    "يجب أن تكون العلامة بين 60 و90 مع شمول الحدّين."
+  ],
+  [
+    "What can happen when a matching switch case lacks break?",
+    [
+      "The program always stops",
+      "The program repeats the same case",
+      "Execution can continue into the next case",
+      "The compiler always rejects the program"
+    ],
+    2,
+    "lacks = يفتقر إلى، continue = يستمر.",
+    "في صيغة case بالنقطتين، قد يستمرّ التنفيذ إلى الحالة التالية، وتسمّى هذه الظاهرة fall-through."
+  ],
+  [
+    "A loop starts at 2 and adds 2 each time while the counter is at most 9. What is printed?",
+    [
+      "2 4 6 8",
+      "2 4 6 8 10",
+      "2 4 6 8 9",
+      "4 6 8"
+    ],
+    0,
+    "at most = أصغر من أو يساوي.",
+    "العداد 10 يتجاوز الحد 9، لذلك آخر قيمة مطبوعة 8."
+  ],
+  [
+    "An outer loop runs 3 times. The inner loop runs 4 times per outer iteration. How many inner iterations occur?",
+    [
+      "7",
+      "4",
+      "3",
+      "12"
+    ],
+    3,
+    "per = لكل. Inner = داخلية.",
+    "لكل دورة من الدورات الخارجية الثلاث أربع دورات داخلية، والمجموع 12."
+  ],
+  [
+    "What does \"level\".substring(1, 4) return?",
+    [
+      "lev",
+      "eve",
+      "evel",
+      "vel"
+    ],
+    1,
+    "الفهرسة تبدأ من صفر، والنهاية مستثناة.",
+    "نأخذ الأحرف في الفهارس 1 و2 و3."
+  ],
+  [
+    "Can methods overload by return type alone?",
+    [
+      "Yes, always",
+      "Yes, if both are static",
+      "No, the parameter signatures must differ",
+      "Only if one returns int"
+    ],
+    2,
+    "alone = وحده، return type = نوع الإرجاع.",
+    "اختلاف نوع القيمة وحده غير كافٍ. يجب أن يختلف توقيع المعاملات."
+  ],
+  [
+    "A method changes a field of an object it received. Can the caller observe that field change?",
+    [
+      "Yes, both references can point to the same object",
+      "No, Java copies the entire object",
+      "No, only primitive values can change",
+      "Only if the method returns void"
+    ],
+    0,
+    "field = حقل. caller = المستدعي.",
+    "Java تنسخ قيمة المرجع. تعديل الحقل من نفس الكائن يظل ظاهرًا للمستدعي."
+  ],
+  [
+    "A method returns the sum of even integers from 2 up to n. What does it return for n = 7?",
+    [
+      "7",
+      "9",
+      "14",
+      "12"
+    ],
+    3,
+    "even = زوجي، up to = حتى الحد.",
+    "اجمع 2 و4 و6. الناتج 12."
+  ]
+]

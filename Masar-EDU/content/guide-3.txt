@@ -1,0 +1,152 @@
+# الفصل 7 — الدوال الجاهزة Math و String
+@ Chapter 7 methods · Lab 8
+## لماذا نستخدم الدوال؟
+الدالة ‹method› كتلة باسم تنفّذ مهمة محددة. تُكتب مرة واحدة وتُستدعى عند الحاجة. يسهّل تقسيم البرنامج إلى دوال قراءة الشيفرة وتصحيحها. الدوال ‹built-in› مثل ‹Math.max› و‹String.length› تتوافر في مكتبات Java. الدوال ‹user-defined› يكتبها المبرمج.
+## Math
+- ‹Math.abs(-12)› يعطي 12، أي البعد عن صفر. ‹Math.sqrt(64)› يعطي 8.0، و‹Math.sqrt(-1)› يعطي ‹NaN› في الحساب الحقيقي بـJava.
+- ‹Math.pow(2, 5)› يعطي 32.0. الوسيط الأول القاعدة والثاني الأس. رمز ‹^› في Java يعني XOR، والأس في المثال يكتب بالـ‹pow›.
+- ‹Math.max(18, 25)› يعطي 25 و‹Math.min(18, 25)› يعطي 18.
+- ‹Math.round(4.6)› يعطي 5، و‹Math.round(4.5)› يعطي 5. ‹round(double)› يعيد ‹long›، و‹round(float)› يعيد ‹int›. عند منتصف الطريق يقرّب باتجاه الأعلى، فـ‹round(-4.5)› يعطي ‹-4›.
+- ‹Math.ceil(4.2)› يعطي 5.0، وهو أصغر عدد صحيح بالقيمة لا يقل عن الإدخال. ‹Math.floor(4.8)› يعطي 4.0، وهو أكبر عدد صحيح بالقيمة لا يزيد عليه. كلاهما يعيد ‹double›. ‹ceil(-4.2)› يساوي ‹-4.0›، و‹floor(-4.2)› يساوي ‹-5.0›.
+‹Math.sqrt(25)› استدعاء على اسم الصنف ‹Math›. القيمة 25 هي ‹argument›. يمكنك حفظ الناتج باستخدام‹double result = Math.sqrt(25);›.
+## String
+الـ‹index› يبدأ من 0. النصوص ‹immutable›، وتحويل حالة الحروف يعيد نصًا، مثل ‹s = s.toUpperCase();› لتحديث المتغيّر نفسه. مع ‹String s = "Hello";›:
+- ‹s.length()› تعطي 5 و‹s.charAt(1)› تعطي ‹'e'›. آخر index صالح هو ‹length() - 1›.
+- ‹s.toUpperCase()› تعطي ‹"HELLO"› و‹s.toLowerCase()› تعطي ‹"hello"›.
+- ‹s.substring(1, 4)› تعطي ‹"ell"›، البداية مشمولة والنهاية مستثناة.
+- ‹s.equals("Hi")› تعطي ‹false› لأنها تفحص محتوى النص. ‹==› على مراجع النصوص يفحص إذا كانت تشير إلى الكائن نفسه.
+- ‹s.indexOf("l")› تعطي 2 لأول تطابق، و‹s.indexOf("x")› تعطي ‹-1› إذا لم تجد النص.
+? What does "Java Programming".substring(0, 4) return? What is the character at index 5?
+= ‹substring› تعيد ‹Java›، والفهرس 5 هو ‹P› لأن المسافة في الفهرس 4.
+# الفصل 7 — تعريف الدالة واستدعاؤها
+@ Chapter 7 methods · Return, void and parameters
+## التصريح والاستدعاء
+في ‹public static int minFunction(int a, int b)›، ‹public› يتعلق بالإتاحة، و‹static› تعني أن الاستدعاء لا يحتاج كائنًا من الصنف، و‹int› نوع القيمة المعادة، و‹minFunction› اسم الدالة، و‹a, b› معاملات ‹parameters› تستقبل القيم بالترتيب. يمكن تعريف الدالة قبل ‹main› أو بعدها داخل الصنف. ‹Signature› في أمثلة المادة تعني الاسم وأنواع المعاملات بالترتيب. اسم المعامل ونوع القيمة المعادة لا يغيّران ذلك التوقيع.
+~~~
+static int minFunction(int a, int b) {
+    if (a > b) return b;
+    return a;
+}
+
+static void evenOrOdd(int n) {
+    System.out.println(n % 2 == 0 ? "EVEN" : "ODD");
+}
+
+static boolean isUppercase(char c) {
+    return c >= 'A' && c <= 'Z';
+}
+~~~
+‹minFunction(11, 6)› تعيد 6. ‹11› و‹6› هما ‹arguments› وقت الاستدعاء. ‹evenOrOdd(255);› تطبع ‹ODD›، ولا يمكن تخزين استدعائها في متغيّر لأنها ‹void›. ‹return value;› يعيد القيمة ويُنهي الاستدعاء، ويمكن استخدام ‹return;› بلا قيمة للخروج من دالة void مبكرًا. إذا طلب السؤال ‹returns the value› خزّن الناتج أو اطبعه في ‹main› حسب المطلوب. إذا طلب ‹prints›، المطلوب ظهور النص بالفعل.
+## تطبيقات الفصل على الدوال
+- ‹factorial(int n)› تبدأ المجمع بـ1 وتضرب من 1 إلى n ثم تعيد الناتج. ‹factorial(5)› تعيد 120.
+- ‹findPower(int base, int power)› للأس الصحيح غير السالب تبدأ ‹result = 1› وتضرب في base عدد power مرات. ‹findPower(5, 2)› تعيد 25 و‹findPower(5, 0)› تعيد 1. الأس السالب يحتاج منطقًا ونوع نتيجة مختلفين.
+- ‹convert(double f)› تعيد ‹(f - 32) * (5.0 / 9.0)›. ‹212› فهرنهايت يعطي ‹100.0› سلسيوس.
+- اقرأ أول حرف من كل كلمة مدخلة بـ‹input.next().charAt(0)›. لعد الأحرف الكبيرة ‹A–Z›، ابدأ من صفر، افحص الحرف بـ‹isUppercase›، وزِد العداد إذا الشرط صحيح. أوقف القراءة عند ‹!›. إدخال ‹A b C d !› يعطي 2. الدالة ممكن تستقبل Scanner من main لتشارك نفس مصدر الإدخال.
+? Declare a method that returns true for uppercase English letters. What does it return for 'g'?
+= التوقيع ‹static boolean isUppercase(char c)› والشرط ‹c >= 'A' && c <= 'Z'›. الحرف الصغير ‹g› يعطي ‹false›.
+# الفصل 7 — Overloading وتمرير القيم
+@ Chapter 7 methods · Signature and pass by value
+## Method overloading
+نفس الاسم مع اختلاف عدد المعاملات أو أنواعها أو ترتيب أنواعها. ‹add(int,int)› و‹add(int,int,int)› يستقبلان عددًا مختلفًا من الوسائط. ‹add(int,int)› و‹add(double,double)› يميّزهما النوع. ‹add(11,11)› يعطي 22 إذا كانت الدالة تجمع القيم، و‹add(2.5,3.5)› يعطي 6.0. إذا غيّرت ‹return type› فقط مع نفس الاسم وأنواع المعاملات، الشيفرة لا يترجم. اسأل نفسك أي توقيع يلائم الوسائط في السطر، مثل اختيار نسخة ‹double› للمقارنة بين ‹7.3› و‹9.4›.
+‹Overriding› يعني أن صنف فرعي يعرّف تطبيقًا لدالة كائن ورثها بنفس التوقيع، مثل ‹bark()› لصنف ‹Hound› يرث من ‹Dog›. ومن أمثلة ‹Overloading› ‹bark()› و‹bark(int times)›، واختيار النسخة يعتمد على الاستدعاء والوسائط.
+## Java تمرّر بالقيمة
+مع النوع البدائي، الدالة تأخذ نسخة من القيمة. إذا ‹a = 30› و‹b = 45› ثم بدّلت الدالة معامليها محليًا، تظهر 45 و30 داخلها، وبعد العودة يبقى ‹a = 30› و‹b = 45› في ‹main›. استدعاء ‹increment(a)› عند a = 9 يعطي 10 داخل الدالة و9 بعدها إذا كانت void وعدّلت المعامل فقط.
+عند تمرير متغيّر لكائن، القيمة المنسوخة هي المرجع، فيشير المرجعان إلى الكائن نفسه. تعديل ‹point.x› من خلال المرجع المنسوخ يغيّر الكائن الذي يراه المستدعي. إسناد ‹point = new Point();› يغيّر المرجع المحلي وحده. إذا استخدم السؤال أو الرسم عبارة ‹by reference› للكائنات، عبّر عنها بدقة كنسخ قيمة المرجع.
+~~~
+static void reset(Point p) {
+    p.x = 0;                // shared object
+}
+static void replace(Point p) {
+    p = new Point();        // local reference
+    p.x = 50;
+}
+~~~
+عند ‹Point a = new Point(); a.x = 400; reset(a); replace(a);› تبقى ‹a.x› بعد الاستدعاءين 0. الدالة الأولى عدّلت الكائن الأصلي، والثانية عملت على كائن جديد.
+? Can int add(int a, int b) and double add(int a, int b) coexist in one class?
+= لا، التوقيع نفسه. غيّر عدد المعاملات أو أنواعها إذا كان المطلوب ‹overloading›.
+# الفصل 7 — Constructors و this
+@ Chapter 7 methods · إنشاء الكائنات
+## Constructor
+الـ‹constructor› يبدأ تهيئة الكائن عند ‹new›. اسمه يطابق اسم الصنف ولا يكتب معه نوع إرجاع. إذا لم يكتب المبرمج أي مُنشئ، توفّر Java مُنشئًا افتراضيًا بلا معاملات. إذا كتب مثلًا ‹Student(int age)› فقط، فإن ‹new Student()› يحتاج تعريف مُنشئ بلا معاملات. إذا بدأ كل إنشاء بـ ‹x = 10›، فإن إنشاء كائنين يهيّئ x لكل واحد على حدة، وطباعة قيمتيهما تعطي ‹10 10›.
+## this تشير للكائن الحالي
+‹this.age› تعني حقل العمر داخل الكائن، بينما ‹age› في ‹this.age = age› هو المعامل المحلي. ‹this(20)› تستدعي مُنشئًا ثانيًا في الصنف نفسه. ضعها في السطر الأول من المنشئ في الصيغة المستخدمة بالمادة. ‹this› تشير للكائن داخل دالة كائن، ولا يمكنك استخدامها داخل main بصفتها دالة static.
+~~~
+class Student {
+    int age;
+
+    Student() {
+        this(20);
+    }
+
+    Student(int age) {
+        this.age = age;
+    }
+
+    void print() {
+        int age = 99;
+        System.out.println(age + " " + this.age);
+    }
+}
+~~~
+‹new Student().print();› تطبع ‹99 20›. ‹new Student(30).print();› تطبع ‹99 30›. الرقم 99 متغير محلي في كل استدعاء، والرقم الثاني قيمة الحقل للكائن الحالي. وفي مثال الشرائح ‹ThisExample›، ‹this()› يشغّل المُنشئ بلا وسائط قبل تحديث الحقل إلى 30. قيمة المتغيّر المحلي ‹num› تبقى 20، وقيمة الحقل تكون 10 للكائن الأول و30 للثاني.
+? What does this.age refer to in Student(int age) { this.age = age; }?
+= ‹this.age› حقل الكائن الحالي. ‹age› على اليمين هو القيمة التي وصلت إلى معامل المُنشئ.
+# الفصل 7 — تطبيقات Lab 8
+@ Lab 8 · اقرأ كلمة return قبل أن تبدأ بالحل
+## العمليات الرياضية على مدخلات
+اقرأ ‹x› كعدد عشري. اطبع ‹Math.abs(x)› ثم ‹Math.sqrt(Math.abs(x))› لضمان مدخل غير سالب للجذر، ثم ‹Math.pow(x, 2)›. بعد ذلك اطبع ‹Math.round(x)› و‹Math.ceil(x)› و‹Math.floor(x)›. إذا x = −4.5 فالقيمة المطلقة 4.5، والجذر تقريبًا 2.121، والتربيع 20.25، ونتائج round وceil وfloor هي ‹-4, -4.0, -5.0›. اقرأ عددين صحيحين واطبع الأكبر بـ‹Math.max› والأصغر بـ‹Math.min›.
+## تحويل درجات الحرارة
+~~~
+static double celsiusToFahrenheit(double c) {
+    return c * (9.0 / 5.0) + 32;
+}
+static double fahrenheitToCelsius(double f) {
+    return (f - 32) * (5.0 / 9.0);
+}
+~~~
+في ‹main› اقرأ القيمة واعرض ناتج كل استدعاء. ‹25 C› تعطي ‹77 F›، و‹50 F› تعطي ‹10 C›. عبارة ‹must only calculate and return› تعني أن القراءة والطباعة في main. بالأقواس ‹(5 / 9)› تعطي 0 مع أعداد صحيحة، فاستخدم القيم العشرية.
+## printGrade وraiseSalary
+- ‹printGrade(int mark)› دالة void تطبع العلامة والتصنيف. افحص أولًا ‹mark < 0 || mark > 100› واطبع ‹Invalid›. من 90 إلى 100 هي A، ومن 80 إلى 89 هي B، ومن 70 إلى 79 هي C، ومن 60 إلى 69 هي D، وأقل من 60 ضمن المجال هي F. في main اقرأ 3 علامات واستدع الدالة لكل واحدة. اختبر ‹-1, 0, 59, 60, 89, 90, 100, 101›.
+- ‹raiseSalary(double salary, int years)› تعيد الراتب الجديد. استخدم ‹years < 3› لـ5%، ثم ‹years < 5› لـ10%، وإلا 15%. احسب ‹salary * (1 + rate)›، وخزّن ‹salary = raiseSalary(salary, years);›. عند راتب 1000 و2 و3 و5 سنوات، النتائج 1050 و1100 و1150 بالترتيب رياضيًا. تنسيق خانتين عشريتين مفيد إذا طلب السؤال مخرجًا ماليًا منسقًا.
+? Write a method that returns the raised salary. Which rate applies at exactly five years?
+= ‹Exactly five› يعني 5. خمس سنوات تدخل في فرع 15%. بما أن المطلوب ‹return›، الدالة تعيد الراتب الجديد ويحدّد المستدعي موضع طباعته.
+# مراجعة شاملة — جرّب قبل قراءة الحل
+@ Exam practice · أسئلة تدريبية تغطي الفصول ‹1–7›
+1. Distinguish between the JDK and the JVM. Name the tool that produces Java bytecode.
+2. Identify the valid identifier: 2value, class, firstName, or first-name.
+3. Given int a = 8, what is printed by System.out.println(a++ + 7 / 2)? What is a afterward?
+4. Which Scanner method reads a whole line? Why might it return an empty string immediately after nextInt()?
+5. Write a Boolean expression that is true if mark is between 60 and 90 inclusive.
+6. Which structure is suitable for choosing one of four fixed menu values? What can happen if a matching case has no break?
+7. A loop starts at 2 and adds 2 every iteration while the counter is at most 9. List the values printed.
+8. How many times does the inner statement execute if the outer loop runs 3 times and the inner loop runs 4 times per outer iteration?
+9. What are the results of "level".indexOf("e") and "level".substring(1, 4)?
+10. Explain the difference between printing a value and returning it. Can two methods overload by return type alone?
+11. A method receives an object reference and changes a field of that object. Can the caller observe the change? Explain.
+12. Write a method that takes a positive integer n and returns the sum of the even integers from 2 up to n. Test n = 7.
+# مراجعة شاملة — الحل والتفسير
+@ Answer key · راجع كلمة السؤال قبل الحساب
+- 1. ‹Distinguish› بيّن الفرق. الـJDK عدة تطوير فيها ‹javac›، وهو ينتج الـbytecode. الـJVM تنفّذ الـbytecode.
+- 2. ‹Valid identifier› الاسم الصحيح ‹firstName›. البقية فيها رقم في البداية أو كلمة محجوزة أو شرطة.
+- 3. ‹a++› تستخدم 8 أولًا، و‹7 / 2› حساب صحيح نتيجته 3، فالمطبوع 11. بعد السطر a تساوي 9.
+- 4. ‹Whole line› تستعمل ‹nextLine()›. بعد قراءة العدد يبقى فاصل السطر إذا أدخلت الرقم ثم Enter، فقراءة باقي السطر قد تعيد نصًا فارغًا.
+- 5. ‹Inclusive› الطرفان مشمولان. ‹mark >= 60 && mark <= 90›.
+- 6. ‹Fixed menu values› تناسب ‹switch›. من دون break قد يستمر تنفيذ الحالات التالية حتى يتوقف.
+- 7. ‹At most 9› تعني ‹<= 9›. القيم ‹2, 4, 6, 8›. بعدها العداد يصبح 10 فيتوقف.
+- 8. 12 تنفيذًا، أربع مرات في كل واحدة من الدورات الخارجية الثلاث.
+- 9. ‹First occurrence› حرف e الأول بالفهرس 1. المقطع ‹substring(1, 4)› يشمل الفهارس 1 و2 و3، فيعيد ‹eve›.
+- 10. ‹Print› يرسل قيمة للمخرجات، و‹return› يعيدها للمستدعي. اختلاف نوع الإرجاع وحده لا يغيّر التوقيع.
+- 11. نعم، نسخة المرجع تشير إلى الكائن نفسه. تغيير الحقل مرئي للمستدعي. إعادة إسناد المرجع المحلي إلى كائن آخر لا تعيد إسناد متغير المستدعي.
+- 12. ‹Returns› تعيد المجموع بدل طباعته داخل الدالة. عند n = 7، المجموع ‹2 + 4 + 6 = 12›.
+~~~
+static long sumEven(int n) {
+    long sum = 0;
+    for (long i = 2; i <= n; i += 2) {
+        sum += i;
+    }
+    return sum;
+}
+~~~
+
+
+
