@@ -20,7 +20,7 @@
   }
   const idleAfter = 120000;
   const interval = 10000;
-  const studying = /^\/(?:chapters\/[1-7]|labs\/[1-8])\/$/.test(location.pathname.replace(/\/?$/, '/'));
+  const studying = /^\/(?:chapters\/[1-7]|labs\/[1-8])\/$/.test(location.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/'));
   const displays = [...document.querySelectorAll('[data-study-time]')];
 
   function readTime() {

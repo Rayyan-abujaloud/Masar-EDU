@@ -117,7 +117,7 @@ function displayProgress() {
   }
 }
 
-const activePath = location.pathname.replace(/\/?$/, '/');
+const activePath = location.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
 if (learningPath.test(activePath)) {
   const restoring = new URLSearchParams(location.search).get('resume') === '1' && state.last?.path === activePath;
   const initialY = restoring ? state.last.y : 0;
