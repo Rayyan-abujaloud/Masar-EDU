@@ -75,13 +75,21 @@ def record(frame, event, arg):
             stack.append({'file': name, 'line': cursor.f_lineno, 'function': cursor.f_code.co_name[:80]})
         cursor = cursor.f_back
     variables = []
+    identities = {}
     for name, value in frame.f_locals.items():
         if name.startswith('__'):
             continue
         typ = type(value)
         if typ is type(sys) or typ is type(record) or typ is type:
             continue
-        variables.append({'name':name[:80], 'type':type.__getattribute__(typ,'__name__')[:64], 'value':display(value)[:180]})
+        item = {'name':name[:80], 'type':type.__getattribute__(typ,'__name__')[:64], 'value':display(value)[:180]}
+        # Identity is only meaningful within one snapshot (Python may reuse ids later).
+        if typ is list or typ is tuple:
+            item['object'] = {'id':str(identities.setdefault(id(value), len(identities)+1)), 'type':typ.__name__, 'kind':'array', 'count':len(value), 'children':[{'name':'['+str(i)+']', 'value':display(v)[:180]} for i,v in enumerate(value[:12])]}
+        elif typ is dict:
+            import itertools
+            item['object'] = {'id':str(identities.setdefault(id(value), len(identities)+1)), 'type':'dict', 'kind':'object', 'count':len(value), 'children':[{'name':display(k)[:100], 'value':display(v)[:180]} for k,v in itertools.islice(value.items(),12)]}
+        variables.append(item)
         if len(variables) == 16:
             break
     item = {'file':file,'line':frame.f_lineno,'event':event,'function':frame.f_code.co_name[:80], 'depth':len(stack), 'stack':stack,'variables':variables,'outputLength':len(output.text)}

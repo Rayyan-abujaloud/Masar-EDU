@@ -336,13 +336,31 @@ function same(left,right,line) {
 }
 
 class Runtime {
-  constructor(methods,input) {
+  constructor(methods,input,trace=null) {
+    this.trace=trace; this.traceStack=[];
     this.methods=methods; this.input=input; this.cursor=0; this.output=''; this.steps=0; this.calls=0;
   }
   step(line) {
     if(++this.steps>50000) throw new JavaError('توقّف التنفيذ. افحص شرط الحلقة وعدد التكرارات.',line);
   }
   run() { this.invoke('main',[value('String[]',[])],1); return this.output; }
+  capture(line,scope,event='line',detail='') {
+    if(!this.trace || this.trace.truncated) return;
+    const variables=[], seen=new Set();
+    for(let sc=scope;sc&&variables.length<16;sc=sc.parent){
+      for(const [name,e] of sc.entries){
+        if(seen.has(name))continue;seen.add(name);
+        const v=e.val;
+        const text=v===UNINITIALIZED?'(uninitialized)':v.type==='Scanner'?'Scanner':v.type==='String[]'?'String[0]':String(v.data).slice(0,180);
+        variables.push({name,type:e.type,value:text});if(variables.length>=16)break;
+      }
+    }
+    const stack=this.traceStack.slice(-20).reverse().map(f=>({file:'Main.java',function:f.name,line:f.line}));
+    const item={file:'Main.java',line,event,detail,function:this.traceStack.at(-1)?.name||'main',depth:this.traceStack.length,stack,variables,outputLength:Array.from(this.output.slice(0,16000)).length};
+    const size=JSON.stringify(item).length;
+    if(this.trace.frames.length>=200||this.trace.size+size>240000){this.trace.truncated=true;return;}
+    this.trace.size+=size;this.trace.frames.push(item);
+  }
   invoke(name,args,line) {
     const method=this.methods.get(name);
     if(!method) throw new JavaError('الدالة غير معرّفة: '+name+'.',line);
@@ -350,17 +368,30 @@ class Runtime {
     if(++this.calls>48) throw new JavaError('استدعاءات متداخلة كثيرة. افحص شرط التوقّف.',line);
     const scope=new Scope();
     method.params.forEach((p,i)=>scope.declare(p.name,{type:p.type,val:convert(args[i],p.type,line)},line));
+    if(this.trace){this.traceStack.push({name,line:method.line});this.capture(method.line,scope,'call');}
     try {
       const result=this.exec(method.code,scope);
-      return convert(result?.kind==='return'?result.val:VOID,method.type,line);
-    } finally { this.calls--; }
+      const returned=convert(result?.kind==='return'?result.val:VOID,method.type,line);
+      if(this.trace)this.capture(method.line,scope,'return',returned.type==='void'?'void':String(returned.data).slice(0,180));
+      return returned;
+    } finally { this.calls--; if(this.trace)this.traceStack.pop(); }
   }
   exec(stmt,scope) {
+    if(!this.trace)return this.execBody(stmt,scope);
+    if(this.traceStack.length)this.traceStack.at(-1).line=stmt.line;
+    if(stmt.kind!=='block')this.capture(stmt.line,scope,'line',stmt.kind);
+    const result=this.execBody(stmt,scope);
+    if(stmt.kind==='declaration'||stmt.kind==='expression')this.capture(stmt.line,scope,'after',stmt.kind);
+    return result;
+  }
+  execBody(stmt,scope) {
     const {kind,line}=stmt;
     this.step(line);
     if(kind==='block') return this.statements(stmt.body,new Scope(scope));
     if(kind==='if') {
-      if(truth(this.eval(stmt.condition,scope),line)) return this.exec(stmt.yes,new Scope(scope));
+      const decision=truth(this.eval(stmt.condition,scope),line);
+      if(this.trace)this.capture(line,scope,'condition',String(decision));
+      if(decision) return this.exec(stmt.yes,new Scope(scope));
       return stmt.no?this.exec(stmt.no,new Scope(scope)):null;
     }
     if(kind==='loop') return this.loop(stmt,new Scope(scope));
@@ -390,6 +421,7 @@ class Runtime {
     let first=stmt.first;
     while(first || !stmt.condition || truth(this.eval(stmt.condition,scope),stmt.line)) {
       this.step(stmt.line);
+      if(this.trace)this.capture(stmt.line,scope,'loop');
       first=false;
       const outcome=this.exec(stmt.body,new Scope(scope));
       if(outcome===BREAK) return null;
@@ -569,5 +601,11 @@ function executeJava(program,input='') {
   return new Runtime(program,input.replace(/\r\n?/g,'\n')).run();
 }
 
-if(typeof module!=='undefined') module.exports={compileJava,executeJava};
+function traceJavaLab(program,input='') {
+  if(typeof input!=='string'||input.length>4000) throw new JavaError('حجم المدخلات أكبر من حد المحرّر.');
+  const trace={frames:[],size:0,truncated:false};const runtime=new Runtime(program,input.replace(/\r\n?/g,'\n'),trace);
+  let error='';try{runtime.run();}catch(e){error=String(e.message).slice(0,4000);}
+  return {format:'masar-java-lab-trace-v1',frames:trace.frames,truncated:trace.truncated,output:runtime.output.slice(0,16000),outputTruncated:runtime.output.length>16000,error};
+}
+if(typeof module!=='undefined') module.exports={compileJava,executeJava,traceJavaLab};
 

@@ -5,4 +5,3 @@ LABEL org.masar.python-trace="1" org.masar.java-trace="1"
 COPY execute.py trace_python.py TraceJava.java /opt/masar/
 RUN mkdir -p /opt/masar/jdi && javac -encoding UTF-8 --release 17 --add-modules jdk.jdi -d /opt/masar/jdi /opt/masar/TraceJava.java
 ENTRYPOINT ["python3", "/opt/masar/execute.py"]
-
