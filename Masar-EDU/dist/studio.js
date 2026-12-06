@@ -135,6 +135,7 @@
   }
   inspect.append(stack);layout.append(sourceBox,inspect);debugPanel.append(layout);
   const terminal=el('div','st-dbg-box');terminal.append(el('div','st-dbg-subhead',language==='java'?'RECORDED OUTPUT · CAPTURE TIMING APPROX.':'RECORDED OUTPUT'),el('pre','st-dbg-output',finished?(trace.output+(trace.error?'\n'+trace.error:''))||t('لا توجد مخرجات','No output'):Array.from(trace.output).slice(0,frame.outputLength).join('')||t('لا توجد مخرجات بعد','No output yet')));debugPanel.append(terminal);
+  if(window.MasarVisualLab){const visual=el('div');debugPanel.append(visual);window.MasarVisualLab.render(visual,traceSession,traceIndex,setTraceIndex);}
  }
  async function startDebug(){
   const language=byName(f().name).id;if(worker||!traceReady(language))return;

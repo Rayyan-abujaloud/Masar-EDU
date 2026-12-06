@@ -41,6 +41,15 @@ class TraceTests(unittest.TestCase):
         self.assertLessEqual(len(data['frames']), 200)
         self.assertEqual(data['output'],'done\n')
 
+    def test_structured_collections(self):
+        data = self.trace('a=[10,20,30]\nb=a\nd={"x":1}\nprint(a[0])\n')
+        self.assertEqual(data['output'], '10\n')
+        frame = next(f for f in data['frames'] if {'a','b','d'} <= {v['name'] for v in f['variables']})
+        v = {x['name']: x for x in frame['variables']}
+        self.assertEqual(v['a']['object']['id'],v['b']['object']['id'])
+        self.assertEqual(v['a']['object']['children'][1]['value'],'20')
+        self.assertEqual(v['d']['object']['children'][0]['value'],'1')
+
     def test_does_not_call_repr(self):
         data = self.trace('class X:\n    def __repr__(self):\n        raise RuntimeError("must not be called")\nx=X()\nprint("done")\n')
         self.assertFalse(data['error'])
