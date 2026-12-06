@@ -8,7 +8,9 @@ active=work/job['active']; lang=job['language']; stdin=job.get('input','').encod
 def run(args, data=b''):
     subprocess.run([str(v) for v in args],input=data,check=True)
 try:
-    if lang=='python': run(['python3',active],stdin)
+    if lang=='python':
+        if job.get('debug') is True: run(['python3','/opt/masar/trace_python.py',active],stdin)
+        else: run(['python3',active],stdin)
     elif lang=='javascript': run(['node',active],stdin)
     elif lang=='typescript':
         run(['tsc','--target','ES2022','--module','commonjs','--skipLibCheck','--outDir','/tmp/ts',active]); out=pathlib.Path('/tmp/ts')/(active.stem+'.js')
