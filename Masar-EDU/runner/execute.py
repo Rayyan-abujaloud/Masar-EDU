@@ -18,7 +18,13 @@ try:
     elif lang in ('c','cpp'):
         run(['gcc' if lang=='c' else 'g++','-std=c17' if lang=='c' else '-std=c++17',active,'-o','/tmp/program']); run(['/tmp/program'],stdin)
     elif lang=='java':
-        files=list(work.rglob('*.java')); pathlib.Path('/tmp/classes').mkdir(); run(['javac','-d','/tmp/classes',*files]); text=active.read_text(); pkg=re.search(r'^\s*package\s+([\w.]+)\s*;',text,re.M); cls=(pkg.group(1)+'.' if pkg else '')+active.stem; run(['java','-cp','/tmp/classes',cls],stdin)
+        files=sorted(work.rglob('*.java')); pathlib.Path('/tmp/classes').mkdir()
+        debug=job.get('debug') is True
+        run(['javac',*(['-g','-proc:none','-encoding','UTF-8'] if debug else []),'-d','/tmp/classes',*files]); text=active.read_text(); pkg=re.search(r'^\s*package\s+([\w.]+)\s*;',text,re.M); cls=(pkg.group(1)+'.' if pkg else '')+active.stem
+        if debug:
+            if not re.fullmatch(r'[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*',cls): raise ValueError('Invalid Java entry class name')
+            run(['java','--add-modules','jdk.jdi','-Xmx128m','-XX:ActiveProcessorCount=1','-cp','/opt/masar/jdi','TraceJava',cls,'/tmp/classes',work],stdin)
+        else: run(['java','-cp','/tmp/classes',cls],stdin)
     elif lang=='php': run(['php',active],stdin)
     elif lang=='go': run(['go','run',active],stdin)
     elif lang=='sql':
