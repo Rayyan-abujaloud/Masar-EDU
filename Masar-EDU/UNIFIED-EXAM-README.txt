@@ -1,0 +1,7 @@
+Masar EDU - Phase 04.1 Unified Exam Center (overlay)
+Prerequisite: install Phase04.1 Advanced Exam Simulator Plus patch first. Keep the current feature/advanced-exam-simulator branch.
+Copy the Masar-EDU folder from this archive to the outer Masar-EDU-V2-Phase01 folder and replace matching files. No Docker rebuild required. Run node runner.cjs inside Masar-EDU, then open http://127.0.0.1:5500/exam/ and hard-refresh.
+The five tabs use shared navigation and existing routes. /exam/java/simulator/, /exam/java/, /exam/java/practice/, /exam/java/traps/, and /review/ continue to work. Results are /exam/?tab=results.
+The bank displays 136 existing simulator questions (70 original + 66 new); variants are not counted as separate bank entries. The original practice exam is still 12 questions. Existing review IDs and storage keys are unchanged; the old bank's selection is used as fallback. The old practice exam retained its most recent score only, so the results page displays that score separately, without inventing older attempts.
+All content and runner files are unchanged. Generated HTML pages include the shared sidebar change. Browser tests use an isolated Chromium environment and simulated localStorage; test the actual local runner after installation.
+Tests: node tests/test_advanced_exam.cjs; node tests/test_guided_lab.cjs; optional python tests/test_unified_exam_center.py (requires Playwright/Chromium).

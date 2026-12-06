@@ -5,7 +5,7 @@
  const list=()=>Object.values(read()).filter(x=>x&&typeof x.id==='string'&&Array.isArray(x.history));
  const due=(r,now=Date.now())=>r.dueAt<=now;
  function record(id,correct,source,answer='',now=Date.now()){
-   if(!/^(bank:[1-7]-\d+|practice:\d+|trap:(?:[1-9]|[12]\d|30))$/.test(id||''))return false;
+   if(!/^(advanced:a\d+(?:-v\d+)?|bank:[1-7]-\d+|practice:\d+|trap:(?:[1-9]|[12]\d|30))$/.test(id||''))return false;
    const data=read();let r=data[id];
    if(!r&&correct)return true;
    if(!r)r={id,wrong:0,streak:0,dueAt:now,history:[]};

@@ -9,7 +9,7 @@ function getMasarLanguage() {
 const masarLanguage = getMasarLanguage();
 const englishLabels = new Map(Object.entries({
   'بيئة البرمجة':'Code Studio', 'أفخاخ الامتحانات':'Exam Traps', 'مراجعة الأخطاء':'Mistake Review', 'المراجعة':'Review', 'دفتر ملاحظاتي':'My Notebook', 'الدفتر':'Notebook', 'الرئيسية':'Home', 'المواد الدراسية':'Courses', 'المواد':'Courses',
-  'الاختبارات':'Exams', 'تقدّمي':'My progress', 'الإشعارات':'Notifications', 'تنبيهات':'Alerts',
+  'مركز الامتحانات':'Exam Center', 'الامتحانات':'Exams', 'الاختبارات':'Exams', 'تقدّمي':'My progress', 'الإشعارات':'Notifications', 'تنبيهات':'Alerts',
   'حسابي':'Account', 'الإعدادات':'Settings', 'حول المنصة':'About', 'حول':'About',
   'أقسام المنصة':'Main navigation', 'محتوى مادة Java':'Java course navigation',
   'بحث':'Search', 'البحث في المنصة':'Search Masar EDU', 'اسم مادة أو فصل أو مختبر':'Course, chapter, or lab',
