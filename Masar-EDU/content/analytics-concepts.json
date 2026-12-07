@@ -1,0 +1,900 @@
+{
+  "concepts": {
+    "compiler": {
+      "chapter": 1,
+      "ar": "المترجم وJVM",
+      "en": "Compiler & JVM"
+    },
+    "computer": {
+      "chapter": 1,
+      "ar": "الحاسوب والذاكرة",
+      "en": "Computer & memory"
+    },
+    "entry": {
+      "chapter": 2,
+      "ar": "بنية البرنامج",
+      "en": "Program structure"
+    },
+    "output": {
+      "chapter": 2,
+      "ar": "الطباعة والمحارف الخاصة",
+      "en": "Output & escapes"
+    },
+    "identifiers": {
+      "chapter": 2,
+      "ar": "المعرّفات والصياغة",
+      "en": "Identifiers & syntax"
+    },
+    "datatypes": {
+      "chapter": 2,
+      "ar": "أنواع البيانات",
+      "en": "Data types"
+    },
+    "division": {
+      "chapter": 3,
+      "ar": "القسمة والباقي والتحويل",
+      "en": "Division, remainder & casting"
+    },
+    "increment": {
+      "chapter": 3,
+      "ar": "الزيادة والإسناد",
+      "en": "Increment & assignment"
+    },
+    "precedence": {
+      "chapter": 3,
+      "ar": "أولوية العمليات",
+      "en": "Operator precedence"
+    },
+    "logic": {
+      "chapter": 3,
+      "ar": "المنطق والاختصار",
+      "en": "Logic & short circuit"
+    },
+    "scanner": {
+      "chapter": 4,
+      "ar": "Scanner والمدخلات",
+      "en": "Scanner & input"
+    },
+    "concat": {
+      "chapter": 4,
+      "ar": "دمج النصوص",
+      "en": "String concatenation"
+    },
+    "if": {
+      "chapter": 5,
+      "ar": "الشروط والحدود",
+      "en": "Conditions & boundaries"
+    },
+    "switch": {
+      "chapter": 5,
+      "ar": "Switch و fall-through",
+      "en": "Switch & fall-through"
+    },
+    "ternary": {
+      "chapter": 5,
+      "ar": "المعامل الشرطي",
+      "en": "Ternary operator"
+    },
+    "for": {
+      "chapter": 6,
+      "ar": "حلقة for وحدودها",
+      "en": "For loop & boundaries"
+    },
+    "while": {
+      "chapter": 6,
+      "ar": "while و do-while",
+      "en": "While & do-while"
+    },
+    "nested": {
+      "chapter": 6,
+      "ar": "الحلقات المتداخلة",
+      "en": "Nested loops"
+    },
+    "break": {
+      "chapter": 6,
+      "ar": "break و continue",
+      "en": "Break & continue"
+    },
+    "accumulator": {
+      "chapter": 6,
+      "ar": "التجميع وشرط التوقف",
+      "en": "Accumulation & sentinel"
+    },
+    "methods": {
+      "chapter": 7,
+      "ar": "الدوال والقيم المرجعة",
+      "en": "Methods & returns"
+    },
+    "pass": {
+      "chapter": 7,
+      "ar": "تمرير المعاملات",
+      "en": "Parameter passing"
+    },
+    "overload": {
+      "chapter": 7,
+      "ar": "التحميل الزائد",
+      "en": "Overloading"
+    },
+    "string": {
+      "chapter": 7,
+      "ar": "دوال النصوص",
+      "en": "String methods"
+    },
+    "math": {
+      "chapter": 7,
+      "ar": "دوال Math",
+      "en": "Math methods"
+    },
+    "constructor": {
+      "chapter": 7,
+      "ar": "Constructors و this",
+      "en": "Constructors & this"
+    }
+  },
+  "tags": {
+    "bank:1-3": [
+      "compiler"
+    ],
+    "bank:1-4": [
+      "compiler"
+    ],
+    "bank:1-8": [
+      "compiler"
+    ],
+    "advanced:a1": [
+      "compiler"
+    ],
+    "trap:1": [
+      "compiler"
+    ],
+    "trap:2": [
+      "compiler"
+    ],
+    "practice:1": [
+      "compiler"
+    ],
+    "bank:1-6": [
+      "computer"
+    ],
+    "bank:1-7": [
+      "computer"
+    ],
+    "bank:1-9": [
+      "computer"
+    ],
+    "bank:1-10": [
+      "computer"
+    ],
+    "advanced:a2": [
+      "computer"
+    ],
+    "bank:1-5": [
+      "entry"
+    ],
+    "bank:2-9": [
+      "entry"
+    ],
+    "advanced:a44": [
+      "entry"
+    ],
+    "bank:1-1": [
+      "output"
+    ],
+    "bank:1-2": [
+      "output"
+    ],
+    "bank:2-1": [
+      "output"
+    ],
+    "bank:2-2": [
+      "output"
+    ],
+    "bank:2-7": [
+      "output"
+    ],
+    "bank:2-10": [
+      "output"
+    ],
+    "advanced:a11": [
+      "output"
+    ],
+    "advanced:a35": [
+      "output"
+    ],
+    "trap:4": [
+      "output"
+    ],
+    "trap:5": [
+      "output"
+    ],
+    "coding:c01": [
+      "output"
+    ],
+    "bank:2-4": [
+      "identifiers"
+    ],
+    "bank:2-8": [
+      "identifiers"
+    ],
+    "advanced:a3": [
+      "identifiers"
+    ],
+    "advanced:a4": [
+      "identifiers"
+    ],
+    "trap:3": [
+      "identifiers"
+    ],
+    "practice:2": [
+      "identifiers"
+    ],
+    "bank:2-3": [
+      "datatypes"
+    ],
+    "bank:2-5": [
+      "datatypes"
+    ],
+    "bank:2-6": [
+      "datatypes"
+    ],
+    "trap:6": [
+      "datatypes"
+    ],
+    "bank:3-1": [
+      "division"
+    ],
+    "bank:3-5": [
+      "division"
+    ],
+    "bank:3-6": [
+      "division"
+    ],
+    "advanced:a5": [
+      "division"
+    ],
+    "advanced:a15": [
+      "division"
+    ],
+    "advanced:a16": [
+      "division"
+    ],
+    "advanced:a36": [
+      "division"
+    ],
+    "advanced:a45": [
+      "division"
+    ],
+    "advanced:a64": [
+      "division",
+      "precedence"
+    ],
+    "advanced:a75": [
+      "division",
+      "increment"
+    ],
+    "trap:7": [
+      "division"
+    ],
+    "trap:8": [
+      "division"
+    ],
+    "trap:11": [
+      "division"
+    ],
+    "practice:3": [
+      "division",
+      "increment"
+    ],
+    "coding:c02": [
+      "division"
+    ],
+    "coding:c03": [
+      "division"
+    ],
+    "bank:3-2": [
+      "increment"
+    ],
+    "bank:3-10": [
+      "increment"
+    ],
+    "advanced:a12": [
+      "increment"
+    ],
+    "advanced:a13": [
+      "increment",
+      "precedence"
+    ],
+    "advanced:a22": [
+      "increment",
+      "logic",
+      "if"
+    ],
+    "advanced:a63": [
+      "increment"
+    ],
+    "advanced:a69": [
+      "increment",
+      "logic",
+      "if",
+      "switch"
+    ],
+    "trap:9": [
+      "increment"
+    ],
+    "bank:3-3": [
+      "precedence"
+    ],
+    "bank:3-9": [
+      "precedence"
+    ],
+    "trap:10": [
+      "precedence"
+    ],
+    "bank:3-4": [
+      "logic"
+    ],
+    "bank:3-7": [
+      "logic"
+    ],
+    "bank:3-8": [
+      "logic"
+    ],
+    "advanced:a14": [
+      "logic"
+    ],
+    "advanced:a38": [
+      "logic",
+      "if"
+    ],
+    "advanced:a51": [
+      "logic"
+    ],
+    "advanced:a52": [
+      "logic",
+      "if"
+    ],
+    "trap:12": [
+      "logic"
+    ],
+    "practice:5": [
+      "logic",
+      "if"
+    ],
+    "bank:4-2": [
+      "scanner"
+    ],
+    "bank:4-3": [
+      "scanner"
+    ],
+    "bank:4-4": [
+      "scanner"
+    ],
+    "bank:4-5": [
+      "scanner"
+    ],
+    "bank:4-6": [
+      "scanner"
+    ],
+    "bank:4-7": [
+      "scanner"
+    ],
+    "bank:4-8": [
+      "scanner"
+    ],
+    "advanced:a6": [
+      "scanner"
+    ],
+    "advanced:a17": [
+      "scanner"
+    ],
+    "advanced:a18": [
+      "scanner"
+    ],
+    "advanced:a37": [
+      "scanner"
+    ],
+    "advanced:a46": [
+      "scanner"
+    ],
+    "advanced:a54": [
+      "scanner"
+    ],
+    "advanced:a74": [
+      "scanner"
+    ],
+    "trap:15": [
+      "scanner"
+    ],
+    "trap:16": [
+      "scanner"
+    ],
+    "practice:4": [
+      "scanner"
+    ],
+    "bank:4-1": [
+      "concat"
+    ],
+    "bank:4-9": [
+      "concat"
+    ],
+    "bank:4-10": [
+      "concat"
+    ],
+    "advanced:a19": [
+      "concat"
+    ],
+    "trap:13": [
+      "concat"
+    ],
+    "trap:14": [
+      "concat"
+    ],
+    "bank:5-1": [
+      "if"
+    ],
+    "bank:5-2": [
+      "if"
+    ],
+    "bank:5-5": [
+      "if"
+    ],
+    "bank:5-6": [
+      "if"
+    ],
+    "bank:5-10": [
+      "if"
+    ],
+    "advanced:a7": [
+      "if"
+    ],
+    "advanced:a20": [
+      "if"
+    ],
+    "advanced:a23": [
+      "if",
+      "switch"
+    ],
+    "advanced:a47": [
+      "if"
+    ],
+    "advanced:a48": [
+      "if"
+    ],
+    "advanced:a62": [
+      "if"
+    ],
+    "advanced:a76": [
+      "if"
+    ],
+    "trap:17": [
+      "if"
+    ],
+    "trap:18": [
+      "if"
+    ],
+    "trap:19": [
+      "if"
+    ],
+    "coding:c04": [
+      "if"
+    ],
+    "coding:c05": [
+      "if"
+    ],
+    "bank:5-3": [
+      "switch"
+    ],
+    "bank:5-7": [
+      "switch"
+    ],
+    "bank:5-8": [
+      "switch"
+    ],
+    "advanced:a21": [
+      "switch"
+    ],
+    "advanced:a39": [
+      "switch"
+    ],
+    "trap:20": [
+      "switch"
+    ],
+    "practice:6": [
+      "switch"
+    ],
+    "bank:5-4": [
+      "ternary"
+    ],
+    "bank:5-9": [
+      "ternary"
+    ],
+    "advanced:a57": [
+      "ternary"
+    ],
+    "trap:21": [
+      "ternary"
+    ],
+    "bank:6-1": [
+      "for"
+    ],
+    "bank:6-7": [
+      "for"
+    ],
+    "advanced:a25": [
+      "for",
+      "break"
+    ],
+    "advanced:a40": [
+      "for"
+    ],
+    "advanced:a53": [
+      "for"
+    ],
+    "advanced:a55": [
+      "for",
+      "accumulator"
+    ],
+    "advanced:a59": [
+      "for",
+      "accumulator"
+    ],
+    "advanced:a60": [
+      "for",
+      "accumulator"
+    ],
+    "advanced:a67": [
+      "for",
+      "nested",
+      "break"
+    ],
+    "trap:22": [
+      "for"
+    ],
+    "practice:7": [
+      "for"
+    ],
+    "bank:6-2": [
+      "while"
+    ],
+    "bank:6-5": [
+      "while"
+    ],
+    "advanced:a8": [
+      "while"
+    ],
+    "advanced:a24": [
+      "while",
+      "accumulator"
+    ],
+    "advanced:a28": [
+      "while"
+    ],
+    "advanced:a41": [
+      "while"
+    ],
+    "advanced:a49": [
+      "while"
+    ],
+    "advanced:a58": [
+      "while"
+    ],
+    "advanced:a61": [
+      "while",
+      "accumulator"
+    ],
+    "advanced:a65": [
+      "while"
+    ],
+    "advanced:a70": [
+      "while",
+      "accumulator"
+    ],
+    "trap:23": [
+      "while"
+    ],
+    "trap:26": [
+      "while"
+    ],
+    "coding:c07": [
+      "while",
+      "accumulator"
+    ],
+    "coding:c13": [
+      "while",
+      "accumulator"
+    ],
+    "bank:6-4": [
+      "nested"
+    ],
+    "bank:6-10": [
+      "nested"
+    ],
+    "advanced:a26": [
+      "nested"
+    ],
+    "advanced:a27": [
+      "nested",
+      "break"
+    ],
+    "advanced:a73": [
+      "nested"
+    ],
+    "trap:25": [
+      "nested",
+      "break"
+    ],
+    "practice:8": [
+      "nested"
+    ],
+    "coding:c10": [
+      "nested"
+    ],
+    "coding:c11": [
+      "nested",
+      "methods"
+    ],
+    "coding:c16": [
+      "nested",
+      "methods"
+    ],
+    "bank:6-3": [
+      "break"
+    ],
+    "bank:6-6": [
+      "break"
+    ],
+    "trap:24": [
+      "break"
+    ],
+    "bank:6-8": [
+      "accumulator"
+    ],
+    "bank:6-9": [
+      "accumulator"
+    ],
+    "advanced:a30": [
+      "accumulator",
+      "methods"
+    ],
+    "advanced:a34": [
+      "accumulator",
+      "methods"
+    ],
+    "advanced:a68": [
+      "accumulator",
+      "methods"
+    ],
+    "coding:c08": [
+      "accumulator"
+    ],
+    "coding:c09": [
+      "accumulator",
+      "methods"
+    ],
+    "coding:c14": [
+      "accumulator",
+      "methods"
+    ],
+    "coding:c15": [
+      "accumulator",
+      "methods"
+    ],
+    "practice:12": [
+      "accumulator",
+      "methods"
+    ],
+    "bank:7-1": [
+      "methods"
+    ],
+    "bank:7-6": [
+      "methods"
+    ],
+    "advanced:a29": [
+      "methods"
+    ],
+    "advanced:a42": [
+      "methods"
+    ],
+    "advanced:a50": [
+      "methods"
+    ],
+    "advanced:a56": [
+      "methods"
+    ],
+    "advanced:a66": [
+      "methods"
+    ],
+    "coding:c12": [
+      "methods",
+      "string"
+    ],
+    "bank:7-2": [
+      "pass"
+    ],
+    "bank:7-10": [
+      "pass"
+    ],
+    "advanced:a9": [
+      "pass"
+    ],
+    "advanced:a31": [
+      "pass"
+    ],
+    "trap:28": [
+      "pass"
+    ],
+    "practice:11": [
+      "pass"
+    ],
+    "bank:7-5": [
+      "overload"
+    ],
+    "advanced:a10": [
+      "overload"
+    ],
+    "advanced:a72": [
+      "overload"
+    ],
+    "trap:29": [
+      "overload"
+    ],
+    "practice:10": [
+      "overload"
+    ],
+    "bank:7-3": [
+      "string"
+    ],
+    "bank:7-7": [
+      "string"
+    ],
+    "advanced:a32": [
+      "string"
+    ],
+    "advanced:a43": [
+      "string"
+    ],
+    "advanced:a71": [
+      "string"
+    ],
+    "trap:27": [
+      "string"
+    ],
+    "practice:9": [
+      "string"
+    ],
+    "coding:c06": [
+      "string"
+    ],
+    "bank:7-4": [
+      "math"
+    ],
+    "advanced:a33": [
+      "math"
+    ],
+    "bank:7-8": [
+      "constructor"
+    ],
+    "bank:7-9": [
+      "constructor"
+    ],
+    "trap:30": [
+      "constructor"
+    ]
+  },
+  "edgeCases": {
+    "coding:c02": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "coding:c04": [
+      2,
+      3,
+      4
+    ],
+    "coding:c05": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "coding:c06": [
+      2
+    ],
+    "coding:c07": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "coding:c08": [
+      2,
+      3,
+      5
+    ],
+    "coding:c09": [
+      2,
+      3,
+      6
+    ],
+    "coding:c10": [
+      2,
+      5
+    ],
+    "coding:c11": [
+      2,
+      3,
+      4
+    ],
+    "coding:c12": [
+      2,
+      3,
+      5
+    ],
+    "coding:c13": [
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "coding:c14": [
+      2,
+      3,
+      4
+    ],
+    "coding:c15": [
+      2,
+      3,
+      5
+    ],
+    "coding:c16": [
+      3
+    ]
+  },
+  "labConcepts": {
+    "compiler": [
+      1
+    ],
+    "entry": [
+      1
+    ],
+    "output": [
+      2
+    ],
+    "division": [
+      3
+    ],
+    "increment": [
+      3
+    ],
+    "precedence": [
+      3
+    ],
+    "scanner": [
+      4
+    ],
+    "if": [
+      5
+    ],
+    "while": [
+      6
+    ],
+    "accumulator": [
+      6
+    ],
+    "for": [
+      7
+    ],
+    "nested": [
+      7
+    ],
+    "methods": [
+      8
+    ]
+  }
+}

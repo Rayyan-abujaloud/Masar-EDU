@@ -262,6 +262,7 @@ if(quiz){
   const fields=[...quiz.querySelectorAll('[data-question]')];
   const score=quiz.querySelector('[data-score]');
   const recorded=new WeakMap();
+  quiz.querySelectorAll('[data-question] details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)d.closest('[data-question]').dataset.hintUsed='1';}));
   quiz.addEventListener('change',event=>{const field=event.target.closest('[data-question]');if(field)recorded.delete(field);});
   quiz.addEventListener('submit',event=>{
     event.preventDefault();
@@ -271,7 +272,7 @@ if(quiz){
       const correct=choice?.value===field.dataset.correct;
       const box=field.querySelector('[data-feedback]');
       box.hidden=false;
-      if(choice){answered++;if(!recorded.has(field)){window.MasarReview?.record(field.dataset.reviewId,correct,'practice',choice.closest('label')?.querySelector('span')?.textContent||'');recorded.set(field,true);}}
+      if(choice){answered++;if(!recorded.has(field)){window.MasarReview?.record(field.dataset.reviewId,correct,'practice',choice.closest('label')?.querySelector('span')?.textContent||'',Date.now(),{earned:Number(correct),max:1,assisted:field.dataset.hintUsed==='1'});recorded.set(field,true);}}
       if(correct) total++;
       box.className='feedback'+(correct?'':' wrong');
       box.textContent=choice?ui(correct?'إجابة صحيحة.':'راجع الإجابة.')+' '+box.dataset.explanation:ui('اختر إجابة ليظهر التصحيح.');
@@ -283,7 +284,7 @@ if(quiz){
     score.focus();
   });
   quiz.addEventListener('reset',()=>{
-    fields.forEach(field=>recorded.delete(field));
+    fields.forEach(field=>{recorded.delete(field);delete field.dataset.hintUsed;});
     for(const node of quiz.querySelectorAll('[data-feedback], [data-score]')){node.hidden=true;node.textContent='';}
   });
 }

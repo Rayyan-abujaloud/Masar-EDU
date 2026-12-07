@@ -10,6 +10,9 @@ if(workspace){
   const solutionButton=workspace.querySelector('[data-solution]');
   const testCases=JSON.parse(document.querySelector('#lab-cases').textContent);
   let worker=null,timer=null;
+  let solutionViewed=false;
+  solutionButton?.addEventListener("click",()=>{solutionViewed=true;});
+  solution?.addEventListener("toggle",()=>{if(solution.open)solutionViewed=true;});
   const draftKey = 'masar-java-draft-' + workspace.dataset.javaLab;
   let draftTimer, dirtyDraft = false;
   try {
@@ -93,6 +96,7 @@ if(workspace){
       else {
         const first=data.cases[0];
         const passed=gradeReport(data.cases);
+        if(data.cases.length)window.MasarAnalyticsEvents?.record("lab:"+workspace.dataset.javaLab,"lab",data.cases.filter(x=>x.pass).length,data.cases.length,Date.now(),{assisted:solutionViewed?true:null});
         output(first.error||first.actual||'لم يُنتج البرنامج أي مخرجات.',!first.pass);
         if(passed){
           try { localStorage.setItem('masar-java-lab-'+workspace.dataset.javaLab,'passed'); } catch { /* Storage is optional. */ }

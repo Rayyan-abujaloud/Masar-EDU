@@ -26,4 +26,9 @@ with sync_playwright() as pw:
  # independent new scenario
  store={};page.evaluate('window.__testStore={}')
  openpage('/exam/');page.locator('.ae-mode').nth(1).get_by_role('button').click();page.get_by_label('استبدل سؤال إكمال واحد بتحدي برمجي (3 علامات)').check();page.get_by_role('button',name='ابدأ الامتحان').click();s=state()['active'];assert len(s['questions'])==20;assert len([q for q in s['questions'] if q['type']=='coding'])==1;assert sum(q['points'] for q in s['questions'])==30
+ # A stale tab may not overwrite a newer saved store.
+ page.evaluate("""()=>{const k='masar-advanced-exam-v1',m=JSON.parse(localStorage.getItem(k));m.history.push({id:'other-tab-sentinel'});localStorage.setItem(k,JSON.stringify(m));}""")
+ page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+ assert any(h['id']=='other-tab-sentinel' for h in state()['history'])
+ assert 'تغيّرت المحاولات في تبويب آخر' in page.locator('.ae-status').inner_text()
  assert not errors,errors;print('Isolated Chromium: coding bank, editor, public test UI, grading interruption/resume, history, notebook, review link, mixed midterm preserved total passed');b.close()
