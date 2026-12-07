@@ -4,9 +4,11 @@
  const read=()=>{try{const x=JSON.parse(localStorage.getItem(key)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{};}catch{return {};}};
  const list=()=>Object.values(read()).filter(x=>x&&typeof x.id==='string'&&Array.isArray(x.history));
  const due=(r,now=Date.now())=>r.dueAt<=now;
- function record(id,correct,source,answer='',now=Date.now()){
+ function record(id,correct,source,answer='',now=Date.now(),grade=null){
    if(!/^(coding:c\d+|advanced:a\d+(?:-v\d+)?|bank:[1-7]-\d+|practice:\d+|trap:(?:[1-9]|[12]\d|30))$/.test(id||''))return false;
    const data=read();let r=data[id];
+   if(source==='review'&&(!r||!due(r,now)))return false;
+   if(source!=='advanced-exam'&&!(source==='review'&&id.startsWith('coding:')))window.MasarAnalyticsEvents?.record(id,source,grade?.earned??Number(!!correct),grade?.max??1,now,{assisted:grade?.assisted});
    if(!r&&correct)return true;
    if(!r)r={id,wrong:0,streak:0,dueAt:now,history:[]};
    if(source==='review'&&!due(r,now))return false;
