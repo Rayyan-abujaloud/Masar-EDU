@@ -1,0 +1,662 @@
+[
+  {
+    "id": "coding:c01",
+    "title": "Exact output",
+    "chapter": 2,
+    "level": 1,
+    "kind": "program",
+    "prompt": "Print exactly two lines: Java and Masar EDU. No input.",
+    "points": 2,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        System.out.println(\"Java\");\n        System.out.println(\"Masar EDU\");\n    }\n}\n",
+    "explanation": "استخدم println لطباعة كل سطر منفصلًا.",
+    "cases": [
+      {
+        "input": "",
+        "expected": "Java\nMasar EDU",
+        "public": true
+      }
+    ]
+  },
+  {
+    "id": "coding:c02",
+    "title": "Minutes and seconds",
+    "chapter": 3,
+    "level": 1,
+    "kind": "program",
+    "prompt": "Read an integer t (0–100000). Print whole minutes and remaining seconds separated by one space.",
+    "points": 2,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int t=in.nextInt(); System.out.println(t/60+\" \"+t%60);\n    }\n}\n",
+    "explanation": "القسمة الصحيحة تعطي الدقائق، وباقي القسمة الثواني.",
+    "cases": [
+      {
+        "input": "125\n",
+        "expected": "2 5",
+        "public": true
+      },
+      {
+        "input": "0\n",
+        "expected": "0 0",
+        "public": true
+      },
+      {
+        "input": "59\n",
+        "expected": "0 59",
+        "public": false
+      },
+      {
+        "input": "60\n",
+        "expected": "1 0",
+        "public": false
+      },
+      {
+        "input": "100000\n",
+        "expected": "1666 40",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c03",
+    "title": "Fix the quotient",
+    "chapter": 3,
+    "level": 2,
+    "kind": "fix",
+    "prompt": "Read integers a and b (1–1000). Print the result of real division as a double. Fix the provided code.",
+    "points": 4,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a=in.nextInt(), b=in.nextInt();\n        System.out.println(a/b);\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a=in.nextInt(), b=in.nextInt(); System.out.println((double)a/b);\n    }\n}\n",
+    "explanation": "حوّل أحد المعاملين إلى double قبل القسمة.",
+    "cases": [
+      {
+        "input": "7 2\n",
+        "expected": "3.5",
+        "public": true
+      },
+      {
+        "input": "8 4\n",
+        "expected": "2.0",
+        "public": true
+      },
+      {
+        "input": "1 8\n",
+        "expected": "0.125",
+        "public": false
+      },
+      {
+        "input": "3 2\n",
+        "expected": "1.5",
+        "public": false
+      },
+      {
+        "input": "9 4\n",
+        "expected": "2.25",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c04",
+    "title": "Middle value",
+    "chapter": 5,
+    "level": 2,
+    "kind": "program",
+    "prompt": "Read three integers (-1000 to 1000). Print the middle value when ordered, allowing equal values.",
+    "points": 4,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a=in.nextInt(),b=in.nextInt(),c=in.nextInt(); if((a>=b&&a<=c)||(a>=c&&a<=b)) System.out.println(a); else if((b>=a&&b<=c)||(b>=c&&b<=a)) System.out.println(b); else System.out.println(c);\n    }\n}\n",
+    "explanation": "القيمة الوسطى تقع بين القيمتين الأخريين، مع السماح بالتساوي.",
+    "cases": [
+      {
+        "input": "3 1 2\n",
+        "expected": "2",
+        "public": true
+      },
+      {
+        "input": "5 5 1\n",
+        "expected": "5",
+        "public": true
+      },
+      {
+        "input": "0 -1 -2\n",
+        "expected": "-1",
+        "public": false
+      },
+      {
+        "input": "7 7 7\n",
+        "expected": "7",
+        "public": false
+      },
+      {
+        "input": "1 9 4\n",
+        "expected": "4",
+        "public": false
+      },
+      {
+        "input": "9 4 1\n",
+        "expected": "4",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c05",
+    "title": "Ticket calculator",
+    "chapter": 5,
+    "level": 2,
+    "kind": "complete",
+    "prompt": "Read age (0–120) and number of tickets (1–100). Price per ticket is 3 if age < 12, 5 if age >= 60, otherwise 8. Print total price.",
+    "points": 4,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int age=in.nextInt(), n=in.nextInt();\n        int price=8;\n        // Complete the conditions\n        System.out.println(price*n);\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int age=in.nextInt(),n=in.nextInt(); int price=8; if(age<12) price=3; else if(age>=60) price=5; System.out.println(price*n);\n    }\n}\n",
+    "explanation": "اختبر الحدين 12 و60 بدقة.",
+    "cases": [
+      {
+        "input": "11 3\n",
+        "expected": "9",
+        "public": true
+      },
+      {
+        "input": "12 2\n",
+        "expected": "16",
+        "public": true
+      },
+      {
+        "input": "59 1\n",
+        "expected": "8",
+        "public": false
+      },
+      {
+        "input": "60 4\n",
+        "expected": "20",
+        "public": false
+      },
+      {
+        "input": "0 1\n",
+        "expected": "3",
+        "public": false
+      },
+      {
+        "input": "120 100\n",
+        "expected": "500",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c06",
+    "title": "Word endpoints",
+    "chapter": 4,
+    "level": 2,
+    "kind": "program",
+    "prompt": "Read one nonempty English word (1–30 letters). Print its first character, last character and length separated by spaces.",
+    "points": 4,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String s=in.next(); System.out.println(s.charAt(0)+\" \"+s.charAt(s.length()-1)+\" \"+s.length());\n    }\n}\n",
+    "explanation": "الفهرس الأول صفر والأخير length()-1.",
+    "cases": [
+      {
+        "input": "Java\n",
+        "expected": "J a 4",
+        "public": true
+      },
+      {
+        "input": "X\n",
+        "expected": "X X 1",
+        "public": true
+      },
+      {
+        "input": "abcde\n",
+        "expected": "a e 5",
+        "public": false
+      },
+      {
+        "input": "Masar\n",
+        "expected": "M r 5",
+        "public": false
+      },
+      {
+        "input": "aa\n",
+        "expected": "a a 2",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c07",
+    "title": "Reverse digits",
+    "chapter": 6,
+    "level": 3,
+    "kind": "program",
+    "prompt": "Read n (0–99999999). Print the integer obtained by reversing its digits (leading zeros disappear).",
+    "points": 6,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n=in.nextInt(), r=0; while(n>0){r=r*10+n%10;n/=10;} System.out.println(r);\n    }\n}\n",
+    "explanation": "استخرج الخانة الأخيرة ثم أضفها إلى العدد المعكوس.",
+    "cases": [
+      {
+        "input": "123\n",
+        "expected": "321",
+        "public": true
+      },
+      {
+        "input": "1200\n",
+        "expected": "21",
+        "public": true
+      },
+      {
+        "input": "0\n",
+        "expected": "0",
+        "public": false
+      },
+      {
+        "input": "7\n",
+        "expected": "7",
+        "public": false
+      },
+      {
+        "input": "10000001\n",
+        "expected": "10000001",
+        "public": false
+      },
+      {
+        "input": "90000000\n",
+        "expected": "9",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c08",
+    "title": "Sentinel average",
+    "chapter": 6,
+    "level": 3,
+    "kind": "program",
+    "prompt": "Read zero or more integers 0–100, terminated by -1. Print the count and integer average separated by a space. If no values, print 0 0.",
+    "points": 6,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n=in.nextInt(), count=0,sum=0; while(n!=-1){sum+=n;count++;n=in.nextInt();} System.out.println(count+\" \"+(count==0?0:sum/count));\n    }\n}\n",
+    "explanation": "لا تدخل قيمة الإنهاء في الحساب ولا تقسم على صفر.",
+    "cases": [
+      {
+        "input": "10 20 30 -1\n",
+        "expected": "3 20",
+        "public": true
+      },
+      {
+        "input": "-1\n",
+        "expected": "0 0",
+        "public": true
+      },
+      {
+        "input": "0 -1\n",
+        "expected": "1 0",
+        "public": false
+      },
+      {
+        "input": "1 2 -1\n",
+        "expected": "2 1",
+        "public": false
+      },
+      {
+        "input": "100 0 100 -1\n",
+        "expected": "3 66",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c09",
+    "title": "Count even digits",
+    "chapter": 7,
+    "level": 3,
+    "kind": "method",
+    "prompt": "Implement static int countEven(int n) for 0–99999999. Return number of even digits; zero has one digit. Keep Main and its input/output.",
+    "points": 6,
+    "starter": "import java.util.Scanner;\npublic class Main {\n    static int countEven(int n) {\n        // Implement the method\n        return 0;\n    }\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        System.out.println(countEven(in.nextInt()));\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n    static int countEven(int n){int c=0; do{if(n%10%2==0)c++;n/=10;}while(n>0);return c;}\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        System.out.println(countEven(in.nextInt()));\n    }\n}\n",
+    "explanation": "تضمن do-while فحص الخانة الوحيدة للعدد صفر.",
+    "cases": [
+      {
+        "input": "48271\n",
+        "expected": "3",
+        "public": true
+      },
+      {
+        "input": "0\n",
+        "expected": "1",
+        "public": true
+      },
+      {
+        "input": "13579\n",
+        "expected": "0",
+        "public": false
+      },
+      {
+        "input": "1000\n",
+        "expected": "3",
+        "public": false
+      },
+      {
+        "input": "2468\n",
+        "expected": "4",
+        "public": false
+      },
+      {
+        "input": "9\n",
+        "expected": "0",
+        "public": false
+      }
+    ],
+    "methodHarness": "import java.util.Scanner; public class MasarMethodHarness { public static void main(String[] args) { Scanner in = new Scanner(System.in); System.out.println(Main.countEven(in.nextInt())); } }"
+  },
+  {
+    "id": "coding:c10",
+    "title": "Triangle pattern",
+    "chapter": 6,
+    "level": 3,
+    "kind": "program",
+    "prompt": "Read n (1–15). Print n lines. Line i contains the numbers 1 through i separated by a single space, without leading spaces.",
+    "points": 6,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n=in.nextInt(); for(int i=1;i<=n;i++){for(int j=1;j<=i;j++){if(j>1)System.out.print(\" \");System.out.print(j);}System.out.println();}\n    }\n}\n",
+    "explanation": "حلقة للأسطر وحلقة للأعداد في كل سطر.",
+    "cases": [
+      {
+        "input": "3\n",
+        "expected": "1\n1 2\n1 2 3",
+        "public": true
+      },
+      {
+        "input": "1\n",
+        "expected": "1",
+        "public": true
+      },
+      {
+        "input": "2\n",
+        "expected": "1\n1 2",
+        "public": false
+      },
+      {
+        "input": "5\n",
+        "expected": "1\n1 2\n1 2 3\n1 2 3 4\n1 2 3 4 5",
+        "public": false
+      },
+      {
+        "input": "10\n",
+        "expected": "1\n1 2\n1 2 3\n1 2 3 4\n1 2 3 4 5\n1 2 3 4 5 6\n1 2 3 4 5 6 7\n1 2 3 4 5 6 7 8\n1 2 3 4 5 6 7 8 9\n1 2 3 4 5 6 7 8 9 10",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c11",
+    "title": "Prime range report",
+    "chapter": 7,
+    "level": 4,
+    "kind": "method",
+    "prompt": "Read a and b (1 <= a <= b <= 500). Print count and sum of primes in the inclusive interval, separated by a space. Implement and use isPrime(int n).",
+    "points": 8,
+    "starter": "import java.util.Scanner;\npublic class Main {\n    static boolean isPrime(int n) {\n        return false;\n    }\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a=in.nextInt(), b=in.nextInt();\n        // Compute count and sum\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n    static boolean isPrime(int n){if(n<2)return false;for(int d=2;d*d<=n;d++)if(n%d==0)return false;return true;}\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a=in.nextInt(),b=in.nextInt(),c=0,s=0;for(int n=a;n<=b;n++){if(isPrime(n)){c++;s+=n;}}System.out.println(c+\" \"+s);\n    }\n}\n",
+    "explanation": "اختبر القواسم حتى الجذر، ثم اجمع الأعداد الأولية ضمن المجال.",
+    "cases": [
+      {
+        "input": "1 10\n",
+        "expected": "4 17",
+        "public": true
+      },
+      {
+        "input": "14 16\n",
+        "expected": "0 0",
+        "public": true
+      },
+      {
+        "input": "2 2\n",
+        "expected": "1 2",
+        "public": false
+      },
+      {
+        "input": "1 1\n",
+        "expected": "0 0",
+        "public": false
+      },
+      {
+        "input": "47 50\n",
+        "expected": "1 47",
+        "public": false
+      },
+      {
+        "input": "90 100\n",
+        "expected": "1 97",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c12",
+    "title": "Weighted word score",
+    "chapter": 7,
+    "level": 4,
+    "kind": "method",
+    "prompt": "Read one lowercase word of length 1–30. For each character at 1-based position i, add 2*i for a vowel (a,e,i,o,u), subtract i otherwise. Print total. Implement a vowel-checking method.",
+    "points": 8,
+    "starter": "import java.util.Scanner;\npublic class Main {\n    static boolean vowel(char c) { return false; }\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n    static boolean vowel(char c){return c=='a'||c=='e'||c=='i'||c=='o'||c=='u';}\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String s=in.next();int total=0;for(int i=0;i<s.length();i++){if(vowel(s.charAt(i)))total+=2*(i+1);else total-=i+1;}System.out.println(total);\n    }\n}\n",
+    "explanation": "احسب وزن كل حرف باستخدام موقعه الذي يبدأ من 1.",
+    "cases": [
+      {
+        "input": "java\n",
+        "expected": "8",
+        "public": true
+      },
+      {
+        "input": "aeiou\n",
+        "expected": "30",
+        "public": true
+      },
+      {
+        "input": "x\n",
+        "expected": "-1",
+        "public": false
+      },
+      {
+        "input": "masar\n",
+        "expected": "3",
+        "public": false
+      },
+      {
+        "input": "zzzz\n",
+        "expected": "-10",
+        "public": false
+      },
+      {
+        "input": "abca\n",
+        "expected": "5",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c13",
+    "title": "Largest digit run",
+    "chapter": 6,
+    "level": 4,
+    "kind": "program",
+    "prompt": "Read n (0–999999999). Print the longest run of identical consecutive digits. For zero print 1.",
+    "points": 8,
+    "starter": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n=in.nextInt(),last=-1,run=0,best=0;do{int d=n%10;if(d==last)run++;else run=1;if(run>best)best=run;last=d;n/=10;}while(n>0);System.out.println(best);\n    }\n}\n",
+    "explanation": "احفظ آخر خانة وطول المجموعة الحالية وأكبر طول.",
+    "cases": [
+      {
+        "input": "1112233\n",
+        "expected": "3",
+        "public": true
+      },
+      {
+        "input": "0\n",
+        "expected": "1",
+        "public": true
+      },
+      {
+        "input": "1234\n",
+        "expected": "1",
+        "public": false
+      },
+      {
+        "input": "10000\n",
+        "expected": "4",
+        "public": false
+      },
+      {
+        "input": "1222333\n",
+        "expected": "3",
+        "public": false
+      },
+      {
+        "input": "999999999\n",
+        "expected": "9",
+        "public": false
+      },
+      {
+        "input": "101010\n",
+        "expected": "1",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c14",
+    "title": "Prime palindrome report",
+    "chapter": 7,
+    "level": 5,
+    "kind": "boss",
+    "prompt": "Read nonnegative integers (0–99999) terminated by -1. Print three integers: number of primes, number of palindromes (including 0), and largest prime palindrome or -1 if none. Implement helper methods for primality and digit reversal.",
+    "points": 10,
+    "starter": "import java.util.Scanner;\npublic class Main {\n    static boolean isPrime(int n) { return false; }\n    static int rev(int n) { return 0; }\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n    static boolean isPrime(int n){if(n<2)return false;for(int i=2;i*i<=n;i++)if(n%i==0)return false;return true;}\n    static int rev(int n){int r=0;while(n>0){r=r*10+n%10;n/=10;}return r;}\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int p=0,a=0,b=-1,n=in.nextInt();while(n!=-1){boolean prime=isPrime(n),pal=rev(n)==n;if(prime)p++;if(pal)a++;if(prime&&pal&&n>b)b=n;n=in.nextInt();}System.out.println(p+\" \"+a+\" \"+b);\n    }\n}\n",
+    "explanation": "تتبّع الفئتين بشكل مستقل؛ ثم حدّث الأكبر فقط عندما يتحقق الشرطان.",
+    "cases": [
+      {
+        "input": "2 11 12 22 101 -1\n",
+        "expected": "3 4 101",
+        "public": true
+      },
+      {
+        "input": "-1\n",
+        "expected": "0 0 -1",
+        "public": true
+      },
+      {
+        "input": "0 1 4 -1\n",
+        "expected": "0 3 -1",
+        "public": false
+      },
+      {
+        "input": "13 31 -1\n",
+        "expected": "2 0 -1",
+        "public": false
+      },
+      {
+        "input": "131 101 2 -1\n",
+        "expected": "3 3 131",
+        "public": false
+      },
+      {
+        "input": "121 49 7 -1\n",
+        "expected": "1 2 7",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c15",
+    "title": "Digit transformation sequence",
+    "chapter": 7,
+    "level": 5,
+    "kind": "boss",
+    "prompt": "Read n (0–99999999) and k (0–8). Repeat k times: replace n with sum of squares of its digits. Print n and how many of the k new values were even.",
+    "points": 10,
+    "starter": "import java.util.Scanner;\npublic class Main {\n    static int transform(int n) { return 0; }\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n    static int transform(int n){int s=0;while(n>0){int d=n%10;s+=d*d;n/=10;}return s;}\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n=in.nextInt(),k=in.nextInt(),c=0;for(int i=0;i<k;i++){n=transform(n);if(n%2==0)c++;}System.out.println(n+\" \"+c);\n    }\n}\n",
+    "explanation": "احسب التحويل من القيمة الجديدة كل مرة، وليس من العدد الأصلي.",
+    "cases": [
+      {
+        "input": "19 4\n",
+        "expected": "1 3",
+        "public": true
+      },
+      {
+        "input": "0 3\n",
+        "expected": "0 3",
+        "public": true
+      },
+      {
+        "input": "7 0\n",
+        "expected": "7 0",
+        "public": false
+      },
+      {
+        "input": "2 8\n",
+        "expected": "20 5",
+        "public": false
+      },
+      {
+        "input": "99999999 8\n",
+        "expected": "42 5",
+        "public": false
+      },
+      {
+        "input": "123 5\n",
+        "expected": "29 2",
+        "public": false
+      }
+    ]
+  },
+  {
+    "id": "coding:c16",
+    "title": "Divisor ranking",
+    "chapter": 7,
+    "level": 5,
+    "kind": "boss",
+    "prompt": "Read a and b (1 <= a <= b <= 300). Print the number in the inclusive interval with the greatest number of positive divisors, that divisor count, and how many numbers tie for that count. If tied, print the smallest number.",
+    "points": 10,
+    "starter": "import java.util.Scanner;\npublic class Main {\n    static int divisors(int n) { return 0; }\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n",
+    "reference": "import java.util.Scanner;\npublic class Main {\n    static int divisors(int n){int c=0;for(int d=1;d<=n;d++)if(n%d==0)c++;return c;}\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a=in.nextInt(),b=in.nextInt(),best=a,most=0,ties=0;for(int n=a;n<=b;n++){int c=divisors(n);if(c>most){most=c;best=n;ties=1;}else if(c==most)ties++;}System.out.println(best+\" \"+most+\" \"+ties);\n    }\n}\n",
+    "explanation": "عند اكتشاف رقم قياسي جديد صفّر عدد المتعادلين إلى واحد؛ وعند التعادل لا تغيّر الأصغر.",
+    "cases": [
+      {
+        "input": "1 10\n",
+        "expected": "6 4 3",
+        "public": true
+      },
+      {
+        "input": "6 8\n",
+        "expected": "6 4 2",
+        "public": true
+      },
+      {
+        "input": "1 1\n",
+        "expected": "1 1 1",
+        "public": false
+      },
+      {
+        "input": "13 17\n",
+        "expected": "16 5 1",
+        "public": false
+      },
+      {
+        "input": "90 120\n",
+        "expected": "120 16 1",
+        "public": false
+      },
+      {
+        "input": "200 300\n",
+        "expected": "240 20 1",
+        "public": false
+      }
+    ]
+  }
+]

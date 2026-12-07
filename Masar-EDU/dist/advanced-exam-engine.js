@@ -3,10 +3,11 @@
  const norm=s=>String(s??'').replace(/\r\n?/g,'\n').replace(/\n+$/,'').split('\n').map(l=>l.replace(/[ \t]+$/,'')).join('\n');
  const compact=s=>String(s??'').replace(/\s+/g,'');
  const types={mcq:1,tf:1,output:2,error:2,fill:3,table:4,multi:2,order:2,compare:2};
- const marks=q=>types[q.type]||1;
+ const marks=q=>q.type==='coding'?q.points:types[q.type]||1;
  const shuffle=(a,r=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
- function grade(q,a){let fraction=0;const answered=hasAnswer(q,a);
-  if(answered){if(q.type==='table'){fraction=q.answer.filter((v,i)=>String(a[i]??'').trim()!==''&&String(a[i]).trim()===String(v).trim()).length/q.answer.length;}
+ function grade(q,a,receipt){let fraction=0;const answered=hasAnswer(q,a);
+  if(answered){if(q.type==='coding'){fraction=receipt?.final===true&&Number.isFinite(receipt.fraction)?Math.max(0,Math.min(1,receipt.fraction)):0;}
+   else if(q.type==='table'){fraction=q.answer.filter((v,i)=>String(a[i]??'').trim()!==''&&String(a[i]).trim()===String(v).trim()).length/q.answer.length;}
    else if(q.type==='multi'){fraction=Array.isArray(a)&&new Set(a).size===q.answer.length&&a.length===q.answer.length&&q.answer.every(v=>a.includes(v))?1:0;}
    else if(q.type==='order'){fraction=Array.isArray(a)&&a.length===q.answer.length&&q.answer.every((v,i)=>v===a[i])?1:0;}
    else if(q.type==='fill'){fraction=[q.answer,...(q.alternatives||[])].some(v=>compact(v)===compact(a))?1:0;}
@@ -32,7 +33,7 @@
  function nextAdaptive(bank,c,used,level,r=Math.random){const available=eligible(bank,c).filter(q=>!used.includes(q.id));if(!available.length)return null;const nearest=Math.min(...available.map(q=>Math.abs(q.level-level)));const q=shuffle(available.filter(q=>Math.abs(q.level-level)===nearest),r)[0];return instantiate(q,r,c.previous?.[q.id]);}
  function start(bank,c,now=Date.now(),r=Math.random){const bp=blueprint[c.mode],minutes=bp?bp.minutes:c.minutes;const adaptive=c.mode==='adaptive';if(adaptive&&eligible(bank,c).length<c.count)throw Error('Not enough matching questions');const questions=adaptive?[nextAdaptive(bank,c,[],2,r)]:select(bank,c,r);if(!questions.length||!questions[0])throw Error('No matching questions');return {id:globalThis.crypto?.randomUUID?.()||String(now)+'-'+Math.random(),version:1,config:c,questions,answers:{},flags:[],index:0,started:now,deadline:minutes?now+minutes*60000:null,times:{},target:adaptive?c.count:questions.length,status:'active',practice:adaptive||!!c.practice};}
  function expired(s,now=Date.now()){return s.deadline!==null&&now>=s.deadline;}
- function result(s){const rows=s.questions.map((q,i)=>({q,a:s.answers[i],...grade(q,s.answers[i]),ms:s.times[i]||0}));return {rows,earned:rows.reduce((n,x)=>n+x.earned,0),max:rows.reduce((n,x)=>n+x.max,0),answered:rows.filter(x=>x.answered).length};}
+ function result(s){const rows=s.questions.map((q,i)=>({q,a:s.answers[i],...grade(q,s.answers[i],s.codingGrades?.[i]),ms:s.times[i]||0}));return {rows,earned:rows.reduce((n,x)=>n+x.earned,0),max:rows.reduce((n,x)=>n+x.max,0),answered:rows.filter(x=>x.answered).length};}
  function advance(bank,s,r=Math.random){const i=s.questions.length-1,q=s.questions[i];if(s.config.mode!=='adaptive'||!hasAnswer(q,s.answers[i])||s.questions.length>=s.target)return false;const level=Math.max(1,Math.min(5,q.level+(grade(q,s.answers[i]).fraction===1?1:-1)));const next=nextAdaptive(bank,s.config,s.questions.map(q=>q.id),level,r);if(!next)return false;s.questions.push(next);s.index=s.questions.length-1;return true;}
  const api={norm,marks,grade,hasAnswer,fromLegacy,instantiate,blueprint,eligible,select,start,expired,result,advance};if(typeof module!=='undefined')module.exports=api;else g.MasarExamEngine=api;
 })(globalThis);
