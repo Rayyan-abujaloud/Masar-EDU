@@ -13,7 +13,7 @@
  root.dir=t('rtl','ltr');
  const title=el('header','rv-header');title.append(el('h1','',t('مراجعة الأخطاء','Mistake Review')),el('p','rv-muted',t('راجع أخطاءك الفعلية من الدروس وبنك الأسئلة والاختبار التدريبي وأفخاخ الامتحانات.','Review your actual mistakes from lessons, the question bank practice exam and Exam Traps.')));root.append(title);
  const stats=el('dl','rv-stats'),topics=el('section','rv-topics'),toolbar=el('div','rv-toolbar'),layout=el('div','rv-layout'),list=el('aside','rv-list'),panel=el('section','rv-panel');
- root.append(stats,topics,toolbar,layout);layout.append(list,panel);
+ root.append(stats,topics,toolbar,layout);title.append(link(t('معالجة الأخطاء بالتدريب التكيّفي','Adaptive mistake recovery'),'/learn/?mode=mistakes'));layout.append(list,panel);
  const status=el('p','rv-muted');status.setAttribute('role','status');root.append(status);
  const filters=[['due',t('جاهزة للمراجعة','Due now')],['all',t('كل الأخطاء','All mistakes')],['mastered',t('متقنة','Mastered')]];
  filters.forEach(([key,label])=>{const b=btn(label,()=>{filter=key;active=null;submitted=null;render();});b.dataset.filter=key;toolbar.append(b);});
