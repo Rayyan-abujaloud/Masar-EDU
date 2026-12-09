@@ -8,7 +8,7 @@ function getMasarLanguage() {
 }
 const masarLanguage = getMasarLanguage();
 const englishLabels = new Map(Object.entries({
-  'التعلم التكيّفي':'Adaptive Learning', 'التعلم':'Learning', 'بيئة البرمجة':'Code Studio', 'أفخاخ الامتحانات':'Exam Traps', 'مراجعة الأخطاء':'Mistake Review', 'المراجعة':'Review', 'دفتر ملاحظاتي':'My Notebook', 'الدفتر':'Notebook', 'الرئيسية':'Home', 'المواد الدراسية':'Courses', 'المواد':'Courses',
+  'المخطط الدراسي':'Smart Study Planner', 'المخطط':'Planner', 'التعلم التكيّفي':'Adaptive Learning', 'التعلم':'Learning', 'بيئة البرمجة':'Code Studio', 'أفخاخ الامتحانات':'Exam Traps', 'مراجعة الأخطاء':'Mistake Review', 'المراجعة':'Review', 'دفتر ملاحظاتي':'My Notebook', 'الدفتر':'Notebook', 'الرئيسية':'Home', 'المواد الدراسية':'Courses', 'المواد':'Courses',
   'مركز الامتحانات':'Exam Center', 'الامتحانات':'Exams', 'الاختبارات':'Exams', 'تحليل الأداء':'Student analytics', 'تقدّمي':'My progress', 'الإشعارات':'Notifications', 'تنبيهات':'Alerts',
   'حسابي':'Account', 'الإعدادات':'Settings', 'حول المنصة':'About', 'حول':'About',
   'أقسام المنصة':'Main navigation', 'محتوى مادة Java':'Java course navigation',
