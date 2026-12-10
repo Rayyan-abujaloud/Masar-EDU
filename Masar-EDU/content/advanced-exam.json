@@ -1074,5 +1074,2127 @@
     "code": "int a = 4, b = 5;\nif (a < b) {\n    a += b;\n    if (a % 2 == 0) b++;\n    else b -= 2;\n}\nif (a / b == 3) b += a % b;\nelse a--;\nSystem.out.println(a + \" \" + b);",
     "answer": "9 3",
     "explanation": "a تصبح 9 وb تصبح 3؛ 9/3=3 والباقي صفر."
+  },
+  {
+    "id": "a77",
+    "chapter": 1,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which tool reports a missing semicolon before a program can run?",
+    "explanation": "المترجم يفحص صياغة المصدر قبل التشغيل.",
+    "answer": "javac",
+    "choices": [
+      "Keyboard",
+      "Text editor",
+      "JVM",
+      "javac"
+    ]
+  },
+  {
+    "id": "a78",
+    "chapter": 1,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which part performs arithmetic instructions?",
+    "explanation": "المعالج ينفذ التعليمات الحسابية والمنطقية.",
+    "answer": "CPU",
+    "choices": [
+      "Monitor",
+      "CPU",
+      "Disk",
+      "RAM"
+    ]
+  },
+  {
+    "id": "a79",
+    "chapter": 1,
+    "level": 1,
+    "type": "tf",
+    "prompt": "A program is an ordered set of instructions.",
+    "explanation": "البرنامج مجموعة تعليمات مرتبة لتنفيذ مهمة.",
+    "answer": "True",
+    "choices": [
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "a80",
+    "chapter": 1,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "After editing Main.java, which action updates its bytecode?",
+    "explanation": "تعديل المصدر لا يحدّث ملف bytecode إلا بإعادة الترجمة.",
+    "answer": "Compile the source again",
+    "choices": [
+      "Restart the monitor",
+      "Rename Main.class",
+      "Delete the source",
+      "Compile the source again"
+    ]
+  },
+  {
+    "id": "a81",
+    "chapter": 1,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which sequence describes a program that reads two numbers and displays their sum?",
+    "explanation": "تقرأ القيم ثم تعالجها ثم تعرض الناتج.",
+    "answer": "Input, processing, output",
+    "choices": [
+      "Output, storage, input",
+      "Processing, output, input",
+      "Storage, input, storage",
+      "Input, processing, output"
+    ]
+  },
+  {
+    "id": "a82",
+    "chapter": 1,
+    "level": 2,
+    "type": "tf",
+    "prompt": "A .class file normally contains bytecode rather than Java source text.",
+    "explanation": "ملف class يمثل ناتج الترجمة وليس النص الأصلي.",
+    "answer": "True",
+    "choices": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "id": "a83",
+    "chapter": 1,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which memory holds a variable's current value during execution?",
+    "explanation": "القيم أثناء التنفيذ تكون في الذاكرة المتطايرة.",
+    "answer": "RAM",
+    "choices": [
+      "Printer",
+      "RAM",
+      "Source filename",
+      "Keyboard"
+    ]
+  },
+  {
+    "id": "a84",
+    "chapter": 1,
+    "level": 3,
+    "type": "mcq",
+    "prompt": "A program compiles successfully but prints the wrong total. What kind of problem is most likely?",
+    "explanation": "نجاح الترجمة لا يعني صحة الخوارزمية.",
+    "answer": "Logic error",
+    "choices": [
+      "Logic error",
+      "Missing compiler",
+      "Invalid source extension",
+      "No bytecode was generated"
+    ]
+  },
+  {
+    "id": "a85",
+    "chapter": 2,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which identifier is a Java keyword and therefore cannot name a variable?",
+    "explanation": "while كلمة محجوزة.",
+    "answer": "while",
+    "choices": [
+      "totalSum",
+      "whileCount",
+      "while",
+      "count2"
+    ]
+  },
+  {
+    "id": "a86",
+    "chapter": 2,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which name contains an illegal space?",
+    "explanation": "المعرّف لا يحتوي مسافات.",
+    "answer": "student name",
+    "choices": [
+      "student_name",
+      "studentName",
+      "student name",
+      "student2"
+    ]
+  },
+  {
+    "id": "a87",
+    "chapter": 2,
+    "level": 1,
+    "type": "tf",
+    "prompt": "The name of a public class Main should match Main.java.",
+    "explanation": "اسم الملف يطابق الصنف العام.",
+    "answer": "True",
+    "choices": [
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "a88",
+    "chapter": 2,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which type stores a single character?",
+    "explanation": "char يخزن محرفًا واحدًا.",
+    "answer": "char",
+    "choices": [
+      "boolean",
+      "String",
+      "char",
+      "double"
+    ]
+  },
+  {
+    "id": "a89",
+    "chapter": 2,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which literal has type boolean?",
+    "explanation": "false قيمة منطقية وليست نصًا أو رقمًا.",
+    "answer": "false",
+    "choices": [
+      "false",
+      "\"false\"",
+      "'f'",
+      "0"
+    ]
+  },
+  {
+    "id": "a90",
+    "chapter": 2,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which declaration stores a fractional number without discarding its fraction?",
+    "explanation": "double يخزن القيم العشرية.",
+    "answer": "double price = 2.75;",
+    "choices": [
+      "boolean price = true;",
+      "char price = '2';",
+      "double price = 2.75;",
+      "int price = 2;"
+    ]
+  },
+  {
+    "id": "a91",
+    "chapter": 2,
+    "level": 2,
+    "type": "output",
+    "prompt": "Predict the exact lines after mixing print and println.",
+    "explanation": "print لا يضيف سطرًا جديدًا بينما println يضيفه.",
+    "code": "System.out.print(\"A\"); System.out.println(\"B\"); System.out.print(\"C\");",
+    "answer": "AB\nC"
+  },
+  {
+    "id": "a92",
+    "chapter": 2,
+    "level": 2,
+    "type": "output",
+    "prompt": "Predict the text including quotation marks.",
+    "explanation": "المحرف المهرب يعرض علامة الاقتباس.",
+    "code": "System.out.println(\"\\\"Java\\\"\");",
+    "answer": "\"Java\""
+  },
+  {
+    "id": "a93",
+    "chapter": 2,
+    "level": 2,
+    "type": "output",
+    "prompt": "What is displayed when a backslash is escaped?",
+    "explanation": "علامتا backslash داخل النص تنتجان علامة واحدة.",
+    "code": "System.out.println(\"C:\\\\Java\");",
+    "answer": "C:\\Java"
+  },
+  {
+    "id": "a94",
+    "chapter": 2,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which declaration is valid?",
+    "explanation": "الاسم صالح والقيمة توافق النوع.",
+    "answer": "int marks = 7;",
+    "choices": [
+      "int marks = \"7\";",
+      "int 7marks = 7;",
+      "int class = 7;",
+      "int marks = 7;"
+    ]
+  },
+  {
+    "id": "a95",
+    "chapter": 2,
+    "level": 2,
+    "type": "output",
+    "prompt": "What is printed when a char is added to an integer?",
+    "explanation": "ترتقي قيمة char العددية إلى int قبل الجمع.",
+    "code": "char c='A'; System.out.println(c+2);",
+    "answer": "67"
+  },
+  {
+    "id": "a96",
+    "chapter": 2,
+    "level": 2,
+    "type": "output",
+    "prompt": "What is the result of converting a positive double to int?",
+    "explanation": "التحويل إلى int يحذف الجزء الكسري.",
+    "code": "double d=8.9; int n=(int)d; System.out.println(n);",
+    "answer": "8"
+  },
+  {
+    "id": "a97",
+    "chapter": 2,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Where must an ordinary local variable be declared before use?",
+    "explanation": "المتغير المحلي يجب أن يكون معرفًا في نطاق متاح قبل استعماله.",
+    "answer": "In an enclosing accessible block",
+    "choices": [
+      "Outside every class",
+      "In an enclosing accessible block",
+      "Only after its first use",
+      "In a filename"
+    ]
+  },
+  {
+    "id": "a98",
+    "chapter": 2,
+    "level": 2,
+    "type": "tf",
+    "prompt": "A local variable can be read before it is initialized.",
+    "explanation": "المترجم يرفض قراءة متغير محلي غير مهيأ.",
+    "answer": "False",
+    "choices": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "id": "a99",
+    "chapter": 2,
+    "level": 3,
+    "type": "output",
+    "prompt": "What does the empty println add?",
+    "explanation": "println بلا وسيط ينهي السطر الحالي.",
+    "code": "System.out.print(\"X\"); System.out.println(); System.out.println(\"Y\");",
+    "answer": "X\nY"
+  },
+  {
+    "id": "a100",
+    "chapter": 2,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace the value of a copied local variable.",
+    "explanation": "الإسناد ينسخ القيمة ولا يربط المتغيرين البدائيين.",
+    "code": "int a=4; int b=a; a=9; System.out.println(b+\":\"+a);",
+    "answer": "4:9"
+  },
+  {
+    "id": "a101",
+    "chapter": 2,
+    "level": 3,
+    "type": "error",
+    "prompt": "Which statement fixes the code int n; System.out.println(n);?",
+    "explanation": "المتغير المحلي يحتاج قيمة قبل القراءة.",
+    "answer": "Initialize n before printing",
+    "choices": [
+      "Remove the semicolon after int n",
+      "Initialize n before printing",
+      "Rename println",
+      "Change the filename to n"
+    ]
+  },
+  {
+    "id": "a102",
+    "chapter": 2,
+    "level": 3,
+    "type": "output",
+    "prompt": "What is printed when numbers are combined with a literal colon?",
+    "explanation": "الجمع قبل النص عددي وبعد النص دمج.",
+    "code": "System.out.println(2+3+\":\"+4+5);",
+    "answer": "5:45"
+  },
+  {
+    "id": "a103",
+    "chapter": 2,
+    "level": 3,
+    "type": "output",
+    "prompt": "What is the result of a narrowing cast of a negative decimal?",
+    "explanation": "التحويل يحذف الكسر باتجاه الصفر.",
+    "code": "System.out.println((int)-6.9);",
+    "answer": "-6"
+  },
+  {
+    "id": "a104",
+    "chapter": 2,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which character closes a block opened by an opening brace?",
+    "explanation": "القوس المعقوف يغلق الكتلة.",
+    "answer": "}",
+    "choices": [
+      ")",
+      ";",
+      "]",
+      "}"
+    ]
+  },
+  {
+    "id": "a105",
+    "chapter": 3,
+    "level": 2,
+    "type": "output",
+    "prompt": "Find quotient and remainder for a negative dividend.",
+    "explanation": "القسمة تتجه للصفر والباقي يتبع إشارة المقسوم.",
+    "code": "System.out.println(-17/5+\" \"+(-17%5));",
+    "answer": "-3 -2",
+    "variants": [
+      {
+        "code": "System.out.println(-23/4+\" \"+(-23%4));",
+        "answer": "-5 -3",
+        "explanation": "القسمة تتجه للصفر والباقي سالب لأن المقسوم سالب."
+      }
+    ],
+    "hints": {
+      "ar": [
+        "حدّد إشارة كل من المقسوم والمقسوم عليه.",
+        "جرّب إعادة بناء المقسوم من حاصل القسمة والباقي."
+      ],
+      "en": [
+        "Identify operand signs.",
+        "Reconstruct dividend from quotient and remainder."
+      ]
+    }
+  },
+  {
+    "id": "a106",
+    "chapter": 3,
+    "level": 2,
+    "type": "output",
+    "prompt": "Compare cast before and after integer division.",
+    "explanation": "التحويل بعد القسمة لا يعيد الجزء المحذوف.",
+    "code": "System.out.println((double)(5/2)+\" \"+(double)5/2);",
+    "answer": "2.0 2.5"
+  },
+  {
+    "id": "a107",
+    "chapter": 3,
+    "level": 2,
+    "type": "output",
+    "prompt": "Evaluate the parenthesized arithmetic expression.",
+    "explanation": "الأقواس أولًا ثم الضرب والقسمة ثم الطرح.",
+    "code": "System.out.println((2+3)*4-6/2);",
+    "answer": "17"
+  },
+  {
+    "id": "a108",
+    "chapter": 3,
+    "level": 2,
+    "type": "output",
+    "prompt": "Evaluate left associativity of division and multiplication.",
+    "explanation": "الضرب والقسمة لهما الأولوية نفسها وينفذان من اليسار.",
+    "code": "System.out.println(24/4*2);",
+    "answer": "12",
+    "variants": [
+      {
+        "code": "System.out.println(36/6*3);",
+        "answer": "18",
+        "explanation": "العمليات المتساوية تنفذ من اليسار."
+      }
+    ]
+  },
+  {
+    "id": "a109",
+    "chapter": 3,
+    "level": 2,
+    "type": "output",
+    "prompt": "Track two separate updates to a variable.",
+    "explanation": "الإنقاص اللاحق يعطي القيمة القديمة ثم ينقصها.",
+    "code": "int x=5; int y=x--; x+=3; System.out.println(x+\" \"+y);",
+    "answer": "7 5"
+  },
+  {
+    "id": "a110",
+    "chapter": 3,
+    "level": 2,
+    "type": "output",
+    "prompt": "Evaluate logical negation and comparison.",
+    "explanation": "أحد الشرطين صحيح ولذلك نفي OR خاطئ.",
+    "code": "int n=8; System.out.println(!(n<5 || n==8));",
+    "answer": "false"
+  },
+  {
+    "id": "a111",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Track an increment skipped by short-circuit OR.",
+    "explanation": "OR لا يفحص الطرف الثاني عند صحة الأول.",
+    "code": "int n=0; boolean ok=true || ++n>0; System.out.println(n+\" \"+ok);",
+    "answer": "0 true"
+  },
+  {
+    "id": "a112",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Track a decrement skipped by short-circuit AND.",
+    "explanation": "AND لا يفحص الطرف الثاني عند خطأ الأول.",
+    "code": "int n=5; boolean ok=false && --n>0; System.out.println(n+\" \"+ok);",
+    "answer": "5 false"
+  },
+  {
+    "id": "a113",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Track a compound assignment that reads the same variable.",
+    "explanation": "يحفظ الإسناد المركب القيمة اليسرى 4 ثم يضيف القيمة القديمة 4.",
+    "code": "int x=4; x+=x++; System.out.println(x);",
+    "answer": "8"
+  },
+  {
+    "id": "a114",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Evaluate chained subtraction and remainder.",
+    "explanation": "الباقي والضرب قبل الطرح المتتابع.",
+    "code": "System.out.println(20-9-4%3*2);",
+    "answer": "9"
+  },
+  {
+    "id": "a115",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Find the effect of assigning an integer quotient to double.",
+    "explanation": "القسمة الصحيحة تحدث أولًا ثم التحويل إلى double.",
+    "code": "double x=11/4; System.out.println(x*4);",
+    "answer": "8.0"
+  },
+  {
+    "id": "a116",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Extract a hundreds digit without String conversion.",
+    "explanation": "القسمة تحذف آخر خانتين والباقي يستخرج الخانة التالية.",
+    "code": "int n=5832; System.out.println(n/100%10);",
+    "answer": "8"
+  },
+  {
+    "id": "a117",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Evaluate a pre-decrement followed by a post-decrement.",
+    "explanation": "القيمتان المستخدمتان 5 ثم 5 والنهائية 4.",
+    "code": "int x=6; int y=--x+x--; System.out.println(x+\" \"+y);",
+    "answer": "4 10"
+  },
+  {
+    "id": "a118",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Evaluate the precedence of AND and OR.",
+    "explanation": "AND أعلى أولوية من OR.",
+    "code": "System.out.println(true || false && false);",
+    "answer": "true"
+  },
+  {
+    "id": "a119",
+    "chapter": 3,
+    "level": 3,
+    "type": "output",
+    "prompt": "Compare boolean equality and negation.",
+    "explanation": "نفي b يساوي true.",
+    "code": "boolean a=true,b=false; System.out.println(a==!b);",
+    "answer": "true"
+  },
+  {
+    "id": "a120",
+    "chapter": 3,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a mixed expression with integer arithmetic and casting.",
+    "explanation": "الجزء الصحيح 2 ويضاف إليه ثلث.",
+    "code": "int a=7,b=3; double z=(a/b)+(double)(a%b)/b; System.out.println(z>2 && z<3);",
+    "answer": "true"
+  },
+  {
+    "id": "a121",
+    "chapter": 3,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace compound assignment with a changed right operand.",
+    "explanation": "x تصبح 4 وy تصبح 8 ثم تستخدم 8 وتتناقص.",
+    "code": "int x=3,y=2; y*=++x; x-=y--; System.out.println(x+\" \"+y);",
+    "answer": "-4 7"
+  },
+  {
+    "id": "a122",
+    "chapter": 3,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a short-circuit expression with two side effects.",
+    "explanation": "زيادة a تحقق الشرط الأول فتتجاوز زيادة b.",
+    "code": "int a=1,b=2; boolean r=++a==2 || ++b==3; System.out.println(a+\" \"+b+\" \"+r);",
+    "answer": "2 2 true"
+  },
+  {
+    "id": "a123",
+    "chapter": 3,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace evaluation of a false first conjunction then a disjunction.",
+    "explanation": "الزيادة الأولى تجعل x=2 ويتجاوز && ثم OR يستخدم 2.",
+    "code": "int x=1; boolean r=(x++>2 && ++x>0)||x++==2; System.out.println(x+\" \"+r);",
+    "answer": "3 true"
+  },
+  {
+    "id": "a124",
+    "chapter": 3,
+    "level": 4,
+    "type": "output",
+    "prompt": "Evaluate nested remainder and arithmetic.",
+    "explanation": "مجموع الخانتين 7 ثم 14 باقي 5 يساوي 4.",
+    "code": "int x=43; System.out.println((x/10+x%10)*2%5);",
+    "answer": "4"
+  },
+  {
+    "id": "a125",
+    "chapter": 3,
+    "level": 4,
+    "type": "output",
+    "prompt": "Compare two reconstructions of a quotient.",
+    "explanation": "إعادة بناء المقسوم تحتاج الباقي.",
+    "code": "int a=19,b=4; System.out.println((a/b)*b+\":\"+(a/b*b+a%b));",
+    "answer": "16:19"
+  },
+  {
+    "id": "a126",
+    "chapter": 3,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace an assignment containing two changes to the same variable.",
+    "explanation": "الطرف الأول 4 ثم يعود a إلى 4 قبل الجمع.",
+    "code": "int a=4; a=a++ + --a; System.out.println(a);",
+    "answer": "8"
+  },
+  {
+    "id": "a127",
+    "chapter": 3,
+    "level": 5,
+    "type": "output",
+    "prompt": "Track both operands across nested short-circuit conditions.",
+    "explanation": "تنجح المقارنة الثانية ثم تزيد b وتنجح المقارنة الأولى في المجموعة الثانية.",
+    "code": "int a=0,b=1; boolean r=(a++==1 || ++b==2) && (b++==2 || ++a==5); System.out.println(a+\" \"+b+\" \"+r);",
+    "answer": "1 3 true"
+  },
+  {
+    "id": "a128",
+    "chapter": 3,
+    "level": 5,
+    "type": "output",
+    "prompt": "Track sequential compound assignments and pre/post updates.",
+    "explanation": "a تصبح 8 بعد جمع 2 و3 و3 ثم تنقص، وباقي 8 على 3 هو 2.",
+    "code": "int a=2,b=3; a+=b++ + ++a; b-=a--%3; System.out.println(a+\" \"+b);",
+    "answer": "7 2"
+  },
+  {
+    "id": "a129",
+    "chapter": 3,
+    "level": 5,
+    "type": "output",
+    "prompt": "Trace a false AND branch followed by a true OR branch with updates.",
+    "explanation": "يتجاوز --y ثم ينفذ y-- و++x في المجموعة الثانية.",
+    "code": "int x=2,y=4; boolean z=(x++>2 && --y>0) || (y--==4 && ++x==4); System.out.println(x+\" \"+y+\" \"+z);",
+    "answer": "4 3 true"
+  },
+  {
+    "id": "a130",
+    "chapter": 3,
+    "level": 3,
+    "type": "mcq",
+    "prompt": "Which expression preserves a fractional result when a and b are int?",
+    "explanation": "تحويل أحد المعاملين قبل القسمة هو المطلوب.",
+    "answer": "a / (double)b",
+    "choices": [
+      " (int)((double)a/b)",
+      "(double)(a/b)",
+      "a / (double)b",
+      "a/b"
+    ]
+  },
+  {
+    "id": "a131",
+    "chapter": 3,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which operator is evaluated first in 2 + 3 * 4 == 14?",
+    "explanation": "الضرب يسبق الجمع والمقارنة.",
+    "answer": "*",
+    "choices": [
+      "==",
+      "All at once",
+      "+",
+      "*"
+    ]
+  },
+  {
+    "id": "a132",
+    "chapter": 3,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which expression tests that n lies in the inclusive interval 1 to 10?",
+    "explanation": "يجب أن يتحقق الحد الأدنى والأعلى معًا.",
+    "answer": "n >= 1 && n <= 10",
+    "choices": [
+      "n >= 1 || n <= 10",
+      "n >= 1 && n <= 10",
+      "n == 1 && n == 10",
+      "n > 1 && n < 10"
+    ]
+  },
+  {
+    "id": "a133",
+    "chapter": 3,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which compound assignment subtracts 3 from x?",
+    "explanation": "-= يطرح ثم يسند.",
+    "answer": "x -= 3",
+    "choices": [
+      "x += 3",
+      "x == 3",
+      "x -= 3",
+      "x =- 3"
+    ]
+  },
+  {
+    "id": "a134",
+    "chapter": 3,
+    "level": 2,
+    "type": "tf",
+    "prompt": "For positive int n, n % 10 gives its last decimal digit.",
+    "explanation": "باقي القسمة على عشرة يمثل الخانة الأخيرة.",
+    "answer": "True",
+    "choices": [
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "a135",
+    "chapter": 3,
+    "level": 2,
+    "type": "tf",
+    "prompt": "The operator || always evaluates both operands.",
+    "explanation": "عند صحة الطرف الأول يتم الاختصار.",
+    "answer": "False",
+    "choices": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "id": "a136",
+    "chapter": 3,
+    "level": 3,
+    "type": "fill",
+    "prompt": "Complete the expression to force addition before multiplication.",
+    "explanation": "الأقواس تجبر الجمع قبل الضرب.",
+    "code": "System.out.println(___ * 5); // print 30 using 2 and 4",
+    "answer": "(2+4)"
+  },
+  {
+    "id": "a137",
+    "chapter": 3,
+    "level": 3,
+    "type": "fill",
+    "prompt": "Complete the statement to add 7 to total using a compound assignment.",
+    "explanation": "عامل الإسناد المركب يجمع ويحفظ.",
+    "code": "total ___ 7;",
+    "answer": "+="
+  },
+  {
+    "id": "a138",
+    "chapter": 4,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which class is commonly used to read console input in this course?",
+    "explanation": "Scanner يقرأ من مصدر الإدخال.",
+    "answer": "Scanner",
+    "choices": [
+      "StringBuilder",
+      "Scanner",
+      "System.out",
+      "Math"
+    ]
+  },
+  {
+    "id": "a139",
+    "chapter": 4,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which method reads a decimal number as double?",
+    "explanation": "nextDouble تقرأ القيمة العشرية.",
+    "answer": "nextDouble()",
+    "choices": [
+      "nextDouble()",
+      "nextLine()",
+      "charAt()",
+      "nextInt()"
+    ]
+  },
+  {
+    "id": "a140",
+    "chapter": 4,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which statement reads the first character of the next token?",
+    "explanation": "next تعيد نصًا ثم charAt تعيد محرفًا.",
+    "answer": "char c = in.next().charAt(0);",
+    "choices": [
+      "char c = in.nextInt();",
+      "char c = in.charAt(0);",
+      "char c = in.next();",
+      "char c = in.next().charAt(0);"
+    ]
+  },
+  {
+    "id": "a141",
+    "chapter": 4,
+    "level": 2,
+    "type": "tf",
+    "prompt": "Scanner.next() skips leading whitespace before reading a token.",
+    "explanation": "الفاصل الافتراضي هو المسافات البيضاء.",
+    "answer": "True",
+    "choices": [
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "a142",
+    "chapter": 4,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "What happens when nextInt() encounters the token hello?",
+    "explanation": "النص ليس تمثيلًا لعدد صحيح.",
+    "answer": "InputMismatchException",
+    "choices": [
+      "It reads h as an int",
+      "InputMismatchException",
+      "It automatically calls nextLine",
+      "It returns 0"
+    ]
+  },
+  {
+    "id": "a143",
+    "chapter": 4,
+    "level": 2,
+    "type": "output",
+    "prompt": "Predict the result of joining a label and an integer expression.",
+    "explanation": "الأقواس تجمع قبل دمج النص.",
+    "code": "int x=3; System.out.println(\"Total=\"+(x+4));",
+    "answer": "Total=7"
+  },
+  {
+    "id": "a144",
+    "chapter": 4,
+    "level": 2,
+    "type": "output",
+    "prompt": "Predict the result of two consecutive text joins.",
+    "explanation": "بعد النص تصبح العمليات دمجًا لا جمعًا.",
+    "code": "System.out.println(\"1\"+2+3);",
+    "answer": "123"
+  },
+  {
+    "id": "a145",
+    "chapter": 4,
+    "level": 3,
+    "type": "output",
+    "prompt": "Compare numeric addition before a String with addition after it.",
+    "explanation": "اليسار يبدأ بجمع عددي ثم دمج.",
+    "code": "System.out.println(2+3+\"/\"+2+3);",
+    "answer": "5/23"
+  },
+  {
+    "id": "a146",
+    "chapter": 4,
+    "level": 3,
+    "type": "mcq",
+    "prompt": "Given input 12 followed by a newline then Ada, what does nextLine() immediately after nextInt() return?",
+    "explanation": "تبقى نهاية السطر بعد قراءة الرقم.",
+    "answer": "An empty string",
+    "choices": [
+      "A compiler error",
+      "12",
+      "Ada",
+      "An empty string"
+    ]
+  },
+  {
+    "id": "a147",
+    "chapter": 4,
+    "level": 3,
+    "type": "mcq",
+    "prompt": "How can the pending newline be consumed before reading a full name?",
+    "explanation": "الاستدعاء الأول يستهلك بقية السطر الحالي.",
+    "answer": "Call nextLine() once before the name read",
+    "choices": [
+      "Close Scanner",
+      "Use Math.abs()",
+      "Call nextLine() once before the name read",
+      "Call nextInt() again"
+    ]
+  },
+  {
+    "id": "a148",
+    "chapter": 4,
+    "level": 3,
+    "type": "mcq",
+    "prompt": "Given input A B C on one line, what does next() return first?",
+    "explanation": "next تقرأ أول رمز فقط.",
+    "answer": "A",
+    "choices": [
+      "A",
+      "A B C",
+      "An empty string",
+      "C"
+    ]
+  },
+  {
+    "id": "a149",
+    "chapter": 4,
+    "level": 3,
+    "type": "fill",
+    "prompt": "Complete the method name to read the full remaining line.",
+    "explanation": "nextLine تقرأ حتى نهاية السطر.",
+    "code": "String name = in.___();",
+    "answer": "nextLine"
+  },
+  {
+    "id": "a150",
+    "chapter": 4,
+    "level": 3,
+    "type": "output",
+    "prompt": "What is printed when an empty String starts the expression?",
+    "explanation": "النص الفارغ يجعل العملية دمجًا.",
+    "code": "int a=4,b=5; System.out.println(\"\"+a+b);",
+    "answer": "45"
+  },
+  {
+    "id": "a151",
+    "chapter": 4,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a String built from arithmetic and character values.",
+    "explanation": "الجمع داخل الأقواس عددي ثم دمج النص والمحرف.",
+    "code": "int a=2; char c='A'; System.out.println((c+a)+\":\"+c+a);",
+    "answer": "67:A2"
+  },
+  {
+    "id": "a152",
+    "chapter": 4,
+    "level": 4,
+    "type": "mcq",
+    "prompt": "Input is 4 5 on one line. After nextInt() reads 4, what does nextLine() return?",
+    "explanation": "nextLine تعيد بقية السطر بما فيها المسافة.",
+    "answer": "A space followed by 5",
+    "choices": [
+      "5 with no space",
+      "A space followed by 5",
+      "An empty string",
+      "4 5"
+    ]
+  },
+  {
+    "id": "a153",
+    "chapter": 4,
+    "level": 4,
+    "type": "mcq",
+    "prompt": "Input is 3 then newline then 7 8. Which reads all three integers reliably?",
+    "explanation": "nextInt يتجاوز المسافات ونهايات الأسطر.",
+    "answer": "Three calls to nextInt()",
+    "choices": [
+      "Three calls to nextInt()",
+      "Three calls to nextLine() then parse each as one integer",
+      "One call to nextInt()",
+      "One call to next()"
+    ]
+  },
+  {
+    "id": "a154",
+    "chapter": 4,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace repeated concatenation in a text variable.",
+    "explanation": "يحسب n+3 أولًا في الإسناد المركب ثم يدمج n.",
+    "code": "String s=\"A\"; int n=2; s+=n+3; s+=n; System.out.println(s);",
+    "answer": "A52"
+  },
+  {
+    "id": "a155",
+    "chapter": 5,
+    "level": 1,
+    "type": "tf",
+    "prompt": "An else branch runs only when its matching if condition is false.",
+    "explanation": "else بديل للشرط المرتبط به.",
+    "answer": "True",
+    "choices": [
+      "True",
+      "False"
+    ]
+  },
+  {
+    "id": "a156",
+    "chapter": 5,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace an equality boundary.",
+    "explanation": "المساواة ضمن >=.",
+    "code": "int x=10; if(x>=10)System.out.println(\"OK\"); else System.out.println(\"NO\");",
+    "answer": "OK"
+  },
+  {
+    "id": "a157",
+    "chapter": 5,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace a negative value through a sign check.",
+    "explanation": "القيمة تحقق شرط السالب.",
+    "code": "int x=-1; if(x<0)System.out.println(\"negative\"); else System.out.println(\"other\");",
+    "answer": "negative"
+  },
+  {
+    "id": "a158",
+    "chapter": 5,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which expression tests that x is outside the inclusive range 0 to 100?",
+    "explanation": "خارج النطاق يعني تجاوز أحد الحدين.",
+    "answer": "x < 0 || x > 100",
+    "choices": [
+      "x >= 0 && x <= 100",
+      "x < 0 || x > 100",
+      "x == 0 || x == 100",
+      "x < 0 && x > 100"
+    ]
+  },
+  {
+    "id": "a159",
+    "chapter": 5,
+    "level": 2,
+    "type": "output",
+    "prompt": "Evaluate a ternary for an odd integer.",
+    "explanation": "الباقي غير صفر فيختار الفرع الثاني.",
+    "code": "int x=9; System.out.println(x%2==0?\"even\":\"odd\");",
+    "answer": "odd"
+  },
+  {
+    "id": "a160",
+    "chapter": 5,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace a switch with a matching case and break.",
+    "explanation": "break يمنع استمرار التنفيذ.",
+    "code": "int x=2; switch(x){case 1:System.out.print(\"A\");break;case 2:System.out.print(\"B\");break;default:System.out.print(\"C\");}",
+    "answer": "B"
+  },
+  {
+    "id": "a161",
+    "chapter": 5,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace a switch with no matching case.",
+    "explanation": "default تنفذ عند عدم التطابق.",
+    "code": "int x=8; switch(x){case 1:System.out.print(\"A\");break;default:System.out.print(\"D\");}",
+    "answer": "D"
+  },
+  {
+    "id": "a162",
+    "chapter": 5,
+    "level": 3,
+    "type": "output",
+    "prompt": "Compare an if/else-if chain with two true conditions.",
+    "explanation": "أول فرع صحيح يمنع فحص بقية السلسلة.",
+    "code": "int x=8; if(x>0)System.out.print(\"A\");else if(x>5)System.out.print(\"B\");",
+    "answer": "A"
+  },
+  {
+    "id": "a163",
+    "chapter": 5,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace an independent second if after a value changes.",
+    "explanation": "الشرط الثاني يرى القيمة المعدلة.",
+    "code": "int x=3; if(x>0)x+=2; if(x==5)x*=2; System.out.println(x);",
+    "answer": "10"
+  },
+  {
+    "id": "a164",
+    "chapter": 5,
+    "level": 3,
+    "type": "output",
+    "prompt": "Which if owns the else without braces?",
+    "explanation": "else تتبع أقرب if غير مرتبطة بelse.",
+    "code": "int a=2,b=0; if(a>0)if(b>0)System.out.print(\"A\");else System.out.print(\"B\");",
+    "answer": "B"
+  },
+  {
+    "id": "a165",
+    "chapter": 5,
+    "level": 3,
+    "type": "output",
+    "prompt": "Evaluate nested ternary conditions for zero.",
+    "explanation": "كلا الشرطين خاطئ فتختار Z.",
+    "code": "int n=0; System.out.println(n>0?\"P\":n<0?\"N\":\"Z\");",
+    "answer": "Z"
+  },
+  {
+    "id": "a166",
+    "chapter": 5,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace two case labels sharing a body.",
+    "explanation": "يشترك الخياران في الجسم نفسه.",
+    "code": "int k=1; switch(k){case 1:case 2:System.out.print(\"low\");break;default:System.out.print(\"high\");}",
+    "answer": "low"
+  },
+  {
+    "id": "a167",
+    "chapter": 5,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace fall-through into default.",
+    "explanation": "لا يوجد break قبل default.",
+    "code": "int k=2; switch(k){case 2:System.out.print(\"B\");default:System.out.print(\"D\");}",
+    "answer": "BD"
+  },
+  {
+    "id": "a168",
+    "chapter": 5,
+    "level": 3,
+    "type": "fill",
+    "prompt": "Fill the condition to accept exactly 18 and above.",
+    "explanation": "يشمل الشرط الحد 18.",
+    "code": "if (___) System.out.print(\"adult\"); // age",
+    "answer": "age>=18"
+  },
+  {
+    "id": "a169",
+    "chapter": 5,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a nested condition after an assignment.",
+    "explanation": "بعد القسمة x=3 فلا يتحقق >3.",
+    "code": "int x=6; if(x%2==0){x/=2;if(x>3)x++;else x*=2;}System.out.println(x);",
+    "answer": "6"
+  },
+  {
+    "id": "a170",
+    "chapter": 5,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace overlapping conditions that alter the next condition.",
+    "explanation": "القيمة 7 تحقق الشرط الثاني وتصبح 5.",
+    "code": "int x=4; if(x<5)x+=3; if(x>6)x-=2; else x++; System.out.println(x);",
+    "answer": "5"
+  },
+  {
+    "id": "a171",
+    "chapter": 5,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace ternary side effects only on the selected branch.",
+    "explanation": "الفرع المختار وحده ينفذ ويعيد القيمة القديمة.",
+    "code": "int x=3,y=5; int r=x<y?x++:--y; System.out.println(x+\" \"+y+\" \"+r);",
+    "answer": "4 5 3"
+  },
+  {
+    "id": "a172",
+    "chapter": 5,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a default label located before another case.",
+    "explanation": "يبدأ من default ثم يستمر إلى break.",
+    "code": "int n=9; switch(n){default:System.out.print(\"D\");case 2:System.out.print(\"B\");break;case 3:System.out.print(\"C\");}",
+    "answer": "DB"
+  },
+  {
+    "id": "a173",
+    "chapter": 5,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a changed selector inside a switch.",
+    "explanation": "تغيير n لا يعيد اختيار case.",
+    "code": "int n=1; switch(n){case 1:n=3;System.out.print(n);case 2:System.out.print(\"B\");break;case 3:System.out.print(\"C\");}",
+    "answer": "3B"
+  },
+  {
+    "id": "a174",
+    "chapter": 5,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a condition with short-circuit updates and branches.",
+    "explanation": "يزيد x إلى 3 ثم يفشل الشرط الثاني ويضاف 2.",
+    "code": "int x=2; if(x++==2 && x>4)x=0;else x+=2;System.out.println(x);",
+    "answer": "5"
+  },
+  {
+    "id": "a175",
+    "chapter": 5,
+    "level": 5,
+    "type": "output",
+    "prompt": "Trace nested ternary choices and updates.",
+    "explanation": "الفرع الأول خاطئ والثاني صحيح ويزيد a بعد زيادة b.",
+    "code": "int a=2,b=3; int r=a++>2?--b:(b++==3?++a:0); System.out.println(a+\" \"+b+\" \"+r);",
+    "answer": "4 4 4"
+  },
+  {
+    "id": "a176",
+    "chapter": 5,
+    "level": 5,
+    "type": "output",
+    "prompt": "Combine switch fall-through with an if inside a case.",
+    "explanation": "السقوط يمر عبر case 3 و4 ويضاعف 6.",
+    "code": "int a=2,s=0;switch(a){case 2:s+=a++;case 3:if(a==3)s+=4;else s--;case 4:s*=2;break;default:s=1;}System.out.println(a+\" \"+s);",
+    "answer": "3 12"
+  },
+  {
+    "id": "a177",
+    "chapter": 5,
+    "level": 5,
+    "type": "output",
+    "prompt": "Trace chained conditions with nested independent branches.",
+    "explanation": "a تصبح 4 ثم b=5 فتجمعهما ثم تنقص b.",
+    "code": "int a=3,b=4;if(a++<b){if(++b==5)a+=b;else a--;if(a>8)b-=2;}else b++;System.out.println(a+\" \"+b);",
+    "answer": "9 3"
+  },
+  {
+    "id": "a178",
+    "chapter": 5,
+    "level": 3,
+    "type": "mcq",
+    "prompt": "Which change makes a grading condition include 50 as passing?",
+    "explanation": ">= تشمل القيمة الحدية.",
+    "answer": "Use score >= 50",
+    "choices": [
+      "Use score > 50",
+      "Use score != 50",
+      "Use score < 50",
+      "Use score >= 50"
+    ]
+  },
+  {
+    "id": "a179",
+    "chapter": 5,
+    "level": 3,
+    "type": "tf",
+    "prompt": "A break in a switch normally exits the switch, not the entire method.",
+    "explanation": "break تنهي بنية switch الأقرب.",
+    "answer": "True",
+    "choices": [
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "a180",
+    "chapter": 5,
+    "level": 3,
+    "type": "fill",
+    "prompt": "Complete the ternary to select the smaller of a and b.",
+    "explanation": "علامة السؤال تفصل الشرط عن الفرع الأول.",
+    "code": "int m = a < b ___ a : b;",
+    "answer": "?"
+  },
+  {
+    "id": "a181",
+    "chapter": 6,
+    "level": 2,
+    "type": "output",
+    "prompt": "Count iterations with a step of two.",
+    "explanation": "القيم الزوجية من 2 إلى 8.",
+    "code": "for(int i=2;i<=8;i+=2)System.out.print(i);",
+    "answer": "2468"
+  },
+  {
+    "id": "a182",
+    "chapter": 6,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace a descending loop.",
+    "explanation": "الشرط يتوقف عند صفر.",
+    "code": "for(int i=3;i>0;i--)System.out.print(i);",
+    "answer": "321",
+    "variants": [
+      {
+        "code": "for(int i=5;i>1;i--)System.out.print(i);",
+        "answer": "5432",
+        "explanation": "الحد 1 غير مشمول."
+      }
+    ]
+  },
+  {
+    "id": "a183",
+    "chapter": 6,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace a while whose initial condition is false.",
+    "explanation": "الجسم لا ينفذ.",
+    "code": "int i=5;while(i<3)i++;System.out.println(i);",
+    "answer": "5"
+  },
+  {
+    "id": "a184",
+    "chapter": 6,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace a do-while whose condition is false.",
+    "explanation": "ينفذ الجسم مرة قبل الفحص.",
+    "code": "int i=5;do{i++;}while(i<3);System.out.println(i);",
+    "answer": "6"
+  },
+  {
+    "id": "a185",
+    "chapter": 6,
+    "level": 2,
+    "type": "output",
+    "prompt": "Calculate a sum of three consecutive integers.",
+    "explanation": "2+3+4=9.",
+    "code": "int s=0;for(int i=2;i<=4;i++)s+=i;System.out.println(s);",
+    "answer": "9"
+  },
+  {
+    "id": "a186",
+    "chapter": 6,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace break in a counting loop.",
+    "explanation": "يتوقف قبل طباعة 3.",
+    "code": "for(int i=1;i<6;i++){if(i==3)break;System.out.print(i);}",
+    "answer": "12"
+  },
+  {
+    "id": "a187",
+    "chapter": 6,
+    "level": 2,
+    "type": "output",
+    "prompt": "Trace continue before printing.",
+    "explanation": "يتجاوز طباعة 2 فقط.",
+    "code": "for(int i=1;i<=4;i++){if(i==2)continue;System.out.print(i);}",
+    "answer": "134"
+  },
+  {
+    "id": "a188",
+    "chapter": 6,
+    "level": 3,
+    "type": "output",
+    "prompt": "Count executions of a rectangular nested loop.",
+    "explanation": "مرتان خارجيتان وثلاث داخليات.",
+    "code": "int s=0;for(int i=0;i<2;i++)for(int j=0;j<3;j++)s++;System.out.println(s);",
+    "answer": "6"
+  },
+  {
+    "id": "a189",
+    "chapter": 6,
+    "level": 3,
+    "type": "output",
+    "prompt": "Count executions of a triangular nested loop.",
+    "explanation": "1+2+3+4=10.",
+    "code": "int s=0;for(int i=1;i<=4;i++)for(int j=1;j<=i;j++)s++;System.out.println(s);",
+    "answer": "10"
+  },
+  {
+    "id": "a190",
+    "chapter": 6,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace a product initialized to one.",
+    "explanation": "الضرب التراكمي يبدأ من 1.",
+    "code": "int p=1;for(int i=2;i<=5;i++)p*=i;System.out.println(p);",
+    "answer": "120"
+  },
+  {
+    "id": "a191",
+    "chapter": 6,
+    "level": 3,
+    "type": "output",
+    "prompt": "Count divisions by two until the value becomes zero.",
+    "explanation": "13 ثم 6 ثم 3 ثم 1 ثم صفر.",
+    "code": "int n=13,c=0;while(n>0){n/=2;c++;}System.out.println(c);",
+    "answer": "4"
+  },
+  {
+    "id": "a192",
+    "chapter": 6,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace a loop that subtracts three each iteration.",
+    "explanation": "10 ثم 7 ثم 4 ثم 1 ثم -2.",
+    "code": "int n=10;while(n>0)n-=3;System.out.println(n);",
+    "answer": "-2"
+  },
+  {
+    "id": "a193",
+    "chapter": 6,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace updates in both the loop body and update clause.",
+    "explanation": "تزداد i مرتين لكل دورة.",
+    "code": "int c=0;for(int i=0;i<7;i++){c++;i++;}System.out.println(c);",
+    "answer": "4"
+  },
+  {
+    "id": "a194",
+    "chapter": 6,
+    "level": 3,
+    "type": "output",
+    "prompt": "Find the sum of odd digits.",
+    "explanation": "الخانات الفردية 5 و3 و7.",
+    "code": "int n=5372,s=0;while(n>0){int d=n%10;if(d%2!=0)s+=d;n/=10;}System.out.println(s);",
+    "answer": "15"
+  },
+  {
+    "id": "a195",
+    "chapter": 6,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace continue with an accumulator.",
+    "explanation": "يجمع 1 و3 و5.",
+    "code": "int s=0;for(int i=1;i<=5;i++){if(i%2==0)continue;s+=i;}System.out.println(s);",
+    "answer": "9"
+  },
+  {
+    "id": "a196",
+    "chapter": 6,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace an inner break that does not end the outer loop.",
+    "explanation": "الأعداد قبل التوقف 0 ثم 1 ثم 2.",
+    "code": "int s=0;for(int i=1;i<=3;i++)for(int j=1;j<=4;j++){if(j==i)break;s++;}System.out.println(s);",
+    "answer": "3"
+  },
+  {
+    "id": "a197",
+    "chapter": 6,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a triangular loop with a parity filter.",
+    "explanation": "القيم المضافة 1 ثم 2 ثم 1 و3 ثم 2 و4.",
+    "code": "int s=0;for(int i=1;i<=4;i++)for(int j=1;j<=i;j++)if((i+j)%2==0)s+=j;System.out.println(s);",
+    "answer": "13"
+  },
+  {
+    "id": "a198",
+    "chapter": 6,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace digits while building a reversed number without zeros.",
+    "explanation": "تتجاوز الأصفار وتلحق 3 ثم 2 ثم 1.",
+    "code": "int n=10203,r=0;while(n>0){int d=n%10;if(d!=0)r=r*10+d;n/=10;}System.out.println(r);",
+    "answer": "321"
+  },
+  {
+    "id": "a199",
+    "chapter": 6,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a do-while with a compound update.",
+    "explanation": "يجمع 3 و6 و12 ويتوقف عند 24.",
+    "code": "int n=3,s=0;do{s+=n;n*=2;}while(n<20);System.out.println(s+\" \"+n);",
+    "answer": "21 24"
+  },
+  {
+    "id": "a200",
+    "chapter": 6,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a loop whose limit shrinks during execution.",
+    "explanation": "ينمو i ويقل n حتى يتساويا.",
+    "code": "int n=8,c=0;for(int i=0;i<n;i++){n--;c++;}System.out.println(c+\" \"+n);",
+    "answer": "4 4"
+  },
+  {
+    "id": "a201",
+    "chapter": 6,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace nested continue using the inner loop only.",
+    "explanation": "لكل i حالتان غير متساويتين.",
+    "code": "int s=0;for(int i=1;i<=3;i++)for(int j=1;j<=3;j++){if(i==j)continue;s+=i;}System.out.println(s);",
+    "answer": "12"
+  },
+  {
+    "id": "a202",
+    "chapter": 6,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a digit count with a special zero case.",
+    "explanation": "do-while تحسب الخانة الوحيدة للصفر.",
+    "code": "int n=0,c=0;do{c++;n/=10;}while(n>0);System.out.println(c);",
+    "answer": "1"
+  },
+  {
+    "id": "a203",
+    "chapter": 6,
+    "level": 5,
+    "type": "table",
+    "prompt": "Enter i and s after each outer-loop iteration.",
+    "explanation": "عند i=2 يضاف 1، وعند i=3 لا يضاف شيء، وعند i=4 يضاف 1+2+3، وعند i=5 يضاف 1+2؛ ثم مجموع القيم الخارجية 14.",
+    "code": "int s=0;for(int i=2;i<=5;i++){for(int j=1;j<=i;j++){if((i+j)%4==0)break;s+=j;}s+=i;}System.out.println(s);",
+    "answer": [
+      "2",
+      "3",
+      "3",
+      "6",
+      "4",
+      "16",
+      "5",
+      "24"
+    ],
+    "hints": {
+      "ar": [
+        "اعمل جدولًا منفصلًا لكل قيمة i.",
+        "ضع علامة عند أول j يجعل (i+j)%4 صفرًا؛ لا تجمع تلك الدورة."
+      ],
+      "en": [
+        "Make a separate row for every i.",
+        "Stop before adding the first j satisfying the break condition."
+      ]
+    },
+    "columns": [
+      "i",
+      "s"
+    ],
+    "rows": 4,
+    "verifyCode": "int s=0;for(int i=2;i<=5;i++){for(int j=1;j<=i;j++){if((i+j)%4==0)break;s+=j;}s+=i;System.out.println(i+\",\"+s);}"
+  },
+  {
+    "id": "a204",
+    "chapter": 6,
+    "level": 5,
+    "type": "output",
+    "prompt": "Track alternating inner-loop accumulation and continue.",
+    "explanation": "القيم 1 و3 و6 و9 تجمع إلى 19.",
+    "code": "int s=0;for(int i=1;i<=4;i++)for(int j=i;j<=4;j++){if(j%2==0)continue;s+=i*j;}System.out.println(s);",
+    "answer": "19"
+  },
+  {
+    "id": "a205",
+    "chapter": 6,
+    "level": 5,
+    "type": "output",
+    "prompt": "Trace an alternating update until the counter reaches zero.",
+    "explanation": "17→16→8→4→2→1→0؛ عمليتا إنقاص.",
+    "code": "int n=17,s=0;while(n>0){if(n%2==0)n/=2;else{n--;s++;}}System.out.println(s);",
+    "answer": "2"
+  },
+  {
+    "id": "a206",
+    "chapter": 6,
+    "level": 5,
+    "type": "table",
+    "prompt": "Enter i, j and s after each loop body, before the update clause.",
+    "explanation": "الدورتان 1*6 و2*4 ثم يفشل الشرط.",
+    "code": "int s=0;for(int i=1,j=6;i<j;i++,j-=2){s+=i*j;}System.out.println(s);",
+    "answer": [
+      "1",
+      "6",
+      "6",
+      "2",
+      "4",
+      "14"
+    ],
+    "columns": [
+      "i",
+      "j",
+      "s"
+    ],
+    "rows": 2,
+    "verifyCode": "int s=0;for(int i=1,j=6;i<j;i++,j-=2){s+=i*j;System.out.println(i+\",\"+j+\",\"+s);}"
+  },
+  {
+    "id": "a207",
+    "chapter": 6,
+    "level": 5,
+    "type": "table",
+    "prompt": "Enter the extracted digit d, maximum m and frequency c after each iteration.",
+    "explanation": "أكبر خانة 9 وتظهر ثلاث مرات.",
+    "code": "int n=9299,m=-1,c=0;while(n>0){int d=n%10;if(d>m){m=d;c=1;}else if(d==m)c++;n/=10;}System.out.println(m+\" \"+c);",
+    "answer": [
+      "9",
+      "9",
+      "1",
+      "9",
+      "9",
+      "2",
+      "2",
+      "9",
+      "2",
+      "9",
+      "9",
+      "3"
+    ],
+    "columns": [
+      "d",
+      "m",
+      "c"
+    ],
+    "rows": 4,
+    "verifyCode": "int n=9299,m=-1,c=0;while(n>0){int d=n%10;if(d>m){m=d;c=1;}else if(d==m)c++;System.out.println(d+\",\"+m+\",\"+c);n/=10;}"
+  },
+  {
+    "id": "a208",
+    "chapter": 6,
+    "level": 5,
+    "type": "output",
+    "prompt": "Trace nested loops with a conditional inner exit and outer skip.",
+    "explanation": "i=1 يعطي 2، i=3 يعطي 9، i=4 يعطي 11.",
+    "code": "int s=0;for(int i=1;i<=4;i++){if(i==2)continue;for(int j=1;j<=i;j++){if(j==3)break;s+=i+j;}}System.out.println(s);",
+    "answer": "22"
+  },
+  {
+    "id": "a209",
+    "chapter": 6,
+    "level": 3,
+    "type": "fill",
+    "prompt": "Complete the loop condition to visit 0 through n-1.",
+    "explanation": "الحد n غير مشمول.",
+    "code": "for(int i=0; ___; i++){}",
+    "answer": "i<n"
+  },
+  {
+    "id": "a210",
+    "chapter": 6,
+    "level": 3,
+    "type": "mcq",
+    "prompt": "What initial value is appropriate for a product of positive integers?",
+    "explanation": "1 هو المحايد الضربي.",
+    "answer": "1",
+    "choices": [
+      "1",
+      "-1",
+      "0",
+      "The loop index"
+    ]
+  },
+  {
+    "id": "a211",
+    "chapter": 6,
+    "level": 3,
+    "type": "order",
+    "prompt": "Order the lines to print positive n down to 1 and then stop.",
+    "explanation": "افحص الشرط ثم اطبع القيمة الحالية ثم أنقصها قبل إعادة الفحص.",
+    "answer": [
+      1,
+      3,
+      0,
+      2
+    ],
+    "choices": [
+      "n--;",
+      "while(n>0){",
+      "}",
+      "System.out.println(n);"
+    ]
+  },
+  {
+    "id": "a212",
+    "chapter": 7,
+    "level": 1,
+    "type": "tf",
+    "prompt": "A user-defined method runs when it is called, not merely when it is declared.",
+    "explanation": "التعريف لا ينفذ الجسم؛ الاستدعاء ينفذه.",
+    "answer": "True",
+    "choices": [
+      "False",
+      "True"
+    ]
+  },
+  {
+    "id": "a213",
+    "chapter": 7,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which part of a declaration specifies the type of the returned value?",
+    "explanation": "نوع الإرجاع يحدد نوع القيمة الناتجة.",
+    "answer": "Return type",
+    "choices": [
+      "Return type",
+      "Opening brace",
+      "Method name",
+      "Argument value"
+    ]
+  },
+  {
+    "id": "a214",
+    "chapter": 7,
+    "level": 1,
+    "type": "mcq",
+    "prompt": "Which keyword indicates a method returns no value?",
+    "explanation": "void لا تعيد قيمة.",
+    "answer": "void",
+    "choices": [
+      "boolean",
+      "void",
+      "int",
+      "double"
+    ]
+  },
+  {
+    "id": "a215",
+    "chapter": 7,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which invocation is valid for a void method show(int n)?",
+    "explanation": "الاستدعاء يستقبل وسيطًا واحدًا ولا يخزن قيمة.",
+    "answer": "show(5);",
+    "choices": [
+      "show();",
+      "show(5,6);",
+      "show(5);",
+      "int x=show(5);"
+    ]
+  },
+  {
+    "id": "a216",
+    "chapter": 7,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "In add(5,3), what are 5 and 3 called?",
+    "explanation": "القيم المرسلة عند الاستدعاء تسمى arguments.",
+    "answer": "Arguments",
+    "choices": [
+      "Method names",
+      "Arguments",
+      "Return types",
+      "Modifiers"
+    ]
+  },
+  {
+    "id": "a217",
+    "chapter": 7,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "In static int add(int a,int b), what are a and b?",
+    "explanation": "المعاملات هي أسماء تستقبل القيم في الدالة.",
+    "answer": "Parameters",
+    "choices": [
+      "Class names",
+      "Arguments at the call site",
+      "Parameters",
+      "Return values"
+    ]
+  },
+  {
+    "id": "a218",
+    "chapter": 7,
+    "level": 2,
+    "type": "output",
+    "prompt": "Find the absolute distance and square root.",
+    "explanation": "abs تعطي القيمة المطلقة وsqrt تعيد double.",
+    "code": "System.out.println(Math.abs(-9)+\" \"+Math.sqrt(49));",
+    "answer": "9 7.0"
+  },
+  {
+    "id": "a219",
+    "chapter": 7,
+    "level": 2,
+    "type": "output",
+    "prompt": "Compare minimum and maximum of negative numbers.",
+    "explanation": "الأصغر -8 والأكبر -3.",
+    "code": "System.out.println(Math.min(-3,-8)+\" \"+Math.max(-3,-8));",
+    "answer": "-8 -3"
+  },
+  {
+    "id": "a220",
+    "chapter": 7,
+    "level": 2,
+    "type": "output",
+    "prompt": "Evaluate a power with exponent zero.",
+    "explanation": "أي قاعدة غير صفرية للأس صفر نتيجتها 1.",
+    "code": "System.out.println(Math.pow(7,0));",
+    "answer": "1.0"
+  },
+  {
+    "id": "a221",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Compare floor and ceil for a negative fraction.",
+    "explanation": "floor للأسفل وceil للأعلى على خط الأعداد.",
+    "code": "System.out.println(Math.floor(-2.1)+\" \"+Math.ceil(-2.1));",
+    "answer": "-3.0 -2.0",
+    "variants": [
+      {
+        "code": "System.out.println(Math.floor(-5.8)+\" \"+Math.ceil(-5.8));",
+        "answer": "-6.0 -5.0",
+        "explanation": "floor يتجه للأسفل وceil للأعلى."
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ضع العدد بين عددين صحيحين متتاليين.",
+        "على خط الأعداد، أيهما أصغر وأيهما أكبر؟"
+      ],
+      "en": [
+        "Locate the number between consecutive integers.",
+        "Compare their positions on the number line."
+      ]
+    }
+  },
+  {
+    "id": "a222",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Evaluate round at a negative half.",
+    "explanation": "التقريب عند النصف باتجاه الأعلى.",
+    "code": "System.out.println(Math.round(-6.5));",
+    "answer": "-6"
+  },
+  {
+    "id": "a223",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Combine Math methods with a cast.",
+    "explanation": "الجذر يتحول إلى 4 ثم يضاف 2.",
+    "code": "System.out.println((int)Math.sqrt(20)+Math.abs(-2));",
+    "answer": "6"
+  },
+  {
+    "id": "a224",
+    "chapter": 7,
+    "level": 2,
+    "type": "output",
+    "prompt": "Find the last character using length.",
+    "explanation": "آخر فهرس يساوي الطول ناقص واحد.",
+    "code": "String s=\"Methods\";System.out.println(s.charAt(s.length()-1));",
+    "answer": "s"
+  },
+  {
+    "id": "a225",
+    "chapter": 7,
+    "level": 2,
+    "type": "output",
+    "prompt": "Find a missing substring index.",
+    "explanation": "عدم وجود النص يعطي -1.",
+    "code": "System.out.println(\"Java\".indexOf(\"z\"));",
+    "answer": "-1"
+  },
+  {
+    "id": "a226",
+    "chapter": 7,
+    "level": 2,
+    "type": "output",
+    "prompt": "Predict substring with equal start and end indices.",
+    "explanation": "النهاية غير مشمولة فيكون النص فارغًا.",
+    "code": "System.out.println(\"Java\".substring(2,2).length());",
+    "answer": "0"
+  },
+  {
+    "id": "a227",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace immutability after ignoring a returned String.",
+    "explanation": "الدالة تعيد نصًا جديدًا ولا تعدل الأصل.",
+    "code": "String s=\"Java\";s.toUpperCase();System.out.println(s);",
+    "answer": "Java"
+  },
+  {
+    "id": "a228",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Compare exact case-sensitive text.",
+    "explanation": "equals تراعي حالة الأحرف.",
+    "code": "System.out.println(\"Java\".equals(\"java\"));",
+    "answer": "false"
+  },
+  {
+    "id": "a229",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Combine indexOf with substring.",
+    "explanation": "يبدأ بعد المسافة ويصل لنهاية النص.",
+    "code": "String s=\"Java Lab\";System.out.println(s.substring(s.indexOf(\" \")+1,s.length()));",
+    "answer": "Lab"
+  },
+  {
+    "id": "a230",
+    "chapter": 7,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace two sequential substring calls.",
+    "explanation": "النص الأول gramm ثم الجزء ram.",
+    "code": "String s=\"Programming\";s=s.substring(3,8);System.out.println(s.substring(1,4));",
+    "answer": "ram"
+  },
+  {
+    "id": "a231",
+    "chapter": 7,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a loop over a String using a case conversion.",
+    "explanation": "الحرفان B وD يطابقان صورتهما الكبيرة.",
+    "code": "String s=\"aBcD\";int c=0;for(int i=0;i<s.length();i++)if(s.charAt(i)==s.toUpperCase().charAt(i))c++;System.out.println(c);",
+    "answer": "2"
+  },
+  {
+    "id": "a232",
+    "chapter": 7,
+    "level": 5,
+    "type": "output",
+    "prompt": "Combine substring boundaries and indexOf in a loop.",
+    "explanation": "التطابق عند الفهرسين 0 و2؛ يضاف 1 و3.",
+    "code": "String s=\"ababa\";int c=0;for(int i=0;i<s.length()-1;i++)if(s.substring(i,i+2).equals(\"ab\"))c+=i+1;System.out.println(c);",
+    "answer": "4"
+  },
+  {
+    "id": "a233",
+    "chapter": 7,
+    "level": 2,
+    "type": "fill",
+    "prompt": "Complete the return type for a method that prints but returns nothing.",
+    "explanation": "void تعني عدم وجود قيمة معادة.",
+    "code": "static ___ show(int n){System.out.println(n);}",
+    "answer": "void"
+  },
+  {
+    "id": "a234",
+    "chapter": 7,
+    "level": 3,
+    "type": "mcq",
+    "prompt": "What must a value-returning method do on every normal completion path?",
+    "explanation": "كل مسار ينتهي طبيعيًا يجب أن يعيد قيمة متوافقة.",
+    "answer": "Return a compatible value",
+    "choices": [
+      "Return a compatible value",
+      "Print a line",
+      "Declare a Scanner",
+      "Call main"
+    ]
+  },
+  {
+    "id": "a235",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace the return value of a called method.",
+    "explanation": "الدالة تعيد 3 ثم 2.",
+    "code": "System.out.println(min(8,3)+min(2,9));",
+    "answer": "5",
+    "methods": "static int min(int a,int b){if(a<b)return a;return b;}"
+  },
+  {
+    "id": "a236",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Trace a void call followed by printing in main.",
+    "explanation": "الدالة تطبع 8 ثم يكمل main.",
+    "code": "show(4);System.out.print(\"B\");",
+    "answer": "8B",
+    "methods": "static void show(int n){System.out.print(n*2);}"
+  },
+  {
+    "id": "a237",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Track a primitive argument after a local update.",
+    "explanation": "يتغير المعامل المحلي فقط.",
+    "code": "int x=7;change(x);System.out.println(x);",
+    "answer": "7",
+    "methods": "static void change(int n){n*=2;}"
+  },
+  {
+    "id": "a238",
+    "chapter": 7,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a call with a post-increment argument.",
+    "explanation": "ترسل القيمة القديمة 3 ثم تزيد x.",
+    "code": "int x=3;System.out.println(f(x++)+\" \"+x);",
+    "answer": "6 4",
+    "methods": "static int f(int n){return n*2;}",
+    "hints": {
+      "ar": [
+        "تتبّع قيمة x قبل الاستدعاء وبعد حساب الوسيط.",
+        "المعامل داخل الدالة نسخة مستقلة."
+      ],
+      "en": [
+        "Trace x before and after evaluating the argument.",
+        "The method parameter is a separate copy."
+      ]
+    }
+  },
+  {
+    "id": "a239",
+    "chapter": 7,
+    "level": 4,
+    "type": "output",
+    "prompt": "Track two parameters passed from one variable.",
+    "explanation": "كل معامل نسخة مستقلة.",
+    "code": "int x=5;System.out.println(f(x,x)+\" \"+x);",
+    "answer": "11 5",
+    "methods": "static int f(int a,int b){a++;return a+b;}"
+  },
+  {
+    "id": "a240",
+    "chapter": 7,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace early return inside a loop.",
+    "explanation": "أول قاسم يسبب إنهاء الدالة مباشرة.",
+    "code": "System.out.println(first(8));",
+    "answer": "2",
+    "methods": "static int first(int n){for(int i=2;i<n;i++)if(n%i==0)return i;return n;}"
+  },
+  {
+    "id": "a241",
+    "chapter": 7,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace a factorial method with zero input.",
+    "explanation": "الجسم لا ينفذ وتبقى القيمة 1.",
+    "code": "System.out.println(fact(0));",
+    "answer": "1",
+    "methods": "static int fact(int n){int p=1;for(int i=1;i<=n;i++)p*=i;return p;}"
+  },
+  {
+    "id": "a242",
+    "chapter": 7,
+    "level": 2,
+    "type": "mcq",
+    "prompt": "Which pair demonstrates overloading by parameter count?",
+    "explanation": "العدد المختلف يميز التوقيع.",
+    "answer": "add(int) and add(int,int)",
+    "choices": [
+      "int add(int) and double add(int)",
+      "add(int) and sum(int)",
+      "add(int x) and add(int y)",
+      "add(int) and add(int,int)"
+    ]
+  },
+  {
+    "id": "a243",
+    "chapter": 7,
+    "level": 2,
+    "type": "multi",
+    "prompt": "Select ALL pairs that have the same method signature (and cannot coexist in one class).",
+    "explanation": "نوع الإرجاع واسم المعامل ليسا جزءًا من التوقيع؛ ترتيب الأنواع وعددها يميزانه.",
+    "answer": [
+      "int f(int a) and double f(int b)",
+      "f(int x) and f(int y)"
+    ],
+    "choices": [
+      "int f(int a) and double f(int b)",
+      "f(int x) and f(int y)",
+      "f(int) and f(double)",
+      "f(int,double) and f(double,int)"
+    ]
+  },
+  {
+    "id": "a244",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Choose overloads by argument count.",
+    "explanation": "عدد الوسائط يحدد النسخة.",
+    "code": "System.out.println(add(3)+\" \"+add(3,4));",
+    "answer": "4 7",
+    "methods": "static int add(int a){return a+1;} static int add(int a,int b){return a+b;}"
+  },
+  {
+    "id": "a245",
+    "chapter": 7,
+    "level": 3,
+    "type": "output",
+    "prompt": "Choose overloads by argument type.",
+    "explanation": "العدد الصحيح يختار int والعشري double.",
+    "code": "System.out.println(f(3)+\" \"+f(3.0));",
+    "answer": "4 6.0",
+    "methods": "static int f(int a){return a+1;} static double f(double a){return a*2;}"
+  },
+  {
+    "id": "a246",
+    "chapter": 7,
+    "level": 4,
+    "type": "output",
+    "prompt": "Trace overloaded methods that delegate to another overload.",
+    "explanation": "النسخة الثنائية تستدعي الأحادية مرتين.",
+    "code": "System.out.println(f(3,4));",
+    "answer": "25",
+    "methods": "static int f(int n){return n*n;} static int f(int a,int b){return f(a)+f(b);}"
+  },
+  {
+    "id": "a247",
+    "chapter": 7,
+    "level": 5,
+    "type": "output",
+    "prompt": "Trace overload selection after a cast and arithmetic.",
+    "explanation": "القسمة n/2 صحيحة وتختار int والتحويل يختار double.",
+    "code": "int n=3;System.out.println(f(n)+\" \"+f((double)n)+\" \"+f(n/2));",
+    "answer": "5 1.5 3",
+    "methods": "static int f(int a){return a+2;} static double f(double a){return a/2;}"
+  },
+  {
+    "id": "a248",
+    "chapter": 7,
+    "level": 5,
+    "type": "table",
+    "prompt": "Enter i and s immediately after each method call.",
+    "explanation": "القيم بعد الاستدعاءات 3 ثم 8 ثم 19.",
+    "code": "int s=1;for(int i=1;i<=3;i++)s=f(s,i);System.out.println(s);",
+    "answer": [
+      "1",
+      "3",
+      "2",
+      "8",
+      "3",
+      "19"
+    ],
+    "methods": "static int f(int a,int b){return a*2+b;}",
+    "columns": [
+      "i",
+      "s"
+    ],
+    "rows": 3,
+    "verifyCode": "int s=1;for(int i=1;i<=3;i++){s=f(s,i);System.out.println(i+\",\"+s);}"
+  },
+  {
+    "id": "a249",
+    "chapter": 7,
+    "level": 5,
+    "type": "output",
+    "prompt": "Trace nested method calls and primitive argument copies.",
+    "explanation": "f تزيد نسختها إلى 5 وg تعيد 10 وmain تبقى 4.",
+    "code": "int n=4;System.out.println(f(n)+\" \"+n);",
+    "answer": "15 4",
+    "methods": "static int f(int n){n++;return g(n)+n;} static int g(int n){n*=2;return n;}"
+  },
+  {
+    "id": "a250",
+    "chapter": 7,
+    "level": 5,
+    "type": "output",
+    "prompt": "Trace the method that counts uppercase characters until a sentinel.",
+    "explanation": "يحسب A وC ويتوقف عند ! قبل D.",
+    "code": "System.out.println(count(\"AbC!D\"));",
+    "answer": "2",
+    "methods": "static int count(String s){int c=0;for(int i=0;i<s.length();i++){char ch=s.charAt(i);if(ch=='!')break;if(ch>='A'&&ch<='Z')c++;}return c;}"
   }
 ]
