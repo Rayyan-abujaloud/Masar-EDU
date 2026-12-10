@@ -628,5 +628,215 @@
     "setup": "static class Box { int n; Box(int n) { n = n; } }",
     "input": "",
     "verify": true
+  },
+  {
+    "id": "trap:31",
+    "chapter": 3,
+    "kind": "concept",
+    "title": "Cast after division",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "System.out.println((double)(3/2));",
+    "choices": [
+      "1.0",
+      "1.5",
+      "2.0",
+      "Compilation error"
+    ],
+    "answer": "1.0",
+    "explanation": "القسمة الصحيحة تحذف الكسر قبل التحويل.",
+    "rule": "حوّل قبل القسمة عند الحاجة إلى كسر.",
+    "setup": "",
+    "input": "",
+    "verify": true
+  },
+  {
+    "id": "trap:32",
+    "chapter": 3,
+    "kind": "concept",
+    "title": "Compound assignment reads old value",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "int n=5; n+=n++; System.out.println(n);",
+    "choices": [
+      "10",
+      "11",
+      "6",
+      "5"
+    ],
+    "answer": "10",
+    "explanation": "يحفظ الإسناد المركب الطرف الأيسر قبل تقييم الطرف الأيمن.",
+    "rule": "افصل قيمة التعبير عن تحديث المتغير.",
+    "setup": "",
+    "input": "",
+    "verify": true
+  },
+  {
+    "id": "trap:33",
+    "chapter": 4,
+    "kind": "concept",
+    "title": "Scanner remaining line",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "Scanner in=new Scanner(\"4\\nAli\\n\"); in.nextInt(); System.out.println(\"[\"+in.nextLine()+\"]\");",
+    "choices": [
+      "[]",
+      "[Ali]",
+      "[4]",
+      "Compilation error"
+    ],
+    "answer": "[]",
+    "explanation": "بقيت نهاية السطر بعد قراءة العدد.",
+    "rule": "استهلك بقية السطر قبل قراءة الاسم.",
+    "setup": "",
+    "input": "",
+    "verify": false
+  },
+  {
+    "id": "trap:34",
+    "chapter": 5,
+    "kind": "concept",
+    "title": "Selector is evaluated once",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "int n=1;switch(n){case 1:n=2;case 2:System.out.print(\"B\");break;default:System.out.print(\"D\");}",
+    "choices": [
+      "B",
+      "D",
+      "BD",
+      "No output"
+    ],
+    "answer": "B",
+    "explanation": "التنفيذ يستمر للحالة التالية بسبب غياب break.",
+    "rule": "تعديل متغير الاختيار لا يعيد تقييم switch.",
+    "setup": "",
+    "input": "",
+    "verify": true
+  },
+  {
+    "id": "trap:35",
+    "chapter": 6,
+    "kind": "concept",
+    "title": "Inner break only",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "int c=0;for(int i=0;i<3;i++){for(int j=0;j<2;j++){break;}c++;}System.out.println(c);",
+    "choices": [
+      "3",
+      "0",
+      "6",
+      "1"
+    ],
+    "answer": "3",
+    "explanation": "break داخل الحلقة الداخلية لا تنهي الخارجية.",
+    "rule": "حدد الحلقة الأقرب التي تنهيها break.",
+    "setup": "",
+    "input": "",
+    "verify": true
+  },
+  {
+    "id": "trap:36",
+    "chapter": 7,
+    "kind": "concept",
+    "title": "Immutable String result",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "String s=\"Java\";s.toLowerCase();System.out.println(s);",
+    "choices": [
+      "Java",
+      "java",
+      "JAVA",
+      "Compilation error"
+    ],
+    "answer": "Java",
+    "explanation": "تجاهل القيمة المعادة لا يغير النص.",
+    "rule": "احفظ ناتج الدالة إذا أردت تحديث المتغير.",
+    "setup": "",
+    "input": "",
+    "verify": true
+  },
+  {
+    "id": "trap:37",
+    "chapter": 7,
+    "kind": "concept",
+    "title": "Substring endpoint",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "System.out.println(\"abcdef\".substring(1,3));",
+    "choices": [
+      "bc",
+      "bcd",
+      "abc",
+      "cd"
+    ],
+    "answer": "bc",
+    "explanation": "الفهرس النهائي غير مشمول.",
+    "rule": "طول substring يساوي end-start.",
+    "setup": "",
+    "input": "",
+    "verify": true
+  },
+  {
+    "id": "trap:38",
+    "chapter": 7,
+    "kind": "concept",
+    "title": "Void is not a value",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "int n=show();",
+    "choices": [
+      "Compilation error",
+      "0",
+      "1",
+      "No output"
+    ],
+    "answer": "Compilation error",
+    "explanation": "show من نوع void فلا يمكن إسناد ناتجها.",
+    "rule": "استدعِ void كتعليمة مستقلة.",
+    "setup": "static void show(){System.out.println(1);}",
+    "input": "",
+    "verify": false
+  },
+  {
+    "id": "trap:39",
+    "chapter": 7,
+    "kind": "concept",
+    "title": "Primitive copies",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "int x=3; update(x);System.out.println(x);",
+    "choices": [
+      "3",
+      "6",
+      "0",
+      "Compilation error"
+    ],
+    "answer": "3",
+    "explanation": "التغيير يحدث في نسخة المعامل داخل الدالة.",
+    "rule": "Java تمرر القيم بالنسخ.",
+    "setup": "static void update(int n){n*=2;}",
+    "input": "",
+    "verify": false
+  },
+  {
+    "id": "trap:40",
+    "chapter": 7,
+    "kind": "concept",
+    "title": "Return type is not overload",
+    "level": "advanced",
+    "prompt": "What is the exact output or result?",
+    "code": "System.out.println(f(2));",
+    "choices": [
+      "Compilation error",
+      "2",
+      "2.0",
+      "No output"
+    ],
+    "answer": "Compilation error",
+    "explanation": "التوقيعان لهما الاسم وأنواع المعاملات نفسها.",
+    "rule": "لا يكفي تغيير نوع الإرجاع.",
+    "setup": "static int f(int a){return a;} static double f(int a){return a;}",
+    "input": "",
+    "verify": false
   }
 ]

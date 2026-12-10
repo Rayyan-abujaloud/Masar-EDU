@@ -1,0 +1,58 @@
+# الفصل 7 — مراجعة السلايدات الجديدة: Java Methods
+@ Chapter 7 methods new.pptx · 33 slides · official supplied course material
+## خريطة السلايدات
+- 1–5: تعريف الدوال، الجاهزة والتي يكتبها المبرمج، وفوائد إعادة الاستخدام والتنظيم والصيانة.
+- 6–11: دوال Math وString، وفهارس النص من الصفر، وعدم تعديل النص الأصلي.
+- 12–19: تعريف الدالة واستدعاؤها، القيم المعادة وvoid، ومثالا minFunction وevenOrOdd.
+- 20–28: المعاملات والوسائط، factorial، النسخ بالقيمة، findPower، تحويل الحرارة، وفحص وعد الأحرف الكبيرة.
+- 29–33: التحميل الزائد بحسب عدد المعاملات أو أنواعها؛ لا يكفي اختلاف نوع الإرجاع.
+المحتوى السابق حول الكائنات والمُنشئات محفوظ للتوافق مع المساق السابق؛ الملف الجديد يركز على الدوال ولا يشرح المُنشئات.
+## مثال StringDemo — السلايد 11
+~~~
+String course = "Java Programming";
+System.out.println(course.length());
+System.out.println(course.charAt(5));
+System.out.println(course.substring(0, 4));
+System.out.println(course.toUpperCase());
+~~~
+~~~ output
+16
+P
+Java
+JAVA PROGRAMMING
+~~~
+## مثال countUppercase — السلايدان 27 و28
+أدخل محارف منفصلة بمسافات أو أسطر. تتوقف الدالة عند ! ولا تعده. تستخدم ASCII من A إلى Z كما في السلايدات.
+~~~
+import java.util.Scanner;
+public class Main {
+    static int countUppercase(Scanner input) {
+        int upperCount = 0;
+        char ch = input.next().charAt(0);
+        while (ch != '!') {
+            if (ch >= 'A' && ch <= 'Z') upperCount++;
+            ch = input.next().charAt(0);
+        }
+        return upperCount;
+    }
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        System.out.println("Uppercase: " + countUppercase(input));
+    }
+}
+~~~
+أدخل ‹A b C d !›. في هذا المثال تمرر Scanner من main حتى تستعمل الدالة المصدر نفسه؛ هذه إعادة صياغة تعليمية لنسخة السلايد التي تنشئ Scanner داخل الدالة.
+~~~ output
+Uppercase: 2
+~~~
+## مثال التحميل الزائد — السلايدات 29–33
+~~~
+static int add(int a, int b) { return a + b; }
+static int add(int a, int b, int c) { return a + b + c; }
+static double add(double a, double b) { return a + b; }
+~~~
+- ‹add(11,11)› يعيد 22، و‹add(11,11,11)› يعيد 33، و‹add(2.5,3.5)› يعيد 6.0.
+- إذا أضفت ‹static double add(int a,int b)› إلى نفس الصنف، يحدث خطأ ترجمة لأن التوقيع مكرر، حتى لو اختلف نوع الإرجاع.
+- تختار Java التوقيع الملائم من الوسائط وأنواع المعاملات، ولا تستخدم نوع الإرجاع وحده لاختيار overload.
+? Is void a value-returning type? Can an int method simply print a value without returning it?
+= void لا تعيد قيمة، ودالة int تحتاج return لقيمة متوافقة عند انتهاء المسار طبيعيًا.

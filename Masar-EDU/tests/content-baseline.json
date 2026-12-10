@@ -1,0 +1,18 @@
+{
+  "question-bank.json": {
+    "count": 70,
+    "sha256": "917b7404fdec53eb912b00d4f5a467b467041eb844197ee5f5473582c9b91b47"
+  },
+  "advanced-exam.json": {
+    "count": 76,
+    "sha256": "5b338c5e5e94d48c8d4c5760846ae8a8f927fc25a6c47ad092091a6ce2ac8866"
+  },
+  "coding-assessment.json": {
+    "count": 16,
+    "sha256": "338b77a915b0a5ac1a8b89195986fb092cd06cc53c1d7c0158753bc3e0a6730a"
+  },
+  "exam-traps.json": {
+    "count": 30,
+    "sha256": "13b0005bb4a89f20af3da1340c75bc62fce8e20364d277666ede95a301668825"
+  }
+}
