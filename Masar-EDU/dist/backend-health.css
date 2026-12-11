@@ -1,0 +1,22 @@
+/* Scoped diagnostics — existing learning layouts and editors remain untouched. */
+.bh-indicator{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:12px;line-height:1.3;direction:inherit}
+.bh-indicator:hover,.bh-indicator[aria-current=page]{border-color:var(--accent);color:var(--text)}
+.bh-dot{width:8px;height:8px;flex:0 0 8px;background:#9299aa;border-radius:50%}
+.bh-indicator[data-state=connected] .bh-dot{background:#73d9ab}.bh-indicator[data-state=degraded] .bh-dot,.bh-indicator[data-state=reconnecting] .bh-dot{background:#f4c981}.bh-indicator[data-state=disconnected] .bh-dot{background:#f5a5a0}
+.bh-indicator-label{display:grid;gap:3px;min-width:0}.bh-indicator-label strong{color:var(--text);font-size:12px;font-weight:600}.bh-indicator-label span{overflow-wrap:anywhere}
+.approved.sidebar-collapsed .bh-indicator{flex-direction:column;padding:7px 2px;text-align:center}.approved.sidebar-collapsed .bh-indicator-label strong{display:none}
+#backend-health{max-width:1100px;margin-inline:auto;text-align:start;min-width:0;color:var(--text)}
+#backend-health h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.035em;line-height:1.15;margin:6px 0 10px}#backend-health h2{font-size:19px;line-height:1.4;margin:0 0 5px}#backend-health p{margin:0;line-height:1.55}
+.bh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}.bh-kicker{font:600 11px/1.5 var(--mono);letter-spacing:.08em;color:var(--accent);direction:ltr;text-align:inherit}.bh-muted{color:var(--muted);font-size:13px}.bh-refresh{white-space:nowrap;flex:none}
+.bh-banner{border:1px solid var(--border);border-inline-start:3px solid #9299aa;background:var(--panel);border-radius:9px;padding:14px 16px;margin-bottom:16px}.bh-banner strong{font-size:18px;display:block;margin-bottom:4px}.bh-banner[data-state=connected]{border-inline-start-color:#73d9ab}.bh-banner[data-state=degraded],.bh-banner[data-state=reconnecting]{border-inline-start-color:#f4c981}.bh-banner[data-state=disconnected]{border-inline-start-color:#f5a5a0}
+.bh-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.bh-metric{display:grid;gap:9px;padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:9px;min-width:0}.bh-value{font:650 clamp(15px,2.1vw,22px)/1.35 var(--mono);overflow-wrap:anywhere;text-align:start;font-variant-numeric:tabular-nums}.bh-stamps{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:12px;padding:13px 0 20px}.bh-stamps bdi{font-family:var(--mono)}
+.bh-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.bh-panel{padding:18px;border:1px solid var(--border);background:var(--panel);border-radius:10px;min-width:0}.bh-list{list-style:none;margin:13px 0 0;padding:0}.bh-route,.bh-cap{padding:12px 0;border-top:1px solid var(--border)}.bh-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;font-size:14px}.bh-result{font-size:12px;color:var(--muted);text-align:end;flex:none}.bh-route[data-result=ok] .bh-result,.bh-result[data-result=ok]{color:#73d9ab}.bh-route[data-result=fail] .bh-result{color:#f4c981}.bh-route code{font:12px/1.5 var(--mono);display:block;overflow-wrap:anywhere;color:#bdc7dc;margin-top:5px}.bh-detail{font-size:12px;color:var(--muted)}.bh-note{margin-top:15px;padding:13px;background:#252432;border:1px solid #494052;border-radius:8px;font-size:13px}.bh-note p{color:var(--muted);margin-top:5px!important}
+@media(max-width:1020px){.bh-grid{grid-template-columns:1fr}.bh-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.bh-indicator{flex-direction:column;text-align:center;padding:6px 1px;gap:4px}.bh-indicator-label strong{display:none}.bh-indicator-label span{font-size:10px}.bh-head{flex-direction:column;gap:10px}.bh-panel{padding:12px}.bh-metric{padding:10px}.bh-line{flex-wrap:wrap;gap:5px}.bh-stamps{display:grid;gap:5px}}
+
+/* Preserve keyboard focus while polling and allow long labels on narrow screens. */
+.bh-refresh[aria-disabled=true]{opacity:.65;cursor:wait}
+.bh-refresh:focus-visible,.bh-indicator:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.bh-cap>span:first-child{min-width:0;overflow-wrap:anywhere}
+.bh-cap .bh-result{flex:0 1 auto;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.bh-indicator,.bh-refresh{transition:none!important}}

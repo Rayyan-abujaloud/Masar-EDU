@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    init: true
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: '3001'
+      ALLOW_CONTAINER_BIND: 'true'
+      LOG_LEVEL: info
+      ENABLE_API_DOCS: 'true'
+      FRONTEND_ORIGIN: http://127.0.0.1:5500
+    ports:
+      - '127.0.0.1:3001:3001'
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 100
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s

@@ -1,0 +1,40 @@
+name: Backend foundation
+on:
+  push:
+    branches: [main, feature/backend-foundation, feature/backend-frontend-integration]
+  pull_request:
+    branches: [main, feature/backend-foundation]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: Masar-EDU/backend/package-lock.json
+      - name: Install locked backend dependencies
+        working-directory: Masar-EDU/backend
+        run: npm ci
+      - name: Backend tests
+        working-directory: Masar-EDU/backend
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: Legacy regressions and bridge
+        working-directory: Masar-EDU
+        run: node --test tests/test_content_expansion.cjs tests/test_planner.cjs tests/test_adaptive.cjs tests/test_adaptive_polish.cjs tests/test_analytics.cjs tests/test_coding_engine.cjs tests/test_advanced_exam.cjs tests/test_guided_lab.cjs tests/test_backend_bridge.cjs tests/test_backend_client.cjs
+      - name: Docker development service
+        working-directory: Masar-EDU
+        run: |
+          docker compose up --build -d --wait --wait-timeout 120 backend
+          curl --fail --silent http://127.0.0.1:3001/health/ready
+      - name: Stop Docker service
+        if: always()
+        working-directory: Masar-EDU
+        run: docker compose down
