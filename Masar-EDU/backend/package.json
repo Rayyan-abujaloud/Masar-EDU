@@ -1,19 +1,26 @@
 {
   "name": "@masar-edu/backend",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": "^22.16.0 || ^24.0.0 || ^26.0.0"
   },
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "dev": "tsx watch --env-file-if-exists=.env --env-file-if-exists=.env.runtime src/server.ts",
     "build": "tsc -p tsconfig.json",
-    "start": "node --env-file-if-exists=.env build/server.js",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.runtime build/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test tests/config.test.mjs tests/api.test.mjs",
+    "test": "npm run build && node --test tests/config.test.mjs tests/api.test.mjs tests/database.test.mjs",
     "lint": "eslint src tests",
-    "format": "prettier --write src tests package.json tsconfig.json eslint.config.mjs"
+    "format": "prettier --write src tests package.json tsconfig.json eslint.config.mjs",
+    "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
+    "db:migrate": "npm run build && node scripts/database.mjs migrate",
+    "db:provision": "npm run build && node scripts/database.mjs provision",
+    "db:check": "npm run build && node scripts/check-database.mjs",
+    "test:db": "npm run build && node --test tests/database.integration.test.mjs",
+    "db:backup": "npm run build && node scripts/backup.mjs",
+    "db:restore:test": "node scripts/restore-drill.mjs"
   },
   "dependencies": {
     "@fastify/helmet": "^13.0.0",
@@ -21,10 +28,13 @@
     "@fastify/swagger": "^9.0.0",
     "@fastify/swagger-ui": "6.1.5",
     "@sinclair/typebox": "^0.34.0",
-    "fastify": "^5.0.0"
+    "drizzle-orm": "0.45.4",
+    "fastify": "^5.0.0",
+    "postgres": "4.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "drizzle-kit": "0.31.11",
     "eslint": "^9.0.0",
     "prettier": "^3.0.0",
     "tsx": "^4.0.0",
@@ -32,6 +42,12 @@
     "typescript-eslint": "^8.0.0"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
   }
 }

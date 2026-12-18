@@ -1,20 +1,24 @@
 name: Backend foundation
 on:
   push:
-    branches: [main, feature/backend-foundation, feature/backend-frontend-integration]
+    branches: [main, feature/backend-foundation, feature/backend-frontend-integration, feature/database-architecture, feature/database-frontend-integration]
   pull_request:
-    branches: [main, feature/backend-foundation]
+    branches: [main, feature/backend-foundation, feature/database-architecture]
 permissions:
   contents: read
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['24', '26']
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '26'
+          node-version: ${{ matrix.node-version }}
           cache: npm
           cache-dependency-path: Masar-EDU/backend/package-lock.json
       - name: Install locked backend dependencies
@@ -38,3 +42,34 @@ jobs:
         if: always()
         working-directory: Masar-EDU
         run: docker compose down
+  database-integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['24', '26']
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: Masar-EDU/backend/package-lock.json
+      - name: Install locked dependencies and validate Drizzle generation
+        working-directory: Masar-EDU/backend
+        run: |
+          npm ci
+          npm run db:generate
+      - name: Start disposable PostgreSQL
+        working-directory: Masar-EDU
+        run: docker compose -f docker-compose.db-test.yml up -d --wait --wait-timeout 120
+      - name: Real database integration and restore drill
+        working-directory: Masar-EDU/backend
+        run: |
+          npm run test:db
+          npm run db:restore:test
+      - name: Stop disposable PostgreSQL
+        if: always()
+        working-directory: Masar-EDU
+        run: docker compose -f docker-compose.db-test.yml down

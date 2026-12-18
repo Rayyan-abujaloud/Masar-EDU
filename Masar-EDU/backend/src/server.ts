@@ -1,8 +1,10 @@
 import { parseConfig } from './config/env.js';
+import { createRuntimeDatabase } from './database/runtime.js';
 import { createApp } from './app.js';
 async function main(): Promise<void> {
   const config = parseConfig(process.env);
-  const app = await createApp(config);
+  const database = createRuntimeDatabase(process.env);
+  const app = await createApp(config, database ? { database } : {}).catch(async (error: unknown) => { await database?.close(); throw error; });
   let closing = false;
   async function shutdown(): Promise<void> {
     if (closing) return;

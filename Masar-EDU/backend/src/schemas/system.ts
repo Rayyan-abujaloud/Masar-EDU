@@ -6,12 +6,12 @@ export const noQuery = Type.Object({}, strict);
 export const liveSchema = Type.Object({ status: Type.Literal('ok') }, strict);
 export const readinessSchema = Type.Object({
   status: Type.Union([Type.Literal('ready'), Type.Literal('not_ready')]),
-  checks: Type.Object({ configuration: Type.Literal('ok'), application: Type.Union([Type.Literal('ok'), Type.Literal('unavailable')]) }, strict),
+  checks: Type.Object({ configuration: Type.Literal('ok'), application: Type.Union([Type.Literal('ok'), Type.Literal('unavailable')]), database: Type.Union([Type.Literal('disabled'), Type.Literal('checking'), Type.Literal('ready'), Type.Literal('unavailable')]) }, strict),
 }, strict);
 export const versionSchema = Type.Object({ application: text, version: text, apiVersion: Type.Literal('v1') }, strict);
 export const statusSchema = Type.Object({ status: Type.Literal('ok'), apiVersion: Type.Literal('v1'), uptimeSeconds: Type.Integer({ minimum: 0 }) }, strict);
 export const capabilitiesSchema = Type.Object({
-  backend: Type.Literal(true), database: Type.Literal(false), authentication: Type.Literal(false),
+  backend: Type.Literal(true), database: Type.Boolean(), authentication: Type.Literal(false),
   cloudSync: Type.Literal(false), remoteExecution: Type.Literal(false),
 }, strict);
 export function routeSchema<T extends Record<number, object>>(tag: string, summary: string, response: T) {

@@ -17,7 +17,7 @@ test('all five real system endpoints', async t => {
   const status = await get(app, '/api/v1/system/status');
   assert.equal(status.statusCode, 200);
   assert.ok(Number.isInteger(status.json().uptimeSeconds));
-  assert.deepEqual((await get(app, '/api/v1/system/version')).json(), { application: 'Masar EDU', version: '2.15.0', apiVersion: 'v1' });
+  assert.deepEqual((await get(app, '/api/v1/system/version')).json(), { application: 'Masar EDU', version: '2.16.0', apiVersion: 'v1' });
   assert.deepEqual((await get(app, '/api/v1/system/capabilities')).json(), { backend: true, database: false, authentication: false, cloudSync: false, remoteExecution: false });
 });
 test('readiness false produces 503 but liveness stays 200', async t => {
@@ -71,4 +71,17 @@ test('OpenAPI includes real routes; docs off in production', async t => {
   assert.match(ui.headers['content-type'], /text\/html/);
   const prod = await withApp(t, config({ NODE_ENV: 'production' }));
   assert.equal((await get(prod, '/docs/json')).statusCode, 404);
+});
+
+test('database readiness distinguishes configured outage and recovery; liveness stays up', async t => {
+  let dbStatus = 'checking', closed = 0, started = 0;
+  const app = await withApp(t, config(), { database: { start() { started++; }, status: () => dbStatus, async close() { closed++; } } });
+  const first = await get(app, '/health/ready');
+  assert.equal(first.statusCode, 503); assert.equal(first.json().checks.database, 'checking');
+  dbStatus = 'unavailable'; assert.equal((await get(app, '/health/ready')).json().checks.database, 'unavailable');
+  assert.equal((await get(app, '/health/live')).statusCode, 200);
+  assert.equal((await get(app, '/api/v1/system/capabilities')).json().database, true);
+  dbStatus = 'ready'; assert.equal((await get(app, '/health/ready')).statusCode, 200);
+  assert.equal((await get(app, '/health/ready')).json().checks.database, 'ready');
+  assert.equal(started, 1); t.after(() => assert.equal(closed, 1));
 });
