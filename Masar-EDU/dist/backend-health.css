@@ -20,3 +20,59 @@
 .bh-cap>span:first-child{min-width:0;overflow-wrap:anywhere}
 .bh-cap .bh-result{flex:0 1 auto;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.bh-indicator,.bh-refresh{transition:none!important}}
+
+
+/* Phase 05.2 - Database status */
+.bh-database-indicator[data-state=ready] .bh-dot {
+  background: #73d9ab;
+}
+.bh-database-indicator[data-state=checking] .bh-dot {
+  background: #f4c981;
+}
+.bh-database-indicator[data-state=unavailable] .bh-dot {
+  background: #f5a5a0;
+}
+.bh-database-indicator[data-state=disabled] .bh-dot,
+.bh-database-indicator[data-state=unknown] .bh-dot {
+  background: #9299aa;
+}
+.bh-database-panel {
+  margin-top: 14px;
+  border-inline-start: 3px solid #9299aa;
+  scroll-margin-top: 20px;
+}
+.bh-database-panel h2 {
+  margin: 0 !important;
+}
+.bh-database-result {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bh-database-panel[data-state=ready] {
+  border-inline-start-color: #73d9ab;
+}
+.bh-database-panel[data-state=ready] .bh-database-result {
+  color: #73d9ab;
+}
+.bh-database-panel[data-state=checking] {
+  border-inline-start-color: #f4c981;
+}
+.bh-database-panel[data-state=checking] .bh-database-result {
+  color: #f4c981;
+}
+.bh-database-panel[data-state=unavailable] {
+  border-inline-start-color: #f5a5a0;
+}
+.bh-database-panel[data-state=unavailable] .bh-database-result {
+  color: #f5a5a0;
+}
+.bh-database-panel[data-state=disabled] .bh-database-result,
+.bh-database-panel[data-state=unknown] .bh-database-result {
+  color: var(--muted);
+}
+@media(max-width:720px) {
+  .bh-database-panel .bh-line {
+    align-items: flex-start;
+  }
+}
