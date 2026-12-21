@@ -11,7 +11,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.runtime build/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test tests/config.test.mjs tests/api.test.mjs tests/database.test.mjs",
+    "test": "npm run build && node --test tests/config.test.mjs tests/api.test.mjs tests/database.test.mjs tests/auth-config.test.mjs tests/auth-session-store.test.mjs tests/auth-provider.test.mjs tests/auth-service.test.mjs tests/auth-routes.test.mjs tests/auth-runtime.test.mjs",
     "lint": "eslint src tests",
     "format": "prettier --write src tests package.json tsconfig.json eslint.config.mjs",
     "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
@@ -23,11 +23,13 @@
     "db:restore:test": "node scripts/restore-drill.mjs"
   },
   "dependencies": {
+    "@fastify/cookie": "11.1.6",
     "@fastify/helmet": "^13.0.0",
     "@fastify/rate-limit": "^10.0.0",
     "@fastify/swagger": "^9.0.0",
     "@fastify/swagger-ui": "6.1.5",
     "@sinclair/typebox": "^0.34.0",
+    "@supabase/supabase-js": "2.120.1",
     "drizzle-orm": "0.45.4",
     "fastify": "^5.0.0",
     "postgres": "4.3.0"

@@ -23,11 +23,14 @@ test('Supabase role, host, port, database, TLS and query overrides fail closed w
 });
 test('migration history uses immutable ordered hashes; repeat is no-op, drift fails closed', async () => {
   const files = await readMigrations();
-  assert.equal(files.length, 1);
-  assert.match(files[0].checksum, /^[a-f0-9]{64}$/);
-  assert.equal(pendingMigrations(files, []).length, 1);
+  assert.deepEqual(files.map(file => file.name), ['0001_catalog_foundation.sql', '0002_student_profiles.sql']);
+  for (const file of files) assert.match(file.checksum, /^[a-f0-9]{64}$/);
+  assert.equal(pendingMigrations(files, []).length, 2);
+  assert.deepEqual(pendingMigrations(files, files.slice(0, 1)), files.slice(1));
   assert.equal(pendingMigrations(files, files).length, 0);
   assert.throws(() => pendingMigrations(files, [{ ...files[0], checksum: 'wrong' }]), /mismatch/);
+  assert.throws(() => pendingMigrations(files, [files[0], { ...files[1], checksum: 'wrong' }]), /mismatch/);
+  assert.throws(() => pendingMigrations(files, [files[1]]), /mismatch/);
   assert.throws(() => pendingMigrations(files, [...files, files[0]]), /Unknown/);
 });
 test('migration newline normalization and sequence validation', async t => {

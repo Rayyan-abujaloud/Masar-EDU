@@ -11,7 +11,7 @@ export const readinessSchema = Type.Object({
 export const versionSchema = Type.Object({ application: text, version: text, apiVersion: Type.Literal('v1') }, strict);
 export const statusSchema = Type.Object({ status: Type.Literal('ok'), apiVersion: Type.Literal('v1'), uptimeSeconds: Type.Integer({ minimum: 0 }) }, strict);
 export const capabilitiesSchema = Type.Object({
-  backend: Type.Literal(true), database: Type.Boolean(), authentication: Type.Literal(false),
+  backend: Type.Literal(true), database: Type.Boolean(), authentication: Type.Boolean(),
   cloudSync: Type.Literal(false), remoteExecution: Type.Literal(false),
 }, strict);
 export function routeSchema<T extends Record<number, object>>(tag: string, summary: string, response: T) {

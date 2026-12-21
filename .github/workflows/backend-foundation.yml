@@ -1,9 +1,9 @@
 name: Backend foundation
 on:
   push:
-    branches: [main, feature/backend-foundation, feature/backend-frontend-integration, feature/database-architecture, feature/database-frontend-integration]
+    branches: [main, feature/backend-foundation, feature/backend-frontend-integration, feature/database-architecture, feature/database-frontend-integration, feature/authentication, feature/authentication-frontend]
   pull_request:
-    branches: [main, feature/backend-foundation, feature/database-architecture]
+    branches: [main, feature/backend-foundation, feature/database-architecture, feature/authentication]
 permissions:
   contents: read
 jobs:
@@ -32,12 +32,13 @@ jobs:
           npm test
       - name: Legacy regressions and bridge
         working-directory: Masar-EDU
-        run: node --test tests/test_content_expansion.cjs tests/test_planner.cjs tests/test_adaptive.cjs tests/test_adaptive_polish.cjs tests/test_analytics.cjs tests/test_coding_engine.cjs tests/test_advanced_exam.cjs tests/test_guided_lab.cjs tests/test_backend_bridge.cjs tests/test_backend_client.cjs
+        run: node --test tests/test_content_expansion.cjs tests/test_planner.cjs tests/test_adaptive.cjs tests/test_adaptive_polish.cjs tests/test_analytics.cjs tests/test_coding_engine.cjs tests/test_advanced_exam.cjs tests/test_guided_lab.cjs tests/test_backend_bridge.cjs tests/test_backend_client.cjs tests/test_auth_bridge.cjs
       - name: Docker development service
         working-directory: Masar-EDU
         run: |
           docker compose up --build -d --wait --wait-timeout 120 backend
           curl --fail --silent http://127.0.0.1:3001/health/ready
+          curl --fail --silent http://127.0.0.1:3001/api/v1/auth/session
       - name: Stop Docker service
         if: always()
         working-directory: Masar-EDU

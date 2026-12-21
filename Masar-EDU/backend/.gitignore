@@ -10,3 +10,4 @@ coverage/
 certs/
 drizzle-generated/
 backups/
+!.env.auth.example
