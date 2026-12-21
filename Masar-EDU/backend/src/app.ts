@@ -5,9 +5,10 @@ import swagger from '@fastify/swagger';
 import swaggerUI from '@fastify/swagger-ui';
 import { randomUUID } from 'node:crypto';
 import type { Config } from './config/env.js';
+import type { DatabaseHealth } from './database/health.js';
 import { registerErrors } from './errors/handler.js';
 import { systemRoutes, VERSION } from './modules/system/routes.js';
-export async function createApp(config: Readonly<Config>, options: { isReady?: () => boolean } = {}) {
+export async function createApp(config: Readonly<Config>, options: { isReady?: () => boolean; database?: DatabaseHealth } = {}) {
   let ready = false;
   const app = Fastify({
     logger: config.logLevel === 'silent' ? false : { level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] },
@@ -18,8 +19,9 @@ export async function createApp(config: Readonly<Config>, options: { isReady?: (
     trustProxy: false, bodyLimit: 65536, requestTimeout: 10000, connectionTimeout: 15000,
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
   });
-  app.addHook('onReady', async () => { ready = true; });
+  app.addHook('onReady', async () => { ready = true; options.database?.start(); });
   app.addHook('preClose', async () => { ready = false; });
+  app.addHook('onClose', async () => { await options.database?.close(); });
   registerErrors(app);
   app.addHook('onRequest', async (request, reply) => {
     reply.header('x-request-id', request.id).header('cache-control', 'no-store');
@@ -45,6 +47,6 @@ export async function createApp(config: Readonly<Config>, options: { isReady?: (
     await app.register(swagger, { openapi: { info: { title: 'Masar EDU API', version: VERSION }, tags: [{ name: 'Health' }, { name: 'System' }] } });
     await app.register(swaggerUI, { routePrefix: '/docs', staticCSP: true, uiConfig: { docExpansion: 'list', deepLinking: false } });
   }
-  await app.register(systemRoutes, { isReady: () => ready && (options.isReady?.() ?? true) });
+  await app.register(systemRoutes, { isReady: () => ready && (options.isReady?.() ?? true), databaseStatus: () => options.database?.status() ?? 'disabled' });
   return app;
 }

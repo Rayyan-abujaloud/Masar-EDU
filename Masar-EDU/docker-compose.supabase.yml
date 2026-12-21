@@ -1,0 +1,15 @@
+# Development only. Run from Masar-EDU with both compose files.
+services:
+  backend:
+    env_file:
+      - ./backend/.env.runtime
+    environment:
+      DATABASE_MODE: supabase
+      DATABASE_CA_FILE: /run/masar/db-ca.crt
+    volumes:
+      - type: bind
+        source: ./backend/certs/prod-ca-2021.crt
+        target: /run/masar/db-ca.crt
+        read_only: true
+        bind:
+          create_host_path: false

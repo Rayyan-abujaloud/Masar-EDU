@@ -15,7 +15,19 @@
     if (!object(v)) return false;
     switch (key) {
       case 'live': return status === 200 && v.status === 'ok';
-      case 'ready': return object(v.checks) && v.checks.configuration === 'ok' && ((status === 200 && v.status === 'ready' && v.checks.application === 'ok') || (status === 503 && v.status === 'not_ready' && v.checks.application === 'unavailable'));
+      case 'ready': {
+        if (!object(v.checks) || v.checks.configuration !== 'ok') return false;
+        const database = v.checks.database;
+        if (!['disabled','checking','ready','unavailable'].includes(database)) return false;
+        if (status === 200) {
+          return v.status === 'ready' &&
+            v.checks.application === 'ok' &&
+            (database === 'disabled' || database === 'ready');
+        }
+        return status === 503 &&
+          v.status === 'not_ready' &&
+          v.checks.application === 'unavailable';
+      }
       case 'status': return status === 200 && v.status === 'ok' && v.apiVersion === 'v1' && Number.isSafeInteger(v.uptimeSeconds) && v.uptimeSeconds >= 0;
       case 'version': return status === 200 && boundedText(v.application) && boundedText(v.version) && v.apiVersion === 'v1';
       case 'capabilities': return status === 200 && v.backend === true && capabilities.every(k => typeof v[k] === 'boolean');
@@ -111,5 +123,15 @@
     }
     return Object.freeze({start,stop,refresh,getSnapshot:()=>state});
   }
-  return Object.freeze({routes,capabilities,ApiError,createClient,createMonitor,classify});
+  function resolveDatabaseState(snapshot) {
+    if (snapshot?.checking) return 'checking';
+    const entry = snapshot?.results?.ready;
+    if (!entry?.ok) return 'unknown';
+    const response = entry.value;
+    if (!valid('ready', response?.data, response?.status)) {
+      return 'unknown';
+    }
+    return response.data.checks.database;
+  }
+  return Object.freeze({routes,capabilities,ApiError,createClient,createMonitor,classify,resolveDatabaseState});
 });

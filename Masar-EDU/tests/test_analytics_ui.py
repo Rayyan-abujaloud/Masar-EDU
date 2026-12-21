@@ -52,7 +52,7 @@ with sync_playwright() as p:
  goto('/exam/java/?analyticsConcept=invalid-concept');assert page.get_by_label('الصعوبة',exact=True).input_value()=='5'
  goto('/exam/java/?analyticsChapter=3');assert page.get_by_label('الفصل',exact=True).input_value()=='3';assert page.get_by_label('الصعوبة',exact=True).input_value()=='all'
  goto('/exam/java/?analyticsConcept=compiler&analyticsChapter=3');assert page.get_by_label('الفصل',exact=True).input_value()=='all';assert page.locator('.ae-bank-pager .ae-ltr').inner_text()==f'1 / {expected}'
- goto('/exam/java/coding/?analyticsConcept=division');assert page.locator('.ae-mode').count()==2;assert 'Minutes and seconds' in page.locator('#advanced-exam').inner_text()
+ goto('/exam/java/coding/?analyticsConcept=division');expected_titles=page.evaluate("masarCodingQuestions.filter(q=>(MasarAnalyticsMeta.tags[q.reviewId||q.id]||[]).includes('division')).map(q=>q.title)");assert len(expected_titles)>=2;assert page.locator('.ae-mode').count()==min(12,len(expected_titles));assert page.locator('.ae-mode h2').all_text_contents()==expected_titles[:12];assert 'Minutes and seconds' in page.locator('#advanced-exam').inner_text()
  goto('/');assert '50%' in page.locator('#analytics-summary').inner_text();assert page.locator('a[href="/progress/"]').count()>0
  goto('/progress/?lang=en');assert 'Student Analytics' in page.locator('#analytics-root h1').inner_text();assert not errors,errors
  b.close();print('Chromium: simulated storage, empty state, event hook, concept heatmap, readiness, CSV/JSON export, backup restore, dashboard, English passed.')

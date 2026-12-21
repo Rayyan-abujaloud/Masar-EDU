@@ -5,3 +5,8 @@ build/
 !.env.example
 *.log
 coverage/
+!.env.migration.example
+!.env.runtime.example
+certs/
+drizzle-generated/
+backups/

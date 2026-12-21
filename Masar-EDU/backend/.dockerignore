@@ -5,3 +5,6 @@ build
 .git
 *.log
 coverage
+certs
+backups
+drizzle-generated

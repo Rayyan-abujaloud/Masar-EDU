@@ -1,0 +1,17 @@
+# Disposable, local-only PostgreSQL for tests. Never use these credentials remotely.
+services:
+  db-test:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: masar_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: masar_local_test_only
+    ports:
+      - '127.0.0.1:55432:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d masar_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30

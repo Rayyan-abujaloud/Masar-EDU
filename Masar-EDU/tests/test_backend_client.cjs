@@ -2,7 +2,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {routes,createClient,createMonitor,ApiError} = require('../dist/backend-client.js');
-const payloads = {live:{status:'ok'},ready:{status:'ready',checks:{configuration:'ok',application:'ok'}},status:{status:'ok',apiVersion:'v1',uptimeSeconds:124},version:{application:'Masar EDU',version:'2.15.0',apiVersion:'v1'},capabilities:{backend:true,database:false,authentication:false,cloudSync:false,remoteExecution:false}};
+const payloads = {live:{status:'ok'},ready:{status:'ready',checks:{configuration:'ok',application:'ok',database:'disabled'}},status:{status:'ok',apiVersion:'v1',uptimeSeconds:124},version:{application:'Masar EDU',version:'2.16.0',apiVersion:'v1'},capabilities:{backend:true,database:false,authentication:false,cloudSync:false,remoteExecution:false}};
 const reply = (data,status=200,headers={}) => new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json','x-request-id':'abc-123',...headers}});
 test('five allowed relative GET endpoints, no arbitrary URL or writes',async()=>{
  let count=0;const client=createClient({fetchImpl:async(path,options)=>{const key=Object.keys(routes).find(k=>routes[k]===path);assert.ok(key);assert.equal(options.method,'GET');assert.equal(options.redirect,'error');assert.equal(options.cache,'no-store');count++;return reply(payloads[key]);}});
@@ -10,7 +10,7 @@ test('five allowed relative GET endpoints, no arbitrary URL or writes',async()=>
  await assert.rejects(client.request('https://example.com'),{code:'UNKNOWN_ROUTE'});await assert.rejects(client.request('constructor'),{code:'UNKNOWN_ROUTE'});assert.equal(count,5);
 });
 test('readiness 503 is valid, bridge outage is not readiness',async()=>{
- const client=createClient({fetchImpl:async()=>reply({status:'not_ready',checks:{configuration:'ok',application:'unavailable'}},503)});assert.equal((await client.request('ready')).status,503);
+ const client=createClient({fetchImpl:async()=>reply({status:'not_ready',checks:{configuration:'ok',application:'unavailable',database:'unavailable'}},503)});assert.equal((await client.request('ready')).status,503);
  const offline=createClient({fetchImpl:async()=>reply({error:{code:'BACKEND_UNAVAILABLE',message:'private',requestId:'abc'}},503)});await assert.rejects(offline.request('ready'),{code:'BACKEND_UNAVAILABLE',status:503,message:'BACKEND_UNAVAILABLE'});
 });
 test('safe HTTP errors, static host, invalid schemas and non-JSON',async()=>{
@@ -58,4 +58,144 @@ test('refresh triggered by observer shares in-flight promise',async()=>{
 });
 test('HTTP errors retain status even with non-JSON response',async()=>{
  for(const [status,code] of [[403,'FORBIDDEN'],[500,'HTTP_ERROR']]){const client=createClient({fetchImpl:async()=>new Response('private upstream message',{status})});await assert.rejects(client.request('live'),{code,status,message:code});}
+});
+
+
+// Phase 05.2 - Database integration tests
+const {resolveDatabaseState} = require('../dist/backend-client.js');
+
+const dbPayload = (database, status = 200) => ({
+  status: status === 200 ? 'ready' : 'not_ready',
+  checks: {
+    configuration: 'ok',
+    application: status === 200 ? 'ok' : 'unavailable',
+    database
+  }
+});
+
+const dbSnapshot = (database, status = 200) => ({
+  checking: false,
+  results: {
+    ready: {
+      ok: true,
+      value: {status, data: dbPayload(database, status)}
+    }
+  }
+});
+
+for (const [state, status] of [
+  ['disabled', 200],
+  ['ready', 200],
+  ['checking', 503],
+  ['unavailable', 503]
+]) {
+  test('database accepts valid state: ' + state, async () => {
+    const client = createClient({
+      fetchImpl: async () => reply(dbPayload(state, status), status)
+    });
+    const result = await client.request('ready');
+    assert.equal(result.data.checks.database, state);
+    assert.equal(resolveDatabaseState(dbSnapshot(state, status)), state);
+  });
+}
+
+test('database rejects missing readiness state', async () => {
+  const payload = dbPayload('ready');
+  delete payload.checks.database;
+  const client = createClient({
+    fetchImpl: async () => reply(payload)
+  });
+  await assert.rejects(client.request('ready'), {
+    code: 'INVALID_RESPONSE'
+  });
+});
+
+test('database rejects invalid readiness states', async () => {
+  for (const state of ['connected', 'error', null, true, 123]) {
+    const client = createClient({
+      fetchImpl: async () => reply(dbPayload(state))
+    });
+    await assert.rejects(client.request('ready'), {
+      code: 'INVALID_RESPONSE'
+    });
+  }
+});
+
+test('database rejects inconsistent HTTP 200 states', async () => {
+  for (const state of ['checking', 'unavailable']) {
+    const client = createClient({
+      fetchImpl: async () => reply(dbPayload(state))
+    });
+    await assert.rejects(client.request('ready'), {
+      code: 'INVALID_RESPONSE'
+    });
+  }
+});
+
+test('database preserves valid states when application is unavailable', async () => {
+  for (const state of ['disabled', 'ready']) {
+    const client = createClient({
+      fetchImpl: async () => reply(dbPayload(state, 503), 503)
+    });
+    const result = await client.request('ready');
+    assert.equal(result.status, 503);
+    assert.equal(resolveDatabaseState(dbSnapshot(state, 503)), state);
+  }
+});
+
+test('database unknown is distinct from unavailable', () => {
+  assert.equal(resolveDatabaseState(null), 'unknown');
+  assert.equal(resolveDatabaseState({results:{}}), 'unknown');
+  assert.equal(resolveDatabaseState({
+    results:{ready:{ok:false,error:new ApiError('BACKEND_UNAVAILABLE',503)}}
+  }), 'unknown');
+  assert.equal(resolveDatabaseState(dbSnapshot('invalid')), 'unknown');
+  assert.equal(resolveDatabaseState(dbSnapshot('unavailable',503)), 'unavailable');
+  assert.equal(resolveDatabaseState({
+    ...dbSnapshot('ready'),
+    checking:true
+  }), 'checking');
+});
+
+test('database monitor handles outage and recovery without stale state', async () => {
+  let mode = 'ready';
+  const seen = [];
+
+  const client = createClient({
+    fetchImpl: async path => {
+      if (mode === 'offline') {
+        return reply({error:{code:'BACKEND_UNAVAILABLE'}},503);
+      }
+      if (path === routes.live) return reply({status:'ok'});
+      const status = mode === 'unavailable' ? 503 : 200;
+      return reply(dbPayload(mode,status),status);
+    }
+  });
+
+  const monitor = createMonitor({
+    client,
+    full:false,
+    intervalMs:100000,
+    onChange:s=>seen.push(resolveDatabaseState(s))
+  });
+
+  try {
+    await monitor.start();
+    assert.equal(resolveDatabaseState(monitor.getSnapshot()),'ready');
+
+    mode = 'unavailable';
+    await monitor.refresh();
+    assert.equal(resolveDatabaseState(monitor.getSnapshot()),'unavailable');
+
+    mode = 'offline';
+    await monitor.refresh();
+    assert.equal(resolveDatabaseState(monitor.getSnapshot()),'unknown');
+
+    mode = 'ready';
+    await monitor.refresh();
+    assert.equal(resolveDatabaseState(monitor.getSnapshot()),'ready');
+    assert.ok(seen.includes('checking'));
+  } finally {
+    monitor.stop();
+  }
 });
