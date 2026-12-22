@@ -7,8 +7,8 @@ Target release: v2.17.0
 Backend branch: feature/authentication
 Frontend branch: feature/authentication-frontend
 
-Status: Backend implemented and locally validated.
-Frontend integration and final release approval pending.
+Status: Backend and frontend implemented and locally validated.
+Final remote CI, merge and release approval pending.
 
 ## Scope
 
@@ -263,8 +263,8 @@ Never share actual .env files in GitHub, screenshots or chat.
 - Cloud profile permissions and public-role isolation verified.
 - Educational catalog preserved.
 
-Final CI, frontend browser regression, accessibility review
-and combined release approval remain pending.
+Local browser regression and responsive checks passed.
+Final remote CI, full accessibility audit and release approval remain pending.
 
 ## Integration Process
 
@@ -278,3 +278,52 @@ After combined review and testing, propose merging the
 completed feature branch into main.
 
 Do not create the v2.17.0 release tag before final approval.
+
+## Frontend module boundaries
+
+- `dist/auth-client.js` owns the fixed same-origin API transport, request
+  validation and safe response projection. It is stateless and does not
+  read or write browser storage.
+- `dist/account-ui.js` owns the account view, sidebar session indicator,
+  in-document form draft and session lifecycle. It must use the client
+  rather than call the provider or construct authentication requests.
+- `dist/app.js` remains responsible for shared learning behavior.
+- `build.cjs` includes the authentication scripts in that order on every
+  generated page. Regenerate pages after editing the shared shell.
+- Profile language is a saved profile preference; it does not override
+  the existing interface-language setting or local study progress.
+
+Run the isolated frontend checks from the application directory:
+
+    node --test tests/test_auth_client.cjs
+    python tests/test_account_ui.py
+
+The isolated checks do not require a Google account or cloud database.
+Real integration still needs the approved development environment.
+
+## Account UI Pro
+
+- Account-specific layout lives in `dist/account.css`, loaded only on the
+  account page; the shared sidebar status remains in `styles.css`.
+- The identity card, profile editor and browser-local learning progress are
+  separate sections. Only verified session email and role are displayed.
+- The editor validates the display name, distinguishes unsaved changes, and
+  allows reverting to the last server-confirmed values. Save is disabled when
+  unchanged, invalid or busy; failed saves preserve the editable draft.
+- Status messages distinguish success, failure and uncertain outcomes.
+- Saved profile language is separate from the interface preference.
+
+## Authentication UX polish
+
+- OAuth return parameters are removed from the URL and treated only as
+  transient hints. A success notice requires an authenticated session
+  response; a temporarily unavailable session is never treated as guest.
+- The Google start button stays locked through navigation, with a bounded
+  retry fallback if the current document remains open.
+- Browser restoration revalidates the session. Concurrent restoration
+  events share one pending follow-up, and verified save feedback survives a
+  quiet recheck of the same identity.
+- An uncertain logout triggers server session verification; it never
+  claims a confirmed logout when the response was unsuccessful.
+- The display-name counter isolates numeric text left-to-right inside Arabic
+  and English layouts.

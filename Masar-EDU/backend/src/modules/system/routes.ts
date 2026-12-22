@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { liveSchema, readinessSchema, versionSchema, statusSchema, capabilitiesSchema, routeSchema } from '../../schemas/system.js';
 import type { DatabaseStatus } from '../../database/config.js';
-export const VERSION = '2.16.0';
+export const VERSION = '2.17.0';
 export async function systemRoutes(app: FastifyInstance, options: { isReady: () => boolean; databaseStatus: () => DatabaseStatus; authenticationEnabled: boolean }): Promise<void> {
   const started = process.hrtime.bigint();
   app.get('/health/live', { schema: routeSchema('Health', 'Process liveness', { 200: liveSchema }), config: { rateLimit: false } }, async () => ({ status: 'ok' }));
