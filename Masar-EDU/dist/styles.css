@@ -142,3 +142,74 @@ dialog{background:#292b38;color:var(--text);border:1px solid #39394b;border-radi
 @media(max-width:870px){.platform .welcome-panel{grid-row:2}.platform-hero .hero-copy h1{font-size:clamp(41px,9vw,74px)}.student-home{grid-template-columns:minmax(0,1.2fr) minmax(225px,1fr)}}
 @media(max-width:620px){.student-home,.about-grid{grid-template-columns:1fr}.resume-card,.current-courses,.about-panel{padding:14px}.welcome-panel header{padding-inline:8px}.terminal-title{gap:6px}.welcome-panel>pre{padding-inline:5px}.welcome-output pre{font-size:12px}.welcome-output{min-height:108px}}
 @media(prefers-reduced-motion:reduce){.progress-track i{transition:none}}
+
+/* Student account */
+.student-state{font-size:12px;color:var(--muted);white-space:nowrap}
+.student-state[data-state="authenticated"]{color:#85e0bb}
+.student-state[data-state="unavailable"]{color:#ffca83}
+.sidebar-collapsed .student-state{display:none}
+main article.read.student-page{
+  width:100%;max-width:820px;margin-inline:auto;text-align:start;
+  direction:inherit
+}
+main article.read.student-page[dir=rtl]{direction:rtl}
+main article.read.student-page[dir=ltr]{direction:ltr}
+main article.read.student-page h1{font-size:clamp(30px,4vw,40px);margin:0 0 24px}
+#student-account{
+  --pad:clamp(18px,3vw,32px);
+  background:var(--panel);border:1px solid var(--border);border-radius:18px;
+  overflow-wrap:anywhere;text-align:start;container-type:inline-size
+}
+#student-account .student-body{
+  display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;
+  align-items:center;padding:var(--pad)
+}
+#student-account .student-body::before{
+  content:"";width:64px;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 36%,var(--strong) 0 9px,transparent 10px),
+    radial-gradient(ellipse 19px 16px at 50% 83%,var(--accent) 97%,transparent 100%),#39324f;
+  box-shadow:inset 0 0 0 1px #51476c
+}
+#student-account .student-copy{min-width:0}
+#student-account h2{margin:0;font-size:1.34rem;line-height:1.5;text-align:inherit}
+#student-account p{color:var(--muted);margin:4px 0 0;line-height:1.65;font-size:.94rem}
+#student-account bdi{display:block;font:inherit;font-size:.95rem;color:var(--strong);text-align:inherit}
+#student-account .student-local{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  border-top:1px solid var(--border);padding:20px var(--pad);
+  background:rgba(0,0,0,.11);border-radius:0 0 18px 18px
+}
+#student-account .student-progress{color:var(--accent);font-weight:650;white-space:nowrap}
+#student-account .student-progress::after{content:' →'}
+#student-account[dir=rtl] .student-progress::after{content:' ←'}
+#student-account .student-progress:hover{text-decoration:underline}
+#student-account form{
+  grid-column:1/-1;border-top:1px solid var(--border);padding-top:22px;margin-top:4px;
+  display:grid;gap:18px;grid-template-columns:minmax(0,3fr) minmax(0,2fr)
+}
+#student-account label{display:grid;gap:7px;min-width:0;font-weight:600}
+#student-account :is(input,select){
+  width:100%;min-width:0;background:var(--bg);border:1px solid #77778b;
+  color:var(--text);font:400 16px/1.5 var(--arabic);padding:10px 12px;border-radius:8px;height:48px
+}
+#student-account .button{
+  min-height:44px;justify-self:start;white-space:normal;max-width:100%;
+  background:var(--accent);color:#211631;border:1px solid transparent;
+  box-shadow:none;border-radius:10px;padding:10px 18px;line-height:1.45;text-align:center
+}
+#student-account .button.alt{color:var(--text);background:transparent;border-color:#646579}
+#student-account[data-session=guest] .student-body>.button{background:#fff;color:#1f1f1f;font-weight:600}
+#student-account .button:hover{filter:brightness(.92)}
+#student-account .button.alt:hover{background:#333441}
+#student-account :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#student-account :disabled{opacity:.65;cursor:wait}
+#student-account .student-message{color:var(--strong);margin:0;padding:0 var(--pad) 18px}
+#student-account .student-message:empty{padding:0}
+@container (max-width:630px){
+  #student-account .student-body{grid-template-columns:46px minmax(0,1fr);gap:14px}
+  #student-account .student-body::before{width:46px;background-size:100% 100%}
+  #student-account .student-body>.button{grid-column:1/-1;width:100%}
+  #student-account .student-local{align-items:flex-start;flex-direction:column;gap:10px}
+  #student-account form{grid-template-columns:minmax(0,1fr)}
+  #student-account form button{width:100%}
+}
