@@ -142,3 +142,9 @@ dialog{background:#292b38;color:var(--text);border:1px solid #39394b;border-radi
 @media(max-width:870px){.platform .welcome-panel{grid-row:2}.platform-hero .hero-copy h1{font-size:clamp(41px,9vw,74px)}.student-home{grid-template-columns:minmax(0,1.2fr) minmax(225px,1fr)}}
 @media(max-width:620px){.student-home,.about-grid{grid-template-columns:1fr}.resume-card,.current-courses,.about-panel{padding:14px}.welcome-panel header{padding-inline:8px}.terminal-title{gap:6px}.welcome-panel>pre{padding-inline:5px}.welcome-output pre{font-size:12px}.welcome-output{min-height:108px}}
 @media(prefers-reduced-motion:reduce){.progress-track i{transition:none}}
+
+/* Shared sidebar session indicator. Account page styles live in account.css. */
+.student-state{font-size:12px;color:var(--muted);white-space:nowrap}
+.student-state[data-state="authenticated"]{color:#85e0bb}
+.student-state[data-state="unavailable"]{color:#ffca83}
+.sidebar-collapsed .student-state{display:none}

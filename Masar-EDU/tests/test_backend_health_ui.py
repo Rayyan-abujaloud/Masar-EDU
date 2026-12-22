@@ -17,7 +17,7 @@ CAPS = dict(backend=True, database=False, authentication=False, cloudSync=False,
 class Fixture(BaseHTTPRequestHandler):
     def log_message(self, *_): pass
     def do_GET(self):
-        responses = {'/health/live': {'status':'ok'}, '/health/ready': {'status':'ready','checks':{'configuration':'ok','application':'ok','database':'disabled'}}, '/api/v1/system/status': {'status':'ok','apiVersion':'v1','uptimeSeconds':3724}, '/api/v1/system/version': {'application':'Masar EDU','version':'2.16.0','apiVersion':'v1'}, '/api/v1/system/capabilities': CAPS}
+        responses = {'/health/live': {'status':'ok'}, '/health/ready': {'status':'ready','checks':{'configuration':'ok','application':'ok','database':'disabled'}}, '/api/v1/system/status': {'status':'ok','apiVersion':'v1','uptimeSeconds':3724}, '/api/v1/system/version': {'application':'Masar EDU','version':'2.17.0','apiVersion':'v1'}, '/api/v1/system/capabilities': CAPS}
         body=responses.get(self.path); status=200 if body else 404
         if MODE=='degraded' and self.path=='/health/ready':
             status=503; body={'status':'not_ready','checks':{'configuration':'ok','application':'unavailable','database':'unavailable'}}
@@ -76,7 +76,7 @@ try:
         goto('/system-health/','en'); root=page.locator('#backend-health'); badge=page.locator('[data-backend-indicator]')
         db_badge=page.locator('[data-database-indicator]')
         db_panel=page.locator('#database-status')
-        expect(root).to_have_attribute('data-state','connected'); expect(root.get_by_role('heading',name='System Health')).to_be_visible(); expect(root.get_by_text('1h 2m 4s')).to_be_visible(); expect(root.get_by_text('2.16.0',exact=True)).to_be_visible(); assert root.get_by_text('Not implemented',exact=True).count()==3; assert root.locator('.bh-route').count()==5
+        expect(root).to_have_attribute('data-state','connected'); expect(root.get_by_role('heading',name='System Health')).to_be_visible(); expect(root.get_by_text('1h 2m 4s')).to_be_visible(); expect(root.get_by_text('2.17.0',exact=True)).to_be_visible(); assert root.get_by_text('Not implemented',exact=True).count()==3; assert root.locator('.bh-route').count()==5
         expect(db_badge).to_have_attribute('data-state','disabled')
         expect(db_panel).to_have_attribute('data-state','disabled')
         expect(db_badge.locator('strong')).to_have_text('Database')
