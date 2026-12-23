@@ -4,6 +4,7 @@ from urllib.parse import urlparse, urlencode
 from playwright.sync_api import sync_playwright, expect
 import os
 import argparse
+import json
 
 dist = Path(__file__).resolve().parents[1] / 'dist'
 origin = 'http://127.0.0.1:5500'
@@ -11,7 +12,13 @@ account = origin + '/account/'
 user = dict(id='00000000-0000-4000-8000-000000000001', email='test@example.invalid')
 profile = dict(userId=user['id'], displayName='', locale='ar', role='student',
                createdAt='2026-12-21T00:00:00.000Z', updatedAt='2026-12-21T00:00:00.000Z')
-state = dict(status='guest', language='ar', offline=False, saveOffline=False, saves=0,
+details = dict(userId=user['id'], university=None, major=None, academicYear=None,
+               bio=None, programmingLevel=None, preferredLanguages=[], learningGoal=None,
+               weeklyGoalMinutes=None, learningFormat=None,
+               createdAt=profile['createdAt'], updatedAt=profile['updatedAt'])
+held_routes = []
+state = dict(detailsOffline=False, academicSaveOffline=False, academicSaves=0,
+             switchOnDetails=False, holdAcademic=False, lastAcademicPatch=None, status='guest', language='ar', offline=False, saveOffline=False, saves=0,
              startMode='invalid', starts=0, logoutRevocation='confirmed', logoutOffline=False)
 mock_authorize = 'https://abcdefghijklmnopqrst.supabase.co/auth/v1/authorize?' + urlencode({
     'provider':'google', 'redirect_to':origin + '/api/v1/auth/callback'
@@ -55,6 +62,24 @@ def respond(route):
             return route.fulfill(status=503, json={})
         state['status'] = 'guest'
         return route.fulfill(json=dict(status='guest', revocation=state['logoutRevocation']))
+    if path.endswith('/profile/details'):
+        if state['detailsOffline']:
+            return route.fulfill(status=503, json={})
+        if req.method == 'PATCH':
+            if state['academicSaveOffline']:
+                return route.fulfill(status=503, json={})
+            patch = req.post_data_json
+            assert set(patch) <= set(details) - {'userId','createdAt','updatedAt'}
+            if state['holdAcademic']:
+                held_routes.append(route)
+                return
+            state['academicSaves'] += 1
+            state['lastAcademicPatch'] = patch
+            details.update(patch)
+        if state['switchOnDetails']:
+            state['status'] = 'guest'
+            state['switchOnDetails'] = False
+        return route.fulfill(json={'details':details})
     if path.endswith('/profile'):
         if state['offline']:
             return route.fulfill(status=503, json={})
@@ -90,7 +115,7 @@ if __name__ == '__main__':
             finally:
                 browser.close()
             raise SystemExit(0)
-        page = browser.new_page(viewport=dict(width=375,height=812))
+        page = browser.new_page(viewport=dict(width=375,height=812), accept_downloads=True, service_workers='block')
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.route('**/*',respond)
@@ -203,14 +228,101 @@ if __name__ == '__main__':
         expect(name).to_have_value('<b>طالب</b>')
         expect(save).to_be_disabled()
         assert state['saves'] == 1
+        # Academic fields are optional, separately saved and never persisted as browser drafts.
+        university = panel.locator('#student-university')
+        year = panel.locator('#student-academicYear')
+        hours = panel.locator('#student-goalHours')
+        minutes = panel.locator('#student-goalMinutes')
+        academic_save = panel.locator('.student-academic-save')
+        academic_reset = panel.locator('.student-academic-reset')
+        academic_feedback = panel.locator('.student-academic-feedback')
+        meter = panel.locator('progress.student-completion')
+        downloads = []
+        page.on('download', lambda item: downloads.append(item))
+        expect(university).to_have_value('')
+        expect(meter).to_have_js_property('value', 1)
+        expect(academic_save).to_be_disabled()
+        expect(academic_reset).to_be_disabled()
+        assert not downloads
+        university.fill('x' * 121)
+        expect(university).to_have_attribute('aria-invalid','true')
+        expect(academic_save).to_be_disabled()
+        academic_reset.click()
+        year.fill('11')
+        expect(year).to_have_attribute('aria-invalid','true')
+        academic_reset.click()
+        hours.fill('168')
+        minutes.fill('1')
+        expect(minutes).to_have_attribute('aria-invalid','true')
+        academic_reset.click()
+        university.fill('  جامعة مسار  ')
+        year.fill('2')
+        hours.fill('0')
+        panel.locator('#student-language-java').check()
+        panel.locator('#student-language-python').check()
+        panel.locator('#student-programmingLevel').select_option('beginner')
+        name.fill('مسودة مستقلة')
+        state['academicSaveOffline'] = True
+        academic_save.click()
+        expect(academic_feedback).to_have_attribute('data-tone','error')
+        expect(university).to_have_value('  جامعة مسار  ')
+        expect(name).to_have_value('مسودة مستقلة')
+        expect(academic_save).to_be_enabled()
+        assert state['academicSaves'] == 0
+        state['academicSaveOffline'] = False
+        academic_save.click()
+        expect(academic_feedback).to_have_attribute('data-tone','success')
+        expect(university).to_have_value('جامعة مسار')
+        expect(meter).to_have_js_property('value', 6)
+        assert details['weeklyGoalMinutes'] == 0
+        assert details['preferredLanguages'] == ['java','python']
+        assert set(state['lastAcademicPatch']) == {'university','academicYear','weeklyGoalMinutes','preferredLanguages','programmingLevel'}
+        expect(name).to_have_value('مسودة مستقلة')
+        expect(save).to_be_enabled()
+        reset.click()
+        expect(academic_feedback).to_have_attribute('data-tone','success')
+        assert state['saves'] == 1
+        hours.fill('')
+        minutes.fill('')
+        university.fill('')
+        panel.locator('#student-language-java').uncheck()
+        panel.locator('#student-language-python').uncheck()
+        academic_save.click()
+        expect(academic_save).to_be_disabled()
+        expect(meter).to_have_js_property('value', 3)
+        assert details['weeklyGoalMinutes'] is None and details['university'] is None
+        assert details['preferredLanguages'] == []
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # Export requires a click and uses the account-only transport contract.
+        export = panel.locator('.student-export')
+        with page.expect_download() as download_info:
+            export.click()
+        download = download_info.value
+        assert download.suggested_filename == 'masar-student-account.json'
+        exported = json.loads(download.path().read_text(encoding='utf8'))
+        assert set(exported) == {'format','exportedAt','identity','profile','details'}
+        assert exported['identity'] == user and exported['details'] == details
+        assert exported['profile'] == profile
+        assert len(downloads) == 1
+        state['detailsOffline'] = True
+        export.click()
+        expect(panel.locator('.student-export-feedback')).to_contain_text('تعذّر')
+        assert len(downloads) == 1
+        state['detailsOffline'] = False
+        state['switchOnDetails'] = True
+        export.click()
+        expect(panel.locator('.student-export-feedback')).to_contain_text('تعذّر')
+        assert len(downloads) == 1
+        state['status'] = 'authenticated'
+        assert page.evaluate("!Object.values(localStorage).some(v => v.includes('test@example.invalid') || v.includes('جامعة مسار'))")
         state.update(language='en',offline=True)
         page.reload()
         expect(panel).to_have_attribute('dir','ltr')
         expect(panel.get_by_text('Retry profile')).to_be_visible()
         state['offline'] = False
         panel.get_by_text('Retry profile').click()
-        expect(panel.locator('input')).to_have_value('<b>طالب</b>')
-        expect(panel.locator('select')).to_have_value('en')
+        expect(panel.locator('#student-name')).to_have_value('<b>طالب</b>')
+        expect(panel.locator('#student-locale')).to_have_value('en')
         state['logoutOffline'] = True
         panel.get_by_text('Sign out',exact=True).click()
         expect(panel.locator('.student-message')).to_have_attribute('data-tone','warning')
@@ -226,7 +338,7 @@ if __name__ == '__main__':
         page.set_viewport_size(dict(width=1280, height=800))
         state.update(status='authenticated', language='en')
         page.reload()
-        expect(panel.locator('input')).to_be_visible()
+        expect(panel.locator('#student-name')).to_be_visible()
         expect(panel.locator('a[href="/progress/"]')).to_be_visible()
         expect(panel.locator('.student-save')).to_be_disabled()
         expect(panel.locator('.student-reset')).to_be_disabled()
@@ -238,10 +350,20 @@ if __name__ == '__main__':
         expect(panel.locator('#student-name')).to_have_value('<b>طالب</b>')
         assert state['saves'] == 1
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        expect(panel.locator('#student-university')).to_be_visible()
+        state['holdAcademic'] = True
+        panel.locator('#student-university').fill('Pending response')
+        with page.expect_request(lambda r: r.url.endswith('/profile/details') and r.method == 'PATCH'):
+            panel.locator('.student-academic-save').click()
+        expect(panel.locator('.student-academic-save')).to_be_disabled()
         panel.get_by_text('Sign out',exact=True).click()
         expect(badge).to_have_attribute('data-state','guest')
+        assert held_routes
+        held_routes.pop().fulfill(json={'details':dict(details,university='Pending response')})
+        expect(panel.locator('#student-university')).to_have_count(0)
+        expect(panel).not_to_contain_text('Pending response')
         expect(panel.locator('.student-message')).to_have_attribute('data-tone','success')
         expect(panel).not_to_contain_text(user['email'])
         assert not errors, errors
         browser.close()
-        print('PASS: isolated account UI — verified callback, OAuth retry and duplicate guard, draft, RTL count, preserved feedback, uncertain logout, mobile and desktop')
+        print('PASS: isolated account UI — verified callback, OAuth retry and duplicate guard, draft, RTL count, preserved feedback, uncertain logout, mobile and desktop; academic validation, independent saves, zero/null, export and stale response')
