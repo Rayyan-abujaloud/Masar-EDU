@@ -23,10 +23,11 @@ test('Supabase role, host, port, database, TLS and query overrides fail closed w
 });
 test('migration history uses immutable ordered hashes; repeat is no-op, drift fails closed', async () => {
   const files = await readMigrations();
-  assert.deepEqual(files.map(file => file.name), ['0001_catalog_foundation.sql', '0002_student_profiles.sql']);
+  assert.deepEqual(files.map(file => file.name), ['0001_catalog_foundation.sql', '0002_student_profiles.sql', '0003_student_profile_details.sql']);
   for (const file of files) assert.match(file.checksum, /^[a-f0-9]{64}$/);
-  assert.equal(pendingMigrations(files, []).length, 2);
+  assert.equal(pendingMigrations(files, []).length, 3);
   assert.deepEqual(pendingMigrations(files, files.slice(0, 1)), files.slice(1));
+  assert.deepEqual(pendingMigrations(files, files.slice(0, 2)), files.slice(2));
   assert.equal(pendingMigrations(files, files).length, 0);
   assert.throws(() => pendingMigrations(files, [{ ...files[0], checksum: 'wrong' }]), /mismatch/);
   assert.throws(() => pendingMigrations(files, [files[0], { ...files[1], checksum: 'wrong' }]), /mismatch/);
@@ -58,4 +59,16 @@ test('stale success is invalidated; closed probe cannot resurrect readiness', as
   time = 36000; assert.equal(health.status(), 'unavailable'); await health.close();
   let finish; const second = createDatabaseHealth(() => new Promise(r => { finish = r; }), async () => {});
   second.start(); await second.close(); finish(true); await delay(0); assert.equal(second.status(), 'unavailable');
+});
+
+test('academic contract normalizes optional values and rejects identity or coercion', async () => {
+  const { parseAcademicPatch } = await import('../build/database/profile-details-contract.js');
+  assert.deepEqual(parseAcademicPatch({
+    university: ' جامعة ', bio: '', weeklyGoalMinutes: 0,
+    academicYear: null, preferredLanguages: ['java', 'java', 'python'],
+  }), { university: 'جامعة', bio: null, weeklyGoalMinutes: 0, academicYear: null, preferredLanguages: ['java', 'python'] });
+  for (const value of [null, [], {}, { userId: 'other' }, { major: 4 }, { academicYear: '2' },
+    { bio: 'bad\ntext' }, { preferredLanguages: [null] }, { weeklyGoalMinutes: 10081 }]) {
+    assert.throws(() => parseAcademicPatch(value), /Invalid academic profile/);
+  }
 });

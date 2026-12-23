@@ -95,6 +95,7 @@ async function setup(t, options = {}) {
   const app = await createApp(config, {
     ...(options.disabled ? {} : { auth }),
     ...(options.profiles ? { profiles: options.profiles } : {}),
+    ...(options.details ? { details: options.details } : {}),
   });
 
   t.after(() => app.close());
@@ -941,4 +942,117 @@ test('logout revokes access to student profiles', async t => {
     fixture.calls.length,
     callsBefore
   );
+});
+
+
+function detailsFixture() {
+  const calls = [];
+  const state = { unavailable: false };
+  let details = {
+    userId: identity.id, university: null, major: null, bio: null, learningGoal: null,
+    academicYear: null, weeklyGoalMinutes: null, programmingLevel: null, learningFormat: null,
+    preferredLanguages: [], createdAt: '2026-12-23T00:00:00.000Z',
+    updatedAt: '2026-12-23T00:00:00.000Z',
+  };
+  const repository = {
+    async readOrCreate(userId) {
+      calls.push({ userId, method: 'read' });
+      if (state.unavailable) throw new Error('private database error');
+      return { ...details, secret: 'hidden' };
+    },
+    async update(userId, patch) {
+      calls.push({ userId, patch, method: 'update' });
+      if (state.unavailable) throw new Error('private database error');
+      details = { ...details, ...patch };
+      return { ...details, secret: 'hidden' };
+    },
+  };
+  return { calls, state, repository };
+}
+
+function patchDetails(app, cookie, payload, headers = {}) {
+  return app.inject({
+    method: 'PATCH', url: PATH + '/profile/details',
+    headers: { ...mutationHeaders, ...(cookie ? { cookie } : {}), ...headers },
+    payload,
+  });
+}
+
+test('academic details require verified identity; disabled and unavailable services fail closed', async t => {
+  const fixture = detailsFixture();
+  const { app, state } = await setup(t, { details: fixture.repository });
+  assert.equal((await get(app, '/profile/details')).statusCode, 401);
+  assert.equal((await patchDetails(app, undefined, { major: 'Blocked' })).statusCode, 401);
+  const disabled = await setup(t, { disabled: true, details: fixture.repository });
+  assert.equal((await get(disabled.app, '/profile/details')).statusCode, 503);
+  const missing = await setup(t);
+  const missingLogin = await login(missing.app);
+  assert.equal((await get(missing.app, '/profile/details', missingLogin.cookie)).statusCode, 503);
+  const loggedIn = await login(app);
+  state.unavailable = true;
+  assert.equal((await get(app, '/profile/details', loggedIn.cookie)).statusCode, 503);
+  assert.equal(fixture.calls.length, 0);
+});
+
+test('academic details expose only approved fields and normalize updates', async t => {
+  const fixture = detailsFixture();
+  const { app } = await setup(t, { details: fixture.repository });
+  const { cookie } = await login(app);
+  const response = await get(app, '/profile/details', cookie);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.json().details.userId, identity.id);
+  assert.equal(response.json().details.university, null);
+  assert.equal(Object.hasOwn(response.json().details, 'secret'), false);
+  const change = await patchDetails(app, cookie, {
+    university: ' جامعة تجريبية ', major: 'Computer Science', academicYear: 2,
+    weeklyGoalMinutes: 240, bio: ' ', preferredLanguages: ['java', 'python', 'java'],
+    programmingLevel: 'beginner', learningFormat: 'practice',
+  });
+  assert.equal(change.statusCode, 200);
+  assert.equal(change.json().details.university, 'جامعة تجريبية');
+  assert.equal(change.json().details.bio, null);
+  assert.deepEqual(change.json().details.preferredLanguages, ['java', 'python']);
+  assert.equal(fixture.calls[1].userId, identity.id);
+  const cleared = await patchDetails(app, cookie, { university: null, preferredLanguages: [] });
+  assert.equal(cleared.statusCode, 200);
+  assert.equal(cleared.json().details.university, null);
+  assert.equal(cleared.json().details.major, 'Computer Science');
+  assert.deepEqual(cleared.json().details.preferredLanguages, []);
+});
+
+test('academic details reject unsupported fields, invalid values and untrusted mutations', async t => {
+  const fixture = detailsFixture();
+  const { app } = await setup(t, { details: fixture.repository });
+  const { cookie } = await login(app);
+  for (const payload of [
+    {}, { userId: identity.id }, { role: 'admin' }, { email: 'a@b.invalid' },
+    { updatedAt: '2026-12-23' }, { university: 2 }, { university: 'x'.repeat(121) },
+    { bio: 'bad\ntext' }, { academicYear: 0 }, { academicYear: '2' },
+    { weeklyGoalMinutes: -1 }, { weeklyGoalMinutes: 10081 }, { weeklyGoalMinutes: 1.5 },
+    { programmingLevel: 'expert' }, { learningFormat: 'invalid' },
+    { preferredLanguages: ['unknown'] }, { preferredLanguages: [null] },
+    { preferredLanguages: null }, { preferredLanguages: Array(13).fill('java') },
+  ]) assert.equal((await patchDetails(app, cookie, payload)).statusCode, 400, JSON.stringify(payload));
+  assert.equal((await patchDetails(app, cookie, { major: 'Blocked' }, { origin: 'https://example.invalid' })).statusCode, 403);
+  assert.equal((await patchDetails(app, cookie, { major: 'Blocked' }, { 'x-masar-auth': '0' })).statusCode, 403);
+  assert.equal((await get(app, '/profile/details?userId=other', cookie)).statusCode, 400);
+  assert.equal(fixture.calls.length, 0);
+});
+
+test('academic details sanitize database outages and deny access after logout', async t => {
+  const fixture = detailsFixture();
+  const { app } = await setup(t, { details: fixture.repository });
+  const { cookie } = await login(app);
+  fixture.state.unavailable = true;
+  for (const response of [await get(app, '/profile/details', cookie), await patchDetails(app, cookie, { major: 'Test' })]) {
+    assert.equal(response.statusCode, 503);
+    assert.ok(!response.body.includes('private database error'));
+  }
+  fixture.state.unavailable = false;
+  assert.equal((await get(app, '/profile/details', cookie)).statusCode, 200);
+  assert.equal((await post(app, '/logout', cookie)).statusCode, 200);
+  const count = fixture.calls.length;
+  assert.equal((await get(app, '/profile/details', cookie)).statusCode, 401);
+  assert.equal((await patchDetails(app, cookie, { major: 'Blocked' })).statusCode, 401);
+  assert.equal(fixture.calls.length, count);
 });

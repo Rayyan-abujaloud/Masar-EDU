@@ -56,3 +56,29 @@ export const studentProfiles = masar.table('student_profiles', {
     sql`${t.role} = 'student'`
   ),
 ]);
+
+
+export const studentProfileDetails = masar.table('student_profile_details', {
+  userId: uuid('user_id').primaryKey().references(() => studentProfiles.userId, { onDelete: 'cascade' }),
+  university: text('university'),
+  major: text('major'),
+  bio: text('bio'),
+  learningGoal: text('learning_goal'),
+  academicYear: integer('academic_year'),
+  programmingLevel: text('programming_level'),
+  weeklyGoalMinutes: integer('weekly_goal_minutes'),
+  learningFormat: text('learning_format'),
+  preferredLanguages: text('preferred_languages').array().notNull().default(sql`'{}'::text[]`),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+}, t => [
+  check('student_details_university_valid', sql`${t.university} IS NULL OR (char_length(${t.university}) BETWEEN 1 AND 120 AND ${t.university} = btrim(${t.university}) AND ${t.university} !~ '[[:cntrl:]]')`),
+  check('student_details_major_valid', sql`${t.major} IS NULL OR (char_length(${t.major}) BETWEEN 1 AND 120 AND ${t.major} = btrim(${t.major}) AND ${t.major} !~ '[[:cntrl:]]')`),
+  check('student_details_bio_valid', sql`${t.bio} IS NULL OR (char_length(${t.bio}) BETWEEN 1 AND 500 AND ${t.bio} = btrim(${t.bio}) AND ${t.bio} !~ '[[:cntrl:]]')`),
+  check('student_details_learning_goal_valid', sql`${t.learningGoal} IS NULL OR (char_length(${t.learningGoal}) BETWEEN 1 AND 500 AND ${t.learningGoal} = btrim(${t.learningGoal}) AND ${t.learningGoal} !~ '[[:cntrl:]]')`),
+  check('student_details_academic_year_valid', sql`${t.academicYear} BETWEEN 1 AND 10`),
+  check('student_details_programming_level_valid', sql`${t.programmingLevel} IN ('beginner', 'intermediate', 'advanced')`),
+  check('student_details_weekly_goal_minutes_valid', sql`${t.weeklyGoalMinutes} BETWEEN 0 AND 10080`),
+  check('student_details_learning_format_valid', sql`${t.learningFormat} IN ('reading', 'practice', 'visual', 'mixed')`),
+  check('student_details_preferred_languages_valid', sql`cardinality(${t.preferredLanguages}) <= 12 AND (cardinality(${t.preferredLanguages}) = 0 OR (array_ndims(${t.preferredLanguages}) = 1 AND array_lower(${t.preferredLanguages}, 1) = 1)) AND array_position(${t.preferredLanguages}, NULL) IS NULL AND ${t.preferredLanguages} <@ ARRAY['java', 'python', 'sql', 'javascript', 'typescript', 'html', 'css', 'c', 'cpp', 'csharp', 'php', 'go']::text[]`),
+]);

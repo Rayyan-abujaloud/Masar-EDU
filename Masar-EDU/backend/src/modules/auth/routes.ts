@@ -7,6 +7,8 @@ import type {
 
 import type { createAuthService } from './service.js';
 import { parseProfilePatch, type createProfileRepository } from '../../database/profile-repository.js';
+import type { createProfileDetailsRepository } from '../../database/profile-details-repository.js';
+import { parseAcademicPatch, academicPatchSchema, academicResponseSchema } from '../../database/profile-details-contract.js';
 
 import {
   AUTH_ATTEMPT_TTL_MS,
@@ -18,6 +20,7 @@ type AuthService = ReturnType<typeof createAuthService>;
 interface AuthRoutesOptions {
   service?: AuthService;
   profiles?: ReturnType<typeof createProfileRepository>;
+  details?: ReturnType<typeof createProfileDetailsRepository>;
   frontendOrigin: string;
 }
 
@@ -117,7 +120,7 @@ export async function authRoutes(
   app: FastifyInstance,
   options: AuthRoutesOptions
 ): Promise<void> {
-  const { service, profiles, frontendOrigin } = options;
+  const { service, profiles, details, frontendOrigin } = options;
 
   await app.register(cookie);
 
@@ -499,4 +502,33 @@ export async function authRoutes(
       httpError(503);
     }
   });
+
+  // Separate academic contract; existing profile clients remain unchanged.
+  app.get(AUTH_PATH + '/profile/details', {
+    schema: { tags: ['Authentication'], querystring: emptyObject,
+      response: { 200: academicResponseSchema } },
+  }, async (request, reply) => {
+    const identity = await requireProfileIdentity(request, reply);
+    if (!details) httpError(503);
+    try {
+      return { details: await details.readOrCreate(identity.id) };
+    } catch { httpError(503); }
+  });
+
+  app.patch(AUTH_PATH + '/profile/details', {
+    onRequest: mutationGuard,
+    bodyLimit: 8192,
+    schema: { tags: ['Authentication'], querystring: emptyObject,
+      body: academicPatchSchema, response: { 200: academicResponseSchema } },
+  }, async (request, reply) => {
+    const identity = await requireProfileIdentity(request, reply);
+    if (!details) httpError(503);
+    let patch;
+    try { patch = parseAcademicPatch(request.body); }
+    catch { httpError(400); }
+    try {
+      return { details: await details.update(identity.id, patch) };
+    } catch { httpError(503); }
+  });
+
 }

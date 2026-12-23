@@ -11,7 +11,8 @@ import { systemRoutes, VERSION } from './modules/system/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import type { createAuthService } from './modules/auth/service.js';
 import type { createProfileRepository } from './database/profile-repository.js';
-export async function createApp(config: Readonly<Config>, options: { isReady?: () => boolean; database?: DatabaseHealth; auth?: ReturnType<typeof createAuthService>; profiles?: ReturnType<typeof createProfileRepository> } = {}) {
+import type { createProfileDetailsRepository } from './database/profile-details-repository.js';
+export async function createApp(config: Readonly<Config>, options: { isReady?: () => boolean; database?: DatabaseHealth; auth?: ReturnType<typeof createAuthService>; profiles?: ReturnType<typeof createProfileRepository>; details?: ReturnType<typeof createProfileDetailsRepository> } = {}) {
   let ready = false;
   const app = Fastify({
     logger: config.logLevel === 'silent' ? false : { level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] },
@@ -55,6 +56,7 @@ export async function createApp(config: Readonly<Config>, options: { isReady?: (
     frontendOrigin: config.frontendOrigin,
     ...(options.auth ? { service: options.auth } : {}),
     ...(options.profiles ? { profiles: options.profiles } : {}),
+    ...(options.details ? { details: options.details } : {}),
   });
   return app;
 }

@@ -23,7 +23,7 @@ function fixture(payload, status = 200) {
 test('client is inert until called and exposes only fixed operations', () => {
   const {api,calls} = fixture({});
   assert.ok(Object.isFrozen(api));
-  assert.deepEqual(Object.keys(api).sort(), ['getProfile','getSession','logout','startGoogle','updateProfile']);
+  assert.deepEqual(Object.keys(api).sort(), ['exportAccountData','getProfile','getProfileDetails','getSession','logout','startGoogle','updateProfile','updateProfileDetails']);
   assert.equal(calls.length, 0);
 });
 test('verified, guest and disabled sessions expose only approved fields', async () => {
@@ -110,4 +110,118 @@ test('HTTP, network and JSON failures are never reported as verified or guest', 
   await assert.rejects(offline.getSession(), /^Error: Authentication service unavailable$/);
   const malformed = createClient(async () => ({ok:true,json:async () => {throw new Error('private response');}}));
   await assert.rejects(malformed.getSession(), /^Error: Invalid authentication response$/);
+});
+
+const details = {userId:id, university:null, major:null, bio:null, learningGoal:null,
+  academicYear:null, weeklyGoalMinutes:null, programmingLevel:null, learningFormat:null,
+  preferredLanguages:[], createdAt:stamp, updatedAt:stamp};
+
+test('academic details use fixed paths and verified identity; private response fields are dropped', async () => {
+  const {api,calls} = fixture({details:{...details,secret:'private'}});
+  assert.deepEqual(await api.getProfileDetails(id),details);
+  assert.equal(calls[0].path, '/api/v1/auth/profile/details');
+  assert.equal(calls[0].options.method, 'GET');
+  assert.equal(calls[0].options.credentials, 'same-origin');
+  await assert.rejects(api.getProfileDetails('invalid'), /Invalid profile identity/);
+  assert.equal(calls.length, 1);
+  for (const value of [
+    {...details,userId:other}, {...details,academicYear:'1'}, {...details,bio:'bad\ntext'},
+    {...details,weeklyGoalMinutes:-1}, {...details,preferredLanguages:['java','java']},
+    {...details,preferredLanguages:['unknown']}, {...details,university:' padded '},
+    {...details,learningFormat:'invalid'}, {...details,major:undefined}, {...details,createdAt:'invalid'},
+  ]) await assert.rejects(fixture({details:value}).api.getProfileDetails(id), /Invalid authentication response/);
+});
+
+test('academic updates normalize optional fields, preserve zero and reject identity or role overrides', async () => {
+  const {api,calls} = fixture({details});
+  await api.updateProfileDetails(id,{ university:' جامعة ', bio:' ', weeklyGoalMinutes:0,
+    academicYear:null, preferredLanguages:['java','java','python'] });
+  assert.equal(calls[0].path,'/api/v1/auth/profile/details');
+  assert.equal(calls[0].options.method,'PATCH');
+  assert.deepEqual(calls[0].options.headers,{'Content-Type':'application/json','X-Masar-Auth':'1'});
+  assert.deepEqual(JSON.parse(calls[0].options.body),{university:'جامعة',bio:null,weeklyGoalMinutes:0,
+    academicYear:null,preferredLanguages:['java','python']});
+  for (const value of [null,[],{}, {userId:other}, {role:'admin'}, {createdAt:stamp},
+    {academicYear:0}, {weeklyGoalMinutes:'12'}, {preferredLanguages:[null]},
+    {major:'x'.repeat(121)}, {bio:'bad\ntext'}, {learningFormat:'unknown'}]) {
+    await assert.rejects(api.updateProfileDetails(id,value), /Invalid academic profile update/);
+  }
+  assert.equal(calls.length,1);
+  for (const status of [401,403,429,503]) {
+    await assert.rejects(fixture({error:'private'},status).api.getProfileDetails(id), error => error.status === status);
+  }
+});
+
+
+function exportFixture({sessions, basic = profile, academic = details, errorPath, errorStatus = 503} = {}) {
+  const calls = [];
+  let sessionIndex = 0;
+  const states = sessions || [
+    {status:'authenticated',user:{...user,secret:'private'}},
+    {status:'authenticated',user:{...user,token:'private'}},
+  ];
+  const api = createClient(async (path, options) => {
+    calls.push({path,options});
+    let data;
+    if (path.endsWith('/session')) data = states[sessionIndex++];
+    else if (path.endsWith('/profile/details')) data = {details:{...academic, token:'private'}};
+    else if (path.endsWith('/profile')) data = {profile:{...basic,secret:'private'}};
+    else assert.fail('Unexpected export request');
+    const status = path === errorPath ? errorStatus : 200;
+    return {ok:status === 200,status,json:async () => data};
+  });
+  return {api,calls};
+}
+test('account export projects verified identity and only owned account fields', async () => {
+  const {api,calls} = exportFixture();
+  const exported = await api.exportAccountData(id);
+  assert.deepEqual(Object.keys(exported).sort(),['details','exportedAt','format','identity','profile']);
+  assert.equal(exported.format,'masar-student-account-v1');
+  assert.ok(Number.isFinite(Date.parse(exported.exportedAt)));
+  assert.deepEqual(exported.identity,user);
+  assert.deepEqual(exported.profile,profile);
+  assert.deepEqual(exported.details,details);
+  assert.deepEqual(calls.map(c=>c.path), [
+    '/api/v1/auth/session','/api/v1/auth/profile','/api/v1/auth/profile/details','/api/v1/auth/session',
+  ]);
+  assert.ok(calls.every(c=>c.options.method === 'GET' && c.options.credentials === 'same-origin' && !c.options.body));
+  assert.ok(!JSON.stringify(exported).includes('private'));
+});
+
+test('account export refuses guest, disabled or mismatched session and incomplete reads', async () => {
+  for (const value of [{status:'guest'},{status:'disabled'},{status:'authenticated',user:{...user,id:other}}]) {
+    const {api,calls} = exportFixture({sessions:[value]});
+    await assert.rejects(api.exportAccountData(id),/Account session changed/);
+    assert.equal(calls.length,1);
+  }
+  for (const value of [{status:'guest'},{status:'authenticated',user:{...user,id:other}},
+    {status:'authenticated',user:{...user,email:'changed@example.invalid'}}]) {
+    await assert.rejects(exportFixture({sessions:[{status:'authenticated',user},value]}).api.exportAccountData(id),/Account session changed/);
+  }
+  await assert.rejects(exportFixture({basic:{...profile,userId:other}}).api.exportAccountData(id),/Invalid authentication response/);
+  await assert.rejects(exportFixture({academic:{...details,userId:other}}).api.exportAccountData(id),/Invalid authentication response/);
+  for (const path of ['/api/v1/auth/profile','/api/v1/auth/profile/details','/api/v1/auth/session']) {
+    await assert.rejects(exportFixture({errorPath:path}).api.exportAccountData(id),err=>err.status===503);
+  }
+});
+
+test('account export in progress cannot complete after logout is started', async () => {
+  let release;
+  let entered;
+  const waiting = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { entered = resolve; });
+  const api = createClient(async path => {
+    let data;
+    if (path.endsWith('/session')) data={status:'authenticated',user};
+    else if (path.endsWith('/profile/details')) { entered(); await waiting; data={details}; }
+    else if (path.endsWith('/profile')) data={profile};
+    else if (path.endsWith('/logout')) data={status:'guest',revocation:'confirmed'};
+    else assert.fail('Unexpected request');
+    return {ok:true,status:200,json:async()=>data};
+  });
+  const pending = api.exportAccountData(id);
+  await requested;
+  await api.logout();
+  release();
+  await assert.rejects(pending,/Account session changed/);
 });

@@ -9,7 +9,7 @@ async function main(): Promise<void> {
   const database = createRuntimeDatabase(process.env);
 
   const app = await createApp(config, {
-    ...(database ? { database, profiles: database.profiles } : {}),
+    ...(database ? { database, profiles: database.profiles, details: database.details } : {}),
     ...(auth ? { auth } : {}),
   }).catch(async (error: unknown) => {
     auth?.close();
