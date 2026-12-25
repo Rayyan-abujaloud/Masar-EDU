@@ -1,9 +1,9 @@
 name: Backend foundation
 on:
   push:
-    branches: [main, feature/backend-foundation, feature/backend-frontend-integration, feature/database-architecture, feature/database-frontend-integration, feature/authentication, feature/authentication-frontend]
+    branches: [main, feature/backend-foundation, feature/backend-frontend-integration, feature/database-architecture, feature/database-frontend-integration, feature/authentication, feature/authentication-frontend, feature/student-profile, feature/student-profile-frontend]
   pull_request:
-    branches: [main, feature/backend-foundation, feature/database-architecture, feature/authentication]
+    branches: [main, feature/backend-foundation, feature/database-architecture, feature/authentication, feature/student-profile]
 permissions:
   contents: read
 jobs:

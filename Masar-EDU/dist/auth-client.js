@@ -1,9 +1,9 @@
 /* Phase 05.3 — authentication transport and contract. No DOM or browser storage. */
 (function (root, factory) {
   'use strict';
-  const createClient = factory();
-  if (typeof module === 'object' && module.exports) module.exports = { createClient };
-  else root.MasarAuthClient = createClient();
+  const exports = factory();
+  if (typeof module === 'object' && module.exports) module.exports = exports;
+  else root.MasarAuthClient = exports.createClient();
 })(globalThis, function () {
   'use strict';
 
@@ -70,7 +70,69 @@
     return result;
   }
 
-  return function createClient(fetchImpl = (...args) => globalThis.fetch(...args)) {
+  // Shared, transport-independent academic validation for the browser and local bridge.
+  const academicText = Object.freeze({ university:120, major:120, bio:500, learningGoal:500 });
+  const academicIntegers = Object.freeze({ academicYear:[1,10], weeklyGoalMinutes:[0,10080] });
+  const academicEnums = Object.freeze({
+    programmingLevel:['beginner','intermediate','advanced'],
+    learningFormat:['reading','practice','visual','mixed'],
+  });
+  const studioLanguages = Object.freeze(['java','python','sql','javascript','typescript','html','css',
+    'c','cpp','csharp','php','go']);
+  const academicFields = Object.freeze([
+    ...Object.keys(academicText), ...Object.keys(academicIntegers),
+    ...Object.keys(academicEnums), 'preferredLanguages',
+  ]);
+
+  function normalizeAcademicPatch(value) {
+    const fail = () => { throw new Error('Invalid academic profile update'); };
+    if (!object(value)) fail();
+    const keys = Object.keys(value);
+    if (!keys.length || keys.some(key => !academicFields.includes(key))) fail();
+    const patch = {};
+    for (const key of keys) {
+      const field = value[key];
+      if (Object.hasOwn(academicText, key)) {
+        if (field !== null && (typeof field !== 'string' || /\p{Cc}/u.test(field) ||
+            [...field].length > academicText[key])) fail();
+        patch[key] = field === null ? null : field.trim() || null;
+      } else if (Object.hasOwn(academicIntegers, key)) {
+        const [min,max] = academicIntegers[key];
+        if (field !== null && (!Number.isInteger(field) || field < min || field > max)) fail();
+        patch[key] = field;
+      } else if (Object.hasOwn(academicEnums, key)) {
+        if (field !== null && !academicEnums[key].includes(field)) fail();
+        patch[key] = field;
+      } else {
+        if (!Array.isArray(field) || field.length > studioLanguages.length ||
+            Array.from(field).some(item => !studioLanguages.includes(item))) fail();
+        patch[key] = [...new Set(field)];
+      }
+    }
+    return patch;
+  }
+
+  function projectAcademicDetails(data, expectedId) {
+    if (!object(data) || !uuid(data.userId) ||
+        (expectedId !== undefined && data.userId !== expectedId) ||
+        !timestamp(data.createdAt) || !timestamp(data.updatedAt) ||
+        academicFields.some(key => !Object.hasOwn(data,key))) invalid();
+    const raw = Object.fromEntries(academicFields.map(key => [key,data[key]]));
+    let normalized;
+    try { normalized = normalizeAcademicPatch(raw); } catch { invalid(); }
+    // The backend returns canonical values. Reject malformed or noncanonical replies.
+    for (const key of academicFields) {
+      if (key === 'preferredLanguages') {
+        if (raw[key].length !== normalized[key].length ||
+            raw[key].some((item,index) => item !== normalized[key][index])) invalid();
+      } else if (raw[key] !== normalized[key]) invalid();
+    }
+    return {userId:data.userId, ...normalized, createdAt:data.createdAt, updatedAt:data.updatedAt};
+  }
+
+  function createClient(fetchImpl = (...args) => globalThis.fetch(...args)) {
+    // Prevent a pending export from completing after this client starts logout.
+    let logoutGeneration = 0;
     async function request(path, method = 'GET', body = {}) {
       const options = {method, credentials:'same-origin', cache:'no-store',
         redirect:'error', signal:AbortSignal.timeout(12000)};
@@ -93,7 +155,10 @@
     return Object.freeze({
       async getSession() { return session(await request('session')); },
       async startGoogle() { return authorization(await request('google/start', 'POST')); },
-      async logout() { return logout(await request('logout', 'POST')); },
+      async logout() {
+        logoutGeneration++;
+        return logout(await request('logout', 'POST'));
+      },
       async getProfile(id) {
         requireIdentity(id);
         return profile(await request('profile'), id);
@@ -102,6 +167,41 @@
         requireIdentity(id);
         return profile(await request('profile', 'PATCH', normalizePatch(patch)), id);
       },
+      async getProfileDetails(id) {
+        requireIdentity(id);
+        return projectAcademicDetails((await request('profile/details')).details, id);
+      },
+      async updateProfileDetails(id, patch) {
+        requireIdentity(id);
+        return projectAcademicDetails((await request('profile/details', 'PATCH', normalizeAcademicPatch(patch))).details, id);
+      },
+      async exportAccountData(id) {
+        requireIdentity(id);
+        const generation = logoutGeneration;
+        const check = async () => {
+          const current = session(await request('session'));
+          if (generation !== logoutGeneration || current.status !== 'authenticated' ||
+              current.user.id !== id) throw new Error('Account session changed');
+          return current.user;
+        };
+        const initial = await check();
+        const [basic, details] = await Promise.all([
+          request('profile').then(data => profile(data,id)),
+          request('profile/details').then(data => projectAcademicDetails(data.details,id)),
+        ]);
+        const verified = await check();
+        if (initial.email !== verified.email || generation !== logoutGeneration) {
+          throw new Error('Account session changed');
+        }
+        // Account-only export, not a backup or an atomic database snapshot.
+        return {
+          format:'masar-student-account-v1', exportedAt:new Date().toISOString(),
+          identity:{id:verified.id,email:verified.email}, profile:basic, details,
+        };
+      },
     });
-  };
+  }
+  return Object.freeze({ createClient, academicContract:Object.freeze({
+    normalizePatch:normalizeAcademicPatch, projectDetails:projectAcademicDetails,
+  }) });
 });

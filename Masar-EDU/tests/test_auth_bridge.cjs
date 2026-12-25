@@ -729,3 +729,89 @@ test('profile bridge rejects invalid roles and malformed upstream data', async t
     assert.equal(response.status, 503);
   }
 });
+
+
+const detailsFixture = {
+  userId: profileFixture.userId, university: null, major: null, bio: null, learningGoal: null,
+  academicYear: null, weeklyGoalMinutes: null, programmingLevel: null, learningFormat: null,
+  preferredLanguages: [], createdAt: profileFixture.createdAt, updatedAt: profileFixture.updatedAt,
+};
+function patchAcademic(base, payload, headers = {}) {
+  return fetch(base + PATH + '/profile/details', {
+    method: 'PATCH', headers: { ...mutationHeaders, ...headers }, body: JSON.stringify(payload),
+  });
+}
+test('academic bridge accepts fixed GET path and forwards only session cookie', async t => {
+  let received;
+  const port = await listen(t, (req, res) => {
+    received = { url: req.url, headers: req.headers };
+    json(res, 200, { details: { ...detailsFixture, privateData: 'secret' }, extra: 'hidden' });
+  });
+  const base = await gateway(t, port);
+  const response = await fetch(base + PATH + '/profile/details', {
+    headers: {cookie: `masar_auth_attempt=${ATTEMPT}; masar_auth_session=${SESSION}; other=x`},
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {details: detailsFixture});
+  assert.equal(received.url, PATH + '/profile/details');
+  assert.equal(received.headers.cookie, `masar_auth_session=${SESSION}`);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+});
+
+test('academic bridge permits bounded multilingual patches without weakening basic profile size limit', async t => {
+  let received;
+  let count = 0;
+  const port = await listen(t, async (req, res) => {
+    count++;
+    let body = '';
+    for await (const chunk of req) body += chunk.toString();
+    received = JSON.parse(body);
+    json(res, 200, { details: {...detailsFixture, ...received} });
+  });
+  const base = await gateway(t, port);
+  const patch = {bio:'ع'.repeat(500), learningGoal:'ج'.repeat(500), weeklyGoalMinutes:0,
+    preferredLanguages:['java','python']};
+  const res = await patchAcademic(base, patch, {cookie:`masar_auth_session=${SESSION}`});
+  assert.equal(res.status, 200);
+  assert.deepEqual(received, patch);
+  assert.deepEqual((await res.json()).details.preferredLanguages, ['java','python']);
+  assert.equal((await patchAcademic(base, {bio:'x'.repeat(8192)})).status, 400);
+  assert.equal((await fetch(base + PATH + '/profile', {
+    method:'PATCH',headers:mutationHeaders,body:JSON.stringify({displayName:'x'.repeat(2048)}),
+  })).status, 400);
+  assert.equal(count,1);
+});
+
+test('academic bridge rejects unapproved fields, query overrides and untrusted methods before forwarding', async t => {
+  const port = await listen(t, (_req,res) => { json(res,500,{}); assert.fail('Unexpected upstream request'); });
+  const base = await gateway(t, port);
+  for (const payload of [null, [], {}, {userId:detailsFixture.userId}, {role:'admin'},
+    {email:'student@example.invalid'}, {updatedAt:'2026-12-23'}, {major:'x'.repeat(121)},
+    {learningGoal:'bad\ntext'}, {academicYear:0}, {weeklyGoalMinutes:'0'},
+    {preferredLanguages:[null]}, {preferredLanguages:['unknown']}, {programmingLevel:'expert'}, {learningFormat:'invalid'}]) {
+    assert.equal((await patchAcademic(base,payload)).status, 400,JSON.stringify(payload));
+  }
+  assert.equal((await patchAcademic(base,{major:'Blocked'},{origin:'https://example.invalid'})).status,403);
+  assert.equal((await patchAcademic(base,{major:'Blocked'},{'x-masar-auth':'0'})).status,403);
+  assert.equal((await post(base,'/profile/details')).status,405);
+  assert.equal((await fetch(base + PATH + '/profile/details?userId=other')).status,400);
+});
+
+test('academic bridge rejects malformed upstream data and sanitizes errors', async t => {
+  let mode = {details:{...detailsFixture, userId:'invalid'}};
+  let status = 200;
+  const port = await listen(t, (_req,res) => json(res,status,mode));
+  const base = await gateway(t,port);
+  for (const value of [
+    {...detailsFixture,userId:'invalid'}, {...detailsFixture,major:undefined}, {...detailsFixture,bio:'bad\ntext'},
+    {...detailsFixture,weeklyGoalMinutes:-1}, {...detailsFixture,preferredLanguages:['java','java']},
+  ]) {
+    mode = {details:value};
+    assert.equal((await fetch(base + PATH + '/profile/details')).status,503);
+  }
+  status = 401;
+  mode = {error:{message:'private provider error'}};
+  const response = await fetch(base + PATH + '/profile/details');
+  assert.equal(response.status,401);
+  assert.ok(!(await response.text()).includes('private provider error'));
+});

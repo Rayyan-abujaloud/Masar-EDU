@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import { createProfileRepository } from '../build/database/profile-repository.js';
+import { createProfileDetailsRepository } from '../build/database/profile-details-repository.js';
 import assert from 'node:assert/strict';
 
 import {
@@ -50,14 +51,28 @@ test('real local PostgreSQL: catalog, migrations, restricted role and student pr
 
   const files = await readMigrations();
 
-  assert.equal(files.length, 2);
+  assert.equal(files.length, 3);
 
-  const applied = await applyMigrations(
-    admin,
-    files
-  );
-
-  assert.ok([0, 1, 2].includes(applied));
+  const [historyTable] = await admin`select to_regclass('masar_migrations.history')::text as name`;
+  const history = historyTable.name
+    ? await admin`select name from masar_migrations.history order by name`
+    : [];
+  if (history.length <= 2) await applyMigrations(admin, files.slice(0, 2));
+  else await applyMigrations(admin, files);
+  const existingStudent = randomUUID();
+  await admin`insert into masar.student_profiles(user_id, display_name, locale)
+    values (${existingStudent}, 'Existing profile', 'en')`;
+  try {
+    const [before] = await admin`select * from masar.student_profiles where user_id = ${existingStudent}`;
+    const applied = await applyMigrations(admin, files);
+    assert.equal(applied, history.length <= 2 ? 1 : 0);
+    const [after] = await admin`select * from masar.student_profiles where user_id = ${existingStudent}`;
+    assert.deepEqual(after, before);
+    assert.equal((await admin`select * from masar.student_profile_details where user_id = ${existingStudent}`).length, 0);
+    console.log('PASS: Existing profile unchanged; academic details created only when requested');
+  } finally {
+    await admin`delete from masar.student_profiles where user_id = ${existingStudent}`;
+  }
 
   assert.equal(
     await applyMigrations(admin, files),
@@ -81,7 +96,7 @@ test('real local PostgreSQL: catalog, migrations, restricted role and student pr
     applyMigrations(admin, [
       ...files,
       {
-        name: '0003_rollback_test.sql',
+        name: '0004_rollback_test.sql',
         content,
         checksum: createHash('sha256')
           .update(content)
@@ -100,7 +115,7 @@ test('real local PostgreSQL: catalog, migrations, restricted role and student pr
   `;
 
   assert.equal(rollback.probe, null);
-  assert.equal(Number(rollback.history), 2);
+  assert.equal(Number(rollback.history), 3);
 
   // Existing catalog constraints.
 
@@ -145,7 +160,7 @@ test('real local PostgreSQL: catalog, migrations, restricted role and student pr
   const catalog = createCatalogRepository(runtime);
 
   assert.equal(await catalog.probe(), true);
-  assert.equal(await catalog.schemaVersion(), 2);
+  assert.equal(await catalog.schemaVersion(), 3);
 
   assert.equal((await catalog.listCourses()).length, 1);
 
@@ -208,7 +223,7 @@ test('real local PostgreSQL: catalog, migrations, restricted role and student pr
       and c.relrowsecurity
   `;
 
-  assert.equal(Number(rls.enabled), 5);
+  assert.equal(Number(rls.enabled), 6);
 
   // Student profile security tests.
 
@@ -264,6 +279,63 @@ test('real local PostgreSQL: catalog, migrations, restricted role and student pr
         assert.equal(profile.display_name, '');
       });
     }
+
+    // Optional details are lazy, and identities remain transaction scoped.
+    assert.equal((await runtime`select * from masar.student_profile_details`).length, 0);
+    await assert.rejects(runtime`insert into masar.student_profile_details(user_id) values (${studentA})`, e => e.code === '42501');
+    for (const id of [studentA, studentB]) {
+      await withIdentity(id, async tx => {
+        const [details] = await tx`insert into masar.student_profile_details(user_id)
+          values (${id}) returning *`;
+        assert.equal(details.user_id, id);
+        assert.equal(details.university, null);
+        assert.equal(details.weekly_goal_minutes, null);
+        assert.deepEqual(details.preferred_languages, []);
+      });
+    }
+    await withIdentity(studentA, async tx => {
+      const [details] = await tx`update masar.student_profile_details
+        set university = 'جامعة تجريبية', major = 'Computer Science',
+          academic_year = 2, programming_level = 'beginner',
+          weekly_goal_minutes = 300, learning_format = 'practice',
+          preferred_languages = ARRAY['java', 'python']::text[],
+          bio = 'Student', learning_goal = 'Learn Java'
+        where user_id = ${studentA} returning *`;
+      assert.equal(details.university, 'جامعة تجريبية');
+      assert.equal(details.weekly_goal_minutes, 300);
+      assert.deepEqual(details.preferred_languages, ['java', 'python']);
+      assert.ok(details.updated_at >= details.created_at);
+      assert.equal((await tx`select * from masar.student_profile_details`).length, 1);
+      assert.equal((await tx`update masar.student_profile_details set major = 'Blocked'
+        where user_id = ${studentB} returning user_id`).length, 0);
+    });
+    await withIdentity(studentB, async tx => {
+      const [details] = await tx`select * from masar.student_profile_details`;
+      assert.equal(details.user_id, studentB);
+      assert.equal(details.major, null);
+    });
+    await assert.rejects(withIdentity(studentA, tx => tx`insert into masar.student_profile_details(user_id)
+      values (${studentB})`), e => e.code === '42501');
+    await assert.rejects(withIdentity(studentC, tx => tx`insert into masar.student_profile_details(user_id)
+      values (${studentC})`), e => e.code === '23503');
+    for (const operation of [
+      tx => tx`update masar.student_profile_details set user_id = ${studentB}`,
+      tx => tx`update masar.student_profile_details set updated_at = now()`,
+      tx => tx`delete from masar.student_profile_details`,
+      tx => tx`insert into masar.student_profile_details(user_id, major) values (${studentA}, 'Blocked')`,
+    ]) await assert.rejects(withIdentity(studentA, operation), e => e.code === '42501');
+    for (const operation of [
+      tx => tx`update masar.student_profile_details set university = ${'x'.repeat(121)}`,
+      tx => tx`update masar.student_profile_details set bio = ${'bad\ntext'}`,
+      tx => tx`update masar.student_profile_details set academic_year = 0`,
+      tx => tx`update masar.student_profile_details set weekly_goal_minutes = -1`,
+      tx => tx`update masar.student_profile_details set programming_level = 'invalid'`,
+      tx => tx`update masar.student_profile_details set learning_format = 'invalid'`,
+      tx => tx`update masar.student_profile_details set preferred_languages = ARRAY['unknown']::text[]`,
+      tx => tx`update masar.student_profile_details set preferred_languages = ARRAY[NULL]::text[]`,
+    ]) await assert.rejects(withIdentity(studentA, operation), e => e.code === '23514');
+    assert.equal((await runtime`select * from masar.student_profile_details`).length, 0);
+    console.log('PASS: Academic details, field constraints and RLS isolation');
 
     // Student A cannot read student B.
 
@@ -430,6 +502,30 @@ test('real local PostgreSQL: catalog, migrations, restricted role and student pr
 
     const unchanged = await profiles.readOrCreate(studentA);
     assert.equal(unchanged.displayName, 'Student A');
+
+    const detailsRepository = createProfileDetailsRepository(runtime);
+    const [detailsFirst, detailsSecond] = await Promise.all([
+      detailsRepository.readOrCreate(studentC), detailsRepository.readOrCreate(studentC),
+    ]);
+    assert.deepEqual(detailsFirst, detailsSecond);
+    assert.equal(detailsFirst.userId, studentC);
+    assert.equal(detailsFirst.major, null);
+    const academicUpdated = await detailsRepository.update(studentC, {
+      university: ' Test University ', preferredLanguages: ['java', 'java'],
+      weeklyGoalMinutes: 240,
+    });
+    assert.equal(academicUpdated.university, 'Test University');
+    assert.deepEqual(academicUpdated.preferredLanguages, ['java']);
+    assert.deepEqual(await detailsRepository.readOrCreate(studentC), academicUpdated);
+    const cleared = await detailsRepository.update(studentC, { university: null });
+    assert.equal(cleared.university, null);
+    assert.equal(cleared.weeklyGoalMinutes, 240);
+    assert.equal((await detailsRepository.readOrCreate(studentA)).major, 'Computer Science');
+    assert.equal((await profiles.readOrCreate(studentC)).displayName, 'Student C');
+    await assert.rejects(detailsRepository.update(studentC, { userId: studentA }), /Invalid academic profile/);
+    await assert.rejects(detailsRepository.update(studentC, { weeklyGoalMinutes: -1 }), /Invalid academic profile/);
+    await assert.rejects(detailsRepository.readOrCreate('invalid'), /Invalid profile identity/);
+    console.log('PASS: Academic repository concurrent creation, normalized updates and identity isolation');
 
     console.log('PASS: Profile repository creation, update and concurrent access');
 

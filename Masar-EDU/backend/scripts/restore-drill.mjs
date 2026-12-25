@@ -1,5 +1,5 @@
 ﻿// Restore into a disposable local database only.
-// Supports schema versions 1 and 2.
+// Supports schema versions 1, 2 and 3.
 
 import { spawn } from 'node:child_process';
 import { open } from 'node:fs/promises';
@@ -142,7 +142,8 @@ try {
 
   if (
     result !== '1|1|7|26|1' &&
-    result !== '2|1|7|26|2'
+    result !== '2|1|7|26|2' &&
+    result !== '3|1|7|26|3'
   ) {
     throw new Error('Restored catalog validation failed');
   }
@@ -190,7 +191,7 @@ try {
     throw new Error('Catalog permissions validation failed');
   }
 
-  if (version === 2) {
+  if (version >= 2) {
     stage = 'restore student profile privileges';
 
     await query(`
@@ -389,6 +390,76 @@ try {
     console.log(
       'PASS: Restored student profile permissions and RLS'
     );
+  }
+
+  if (version === 3) {
+    stage = 'restore academic profile privileges';
+    await query(`
+      REVOKE ALL ON TABLE masar.student_profile_details FROM PUBLIC, masar_runtime;
+      GRANT SELECT ON masar.student_profile_details TO masar_runtime;
+      GRANT INSERT (user_id) ON masar.student_profile_details TO masar_runtime;
+      GRANT UPDATE (university, major, bio, learning_goal, academic_year,
+        programming_level, weekly_goal_minutes, learning_format, preferred_languages)
+      ON masar.student_profile_details TO masar_runtime;
+    `);
+    stage = 'validate restored academic profile permissions';
+    const detailsPermissions = await query(`
+      SELECT
+        has_table_privilege('masar_runtime', 'masar.student_profile_details', 'SELECT')
+        AND NOT has_table_privilege('masar_runtime', 'masar.student_profile_details', 'DELETE')
+        AND NOT has_table_privilege('masar_runtime', 'masar.student_profile_details', 'TRUNCATE')
+        AND (
+          SELECT bool_and(
+            has_column_privilege('masar_runtime', 'masar.student_profile_details', attname, 'INSERT') = (attname = 'user_id')
+            AND has_column_privilege('masar_runtime', 'masar.student_profile_details', attname, 'UPDATE') =
+              (attname IN ('university', 'major', 'bio', 'learning_goal', 'academic_year',
+                'programming_level', 'weekly_goal_minutes', 'learning_format', 'preferred_languages'))
+          )
+          FROM pg_attribute
+          WHERE attrelid = 'masar.student_profile_details'::regclass AND attnum > 0 AND NOT attisdropped
+        )
+        AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'masar.student_profile_details'::regclass)
+        AND (SELECT count(*) = 3 FROM pg_policies
+          WHERE schemaname = 'masar' AND tablename = 'student_profile_details')
+    `);
+    if (detailsPermissions !== 't') throw new Error('Academic profile privileges validation failed');
+    stage = 'validate restored academic profile isolation';
+    await query(`
+      BEGIN;
+      SET LOCAL ROLE masar_runtime;
+      DO $$
+      DECLARE
+        a uuid := gen_random_uuid();
+        b uuid := gen_random_uuid();
+        changed_count integer;
+      BEGIN
+        PERFORM set_config('masar.user_id', '', true);
+        IF EXISTS (SELECT 1 FROM masar.student_profile_details) THEN
+          RAISE EXCEPTION 'Academic details visible without identity';
+        END IF;
+        PERFORM set_config('masar.user_id', a::text, true);
+        INSERT INTO masar.student_profiles(user_id) VALUES (a);
+        INSERT INTO masar.student_profile_details(user_id) VALUES (a);
+        UPDATE masar.student_profile_details SET major = 'Restore sample' WHERE user_id = a;
+        PERFORM set_config('masar.user_id', b::text, true);
+        INSERT INTO masar.student_profiles(user_id) VALUES (b);
+        INSERT INTO masar.student_profile_details(user_id) VALUES (b);
+        IF (SELECT count(*) FROM masar.student_profile_details) <> 1
+          OR EXISTS (SELECT 1 FROM masar.student_profile_details WHERE user_id = a) THEN
+          RAISE EXCEPTION 'Academic details isolation failed';
+        END IF;
+        UPDATE masar.student_profile_details SET major = 'Blocked' WHERE user_id = a;
+        GET DIAGNOSTICS changed_count = ROW_COUNT;
+        IF changed_count <> 0 THEN RAISE EXCEPTION 'Cross-account update'; END IF;
+        PERFORM set_config('masar.user_id', a::text, true);
+        IF NOT EXISTS (SELECT 1 FROM masar.student_profile_details WHERE user_id = a AND major = 'Restore sample') THEN
+          RAISE EXCEPTION 'Own academic data missing';
+        END IF;
+      END;
+      $$;
+      ROLLBACK;
+    `);
+    console.log('PASS: Restored academic profile permissions and RLS');
   }
 
   console.log(

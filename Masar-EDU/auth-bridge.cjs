@@ -2,9 +2,11 @@
 
 const http = require('node:http');
 const { randomUUID } = require('node:crypto');
+const { academicContract } = require('./dist/auth-client.js');
 
 const ORIGIN = 'http://127.0.0.1:5500';
 const PREFIX = '/api/v1/auth';
+const DETAILS = PREFIX + '/profile/details';
 
 const ATTEMPT = 'masar_auth_attempt';
 const SESSION = 'masar_auth_session';
@@ -15,6 +17,7 @@ const ROUTES = new Map([
   [`${PREFIX}/session`, 'GET'],
   [`${PREFIX}/logout`, 'POST'],
   [`${PREFIX}/profile`, ['GET', 'PATCH']],
+  [DETAILS, ['GET', 'PATCH']],
 ]);
 
 const CALLBACK_KEYS = new Map([
@@ -58,7 +61,7 @@ function allowedCookies(pathname) {
 
   if (
     pathname === `${PREFIX}/session` ||
-    pathname === `${PREFIX}/profile`
+    pathname === `${PREFIX}/profile` || pathname === DETAILS
   ) {
     return new Set([SESSION]);
   }
@@ -241,6 +244,11 @@ function validMutationPayload(pathname, payload) {
 
   const keys = Object.keys(payload);
 
+  if (pathname === DETAILS) {
+    try { academicContract.normalizePatch(payload); return true; }
+    catch { return false; }
+  }
+
   if (pathname !== `${PREFIX}/profile`) {
     return keys.length === 0;
   }
@@ -321,6 +329,10 @@ function validateSuccess(pathname, payload) {
         revocation: payload.revocation,
       };
     }
+  }
+
+  if (pathname === DETAILS) {
+    return { details: academicContract.projectDetails(payload.details) };
   }
 
   if (pathname === `${PREFIX}/profile`) {
@@ -478,6 +490,7 @@ function createAuthBridge({
       return true;
     }
 
+    const bodyLimit = pathname === DETAILS ? 8192 : 1024;
     const length = req.headers['content-length'];
 
     if (
@@ -498,7 +511,7 @@ function createAuthBridge({
         typeof length !== 'string' ||
         !/^\d{1,4}$/.test(length) ||
         Number(length) < 2 ||
-        Number(length) > 1024
+        Number(length) > bodyLimit
       )
     ) {
       fail(400);
@@ -685,7 +698,7 @@ function createAuthBridge({
 
       bytes += chunk.length;
 
-      if (bytes > 1024) {
+      if (bytes > bodyLimit) {
         if (finish()) fail(413);
         return;
       }
