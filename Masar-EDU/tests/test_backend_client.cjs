@@ -2,7 +2,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {routes,createClient,createMonitor,ApiError} = require('../dist/backend-client.js');
-const payloads = {live:{status:'ok'},ready:{status:'ready',checks:{configuration:'ok',application:'ok',database:'disabled'}},status:{status:'ok',apiVersion:'v1',uptimeSeconds:124},version:{application:'Masar EDU',version:'2.18.0',apiVersion:'v1'},capabilities:{backend:true,database:false,authentication:false,cloudSync:false,remoteExecution:false}};
+const payloads = {live:{status:'ok'},ready:{status:'ready',checks:{configuration:'ok',application:'ok',database:'disabled'}},status:{status:'ok',apiVersion:'v1',uptimeSeconds:124},version:{application:'Masar EDU',version:'2.19.0',apiVersion:'v1'},capabilities:{backend:true,database:false,authentication:false,cloudSync:false,remoteExecution:false}};
 const reply = (data,status=200,headers={}) => new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json','x-request-id':'abc-123',...headers}});
 test('five allowed relative GET endpoints, no arbitrary URL or writes',async()=>{
  let count=0;const client=createClient({fetchImpl:async(path,options)=>{const key=Object.keys(routes).find(k=>routes[k]===path);assert.ok(key);assert.equal(options.method,'GET');assert.equal(options.redirect,'error');assert.equal(options.cache,'no-store');count++;return reply(payloads[key]);}});

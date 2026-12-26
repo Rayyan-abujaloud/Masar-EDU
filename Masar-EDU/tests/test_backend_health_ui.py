@@ -17,13 +17,13 @@ CAPS = dict(backend=True, database=False, authentication=False, cloudSync=False,
 class Fixture(BaseHTTPRequestHandler):
     def log_message(self, *_): pass
     def do_GET(self):
-        responses = {'/health/live': {'status':'ok'}, '/health/ready': {'status':'ready','checks':{'configuration':'ok','application':'ok','database':'disabled'}}, '/api/v1/system/status': {'status':'ok','apiVersion':'v1','uptimeSeconds':3724}, '/api/v1/system/version': {'application':'Masar EDU','version':'2.18.0','apiVersion':'v1'}, '/api/v1/system/capabilities': CAPS}
+        responses = {'/health/live': {'status':'ok'}, '/health/ready': {'status':'ready','checks':{'configuration':'ok','application':'ok','database':'disabled'}}, '/api/v1/system/status': {'status':'ok','apiVersion':'v1','uptimeSeconds':3724}, '/api/v1/system/version': {'application':'Masar EDU','version':'2.19.0','apiVersion':'v1'}, '/api/v1/system/capabilities': CAPS}
         body=responses.get(self.path); status=200 if body else 404
         if MODE=='degraded' and self.path=='/health/ready':
             status=503; body={'status':'not_ready','checks':{'configuration':'ok','application':'unavailable','database':'unavailable'}}
         if MODE in ('db_ready','db_checking','degraded'):
             if self.path=='/api/v1/system/capabilities':
-                body=dict(CAPS,database=True)
+                body=dict(CAPS,database=True,authentication=True,cloudSync=MODE=='db_ready')
             if self.path=='/health/ready' and MODE=='db_ready':
                 status=200
                 body={'status':'ready','checks':{'configuration':'ok','application':'ok','database':'ready'}}
@@ -76,12 +76,14 @@ try:
         goto('/system-health/','en'); root=page.locator('#backend-health'); badge=page.locator('[data-backend-indicator]')
         db_badge=page.locator('[data-database-indicator]')
         db_panel=page.locator('#database-status')
-        expect(root).to_have_attribute('data-state','connected'); expect(root.get_by_role('heading',name='System Health')).to_be_visible(); expect(root.get_by_text('1h 2m 4s')).to_be_visible(); expect(root.get_by_text('2.18.0',exact=True)).to_be_visible(); assert root.get_by_text('Not implemented',exact=True).count()==3; assert root.locator('.bh-route').count()==5
+        expect(root).to_have_attribute('data-state','connected'); expect(root.get_by_role('heading',name='System Health')).to_be_visible(); expect(root.get_by_text('1h 2m 4s')).to_be_visible(); expect(root.get_by_text('2.19.0',exact=True)).to_be_visible(); assert root.get_by_text('Not implemented',exact=True).count()==2; assert root.locator('.bh-route').count()==5
         expect(db_badge).to_have_attribute('data-state','disabled')
         expect(db_panel).to_have_attribute('data-state','disabled')
         expect(db_badge.locator('strong')).to_have_text('Database')
         expect(db_panel.get_by_role('heading',name='Database Status')).to_be_visible()
         expect(root.get_by_text('Not configured',exact=True)).to_be_visible()
+        sync_cap = root.locator('.bh-cap').filter(has_text='Chapter and lab sync (pilot)')
+        expect(sync_cap.locator('.bh-result')).to_have_text('Not available')
         page.evaluate("localStorage.setItem('masar-health-test-sentinel','unchanged')")
         if os.environ.get('MASAR_HEALTH_SCREENSHOT'): page.screenshot(path=os.environ['MASAR_HEALTH_SCREENSHOT'],full_page=True)
         # Resume from a hidden tab must discard stale live metrics immediately.
@@ -94,6 +96,7 @@ try:
         refresh.click()
         expect(db_badge).to_have_attribute('data-state','ready')
         expect(db_panel).to_have_attribute('data-state','ready')
+        expect(sync_cap.locator('.bh-result')).to_have_text('Available')
         expect(root.get_by_text('Configured',exact=True)).to_be_visible()
         expect(refresh).to_have_attribute('aria-disabled','false')
 
@@ -108,6 +111,7 @@ try:
         MODE='degraded'; root.get_by_role('button',name='Refresh checks').click(); expect(root).to_have_attribute('data-state','degraded'); expect(root.get_by_text('Application is not ready.')).to_be_visible(); expect(badge).to_have_attribute('data-state','degraded')
         expect(db_badge).to_have_attribute('data-state','unavailable')
         expect(db_panel).to_have_attribute('data-state','unavailable')
+        expect(sync_cap.locator('.bh-result')).to_have_text('Not available')
         MODE='limited'; root.get_by_role('button',name='Refresh checks').click(); expect(root.get_by_text('Too many requests; try again later.')).to_be_visible(); expect(root.get_by_text('Request ID: fixture-123')).to_be_visible(); assert 'private upstream message' not in root.inner_text()
         MODE='online'; root.get_by_role('button',name='Refresh checks').click(); expect(root).to_have_attribute('data-state','connected'); server.shutdown(); server.server_close(); server=None
         root.get_by_role('button',name='Refresh checks').click(); expect(root).to_have_attribute('data-state','disconnected'); assert root.locator('.bh-value').all_inner_texts()==['—']*4; assert page.evaluate("localStorage.getItem('masar-health-test-sentinel')")=='unchanged'

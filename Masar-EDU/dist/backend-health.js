@@ -28,7 +28,7 @@
   const labels = {connecting:t('جارٍ الفحص','Checking'), connected:t('متصل','Connected'), degraded:t('اتصال جزئي','Degraded'), disconnected:t('وضع محلي','Local mode'), reconnecting:t('إعادة الاتصال','Reconnecting')};
   const messages = {NETWORK_ERROR:t('تعذّر الوصول إلى الخدمة.','Could not reach the service.'),TIMEOUT:t('انتهت مهلة الطلب.','Request timed out.'),BACKEND_UNAVAILABLE:t('الخادم المحلي غير متاح.','Local backend is unavailable.'),UNAVAILABLE:t('الخدمة غير متاحة.','Service unavailable.'),NOT_FOUND:t('مسار API غير متاح في بيئة التشغيل الحالية.','API route is unavailable in this environment.'),RATE_LIMITED:t('طلبات كثيرة؛ حاول لاحقًا.','Too many requests; try again later.'),FORBIDDEN:t('الوصول مرفوض.','Access denied.'),HTTP_ERROR:t('أعاد الخادم خطأ.','The server returned an error.'),INVALID_RESPONSE:t('استجابة غير متوافقة مع عقد API.','Response does not match the API contract.'),CANCELLED:t('أُلغي الطلب.','Request cancelled.')};
   const names = {live:t('استجابة العملية','Liveness'),ready:t('جاهزية التطبيق','Readiness'),status:t('حالة النظام','System status'),version:t('الإصدار','Version'),capabilities:t('الإمكانات','Capabilities')};
-  const capLabels = {backend:t('الخادم الأساسي','Backend foundation'),database:t('قاعدة البيانات','Database'),authentication:t('المصادقة','Authentication'),cloudSync:t('المزامنة السحابية','Cloud sync'),remoteExecution:t('التنفيذ عبر الخادم الجديد','Remote execution (new backend)')};
+  const capLabels = {backend:t('الخادم الأساسي','Backend foundation'),database:t('قاعدة البيانات','Database'),authentication:t('المصادقة','Authentication'),cloudSync:t('مزامنة الفصول والمختبرات (تجريبية)','Chapter and lab sync (pilot)'),remoteExecution:t('التنفيذ عبر الخادم الجديد','Remote execution (new backend)')};
   const node = (tag, cls, content) => {const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el;};
   const date = v => v === null ? '—' : new Date(v).toLocaleTimeString(en?'en-GB':'ar-JO',{hour:'2-digit',minute:'2-digit',second:'2-digit',numberingSystem:'latn'});
   const setText = (el, value) => {if(el.textContent!==value)el.textContent=value;};
@@ -66,7 +66,7 @@
     }panel.append(list);
     capPanel.append(node('h2','',t('إمكانات الخادم','Backend capabilities')),node('p','bh-muted',t('القيم المعلنة من الخادم، وليست حالة الأنظمة التعليمية المحلية.','Reported by the backend; not the status of local learning features.')));
     const capList=node('ul','bh-list');for(const key of api.capabilities){const li=node('li','bh-line bh-cap');const result=node('span','bh-result','—');li.append(node('span','',capLabels[key]),result);capList.append(li);caps[key]=result;}capPanel.append(capList);
-    const note=node('div','bh-note');note.append(node('strong','',t('التعلم المحلي مستقل','Local learning is independent')),node('p','',t('تعطل الخادم الجديد لا يوقف الدروس أو الامتحانات المحلية أو البيانات المحفوظة في المتصفح. تشغيل الشيفرة عبر Docker يحتاج Runner الخاص به. لا توجد مزامنة سحابية في هذه المرحلة.','A backend outage does not stop local lessons, exams or browser-stored data. Docker code execution still needs its own runner. Cloud sync is not implemented in this phase.')));capPanel.append(note);grid.append(panel,capPanel);root.append(grid);
+    const note=node('div','bh-note');note.append(node('strong','',t('التعلم المحلي مستقل','Local learning is independent')),node('p','',t('تعطل الخادم الجديد لا يوقف الدروس أو الامتحانات المحلية أو البيانات المحفوظة في المتصفح. تشغيل الشيفرة عبر Docker يحتاج Runner الخاص به. المزامنة التجريبية تخص علامات إكمال فصول Java واجتياز مختبراتها فقط.','A backend outage does not stop local lessons, exams or browser-stored data. Docker code execution still needs its own runner. The sync pilot covers Java chapter completion and lab passes only.')));capPanel.append(note);grid.append(panel,capPanel);root.append(grid);
   }
   function render(s) {
     const databaseState = api.resolveDatabaseState(s);
@@ -101,6 +101,8 @@
     }
     for(const [k,el] of Object.entries(caps)){const v=capability?.data[k];el.dataset.result=v===true?'ok':v===false?'off':'unknown';el.textContent=k==='database'
         ? (v===true?t('مفعّلة','Configured'):v===false?t('غير مفعّلة','Not configured'):'—')
+        : k==='cloudSync'
+        ? (v===true?t('متاحة','Available'):v===false?t('غير متاحة','Not available'):'—')
         : v===true?t('متاح','Available'):v===false?t('غير مفعّل','Not implemented'):'—';}
   }
   const monitor=api.createMonitor({full:!!root,onChange:render});

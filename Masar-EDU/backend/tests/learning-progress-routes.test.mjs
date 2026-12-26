@@ -79,6 +79,7 @@ async function setup(t, options = {}) {
   const app = await createApp(config, {
     ...(options.disabled ? {} : { auth }),
     ...(options.noRepository ? {} : { learningProgress: f.repository }),
+    ...(options.database ? { database: options.database } : {}),
   });
   t.after(async () => { await app.close(); auth.close(); });
   return { app, cookieA, cookieB, ...f };
@@ -222,7 +223,7 @@ test('learning provider/DB outages and malformed repository results fail closed 
   assert.equal((await get(app, cookieA)).statusCode, 200);
 });
 
-test('learning logout revokes further access and cloudSync remains disabled before integration', async t => {
+test('learning logout revokes further access and cloudSync is unavailable without a ready database', async t => {
   const { app, cookieA, calls } = await setup(t);
   assert.equal((await get(app, cookieA)).statusCode, 200);
   const out = await app.inject({
@@ -245,4 +246,26 @@ test('learning route retains sanitized rate-limit responses', async t => {
   const { app, cookieA } = await setup(t, { config: { RATE_LIMIT_MAX: '1' } });
   assert.equal((await get(app, cookieA)).statusCode, 200);
   assertError(await get(app, cookieA), 429, 'RATE_LIMITED');
+});
+
+test('cloudSync advertises the scoped pilot only with authentication, repository and ready database', async t => {
+  let state = 'checking';
+  const database = { start() {}, status: () => state, async close() {} };
+  const capability = async app => {
+    const result = await app.inject({ method: 'GET', url: '/api/v1/system/capabilities', headers: { host } });
+    assert.equal(result.statusCode, 200);
+    return result.json().cloudSync;
+  };
+  const full = await setup(t, { database });
+  assert.equal(await capability(full.app), false);
+  state = 'ready';
+  assert.equal(await capability(full.app), true);
+  const disabled = await setup(t, { database, disabled: true });
+  assert.equal(await capability(disabled.app), false);
+  const missing = await setup(t, { database, noRepository: true });
+  assert.equal(await capability(missing.app), false);
+  state = 'unavailable';
+  assert.equal(await capability(full.app), false);
+  state = 'ready';
+  assert.equal(await capability(full.app), true);
 });

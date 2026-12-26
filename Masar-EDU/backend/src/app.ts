@@ -52,7 +52,7 @@ export async function createApp(config: Readonly<Config>, options: { isReady?: (
     await app.register(swagger, { openapi: { info: { title: 'Masar EDU API', version: VERSION }, tags: [{ name: 'Health' }, { name: 'System' }, { name: 'Authentication' }] } });
     await app.register(swaggerUI, { routePrefix: '/docs', staticCSP: true, uiConfig: { docExpansion: 'list', deepLinking: false } });
   }
-  await app.register(systemRoutes, { isReady: () => ready && (options.isReady?.() ?? true), databaseStatus: () => options.database?.status() ?? 'disabled', authenticationEnabled: !!options.auth });
+  await app.register(systemRoutes, { isReady: () => ready && (options.isReady?.() ?? true), databaseStatus: () => options.database?.status() ?? 'disabled', authenticationEnabled: !!options.auth, learningProgressConfigured: !!options.learningProgress });
   await app.register(authRoutes, {
     frontendOrigin: config.frontendOrigin,
     ...(options.auth ? { service: options.auth } : {}),
