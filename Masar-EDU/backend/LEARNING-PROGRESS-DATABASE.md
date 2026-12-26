@@ -1,6 +1,7 @@
 # Phase 05.5 / Part B — learning progress database
 
-Candidate only; no public endpoint, frontend behavior or deployment in Part B.
+Part B established the database; Part C now adds the authenticated development API.
+No frontend behavior or deployment in either part.
 The source of truth for the API and synchronization semantics is
 ../LEARNING-SYNC-ARCHITECTURE.md. This implementation covers the bounded
 Java 1 pilot only (7 chapter flags, 8 lab flags), not exams, notes, code,
@@ -23,7 +24,7 @@ browser or untrusted caller. Its restricted grants and membership are checked.
 Direct provider API roles may not read or mutate the learning table.
 The user does not get an API that sets identity, revision, masks or timestamps.
 
-## Repository handoff for Part C
+## Repository and API handoff
 
 - runtime.learningProgress (available only when a database is configured)
 - createLearningProgressRepository(client).read(verifiedUserId)
@@ -33,11 +34,11 @@ The user does not get an API that sets identity, revision, masks or timestamps.
 - LearningProgressValidationError (400), LearningProgressConflictError (409),
   LearningProgressUnavailableError (503). These are repository-level error
   classes, not a replacement for the existing safe HTTP error handler.
-- MAX_LEARNING_PATCH_BYTES is the contract limit; enforce raw body bounds at
-  HTTP/backend and bridge in the next parts. Do not rely on the repository
+- MAX_LEARNING_PATCH_BYTES is the contract limit; raw body bounds are enforced at the backend in Part C and must also
+  be enforced at the bridge in Part D. Do not rely on the repository
   to validate wire length, HTTP methods or duplicate header handling.
-- Actual session verification, X-Masar-Expected-User assertion and safe
-  HTTP errors will be added in Part C. Only the identity derived from a
+- Part C adds actual session verification, X-Masar-Expected-User assertion
+  and safe HTTP errors on the two fixed routes. Only the identity derived from a
   verified session may be passed to this repository. Mask columns and
   timestamps never leave the repository projection.
 - SELECT on missing row is canonical empty rev 0; no write. No-op PATCH at
@@ -46,7 +47,7 @@ The user does not get an API that sets identity, revision, masks or timestamps.
   row in a single transaction, then uses atomic compare-and-swap on
   revision and base masks. A failed CAS rolls the transaction back. A
   successful batch advances revision once; 32-bit revision never wraps.
-- cloudSync remains false, and no frontend or endpoint is introduced yet.
+- cloudSync remains false; no frontend or bridge integration is introduced yet.
 
 ## Local checks, before any cloud work
 

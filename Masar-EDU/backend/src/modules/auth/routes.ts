@@ -9,6 +9,16 @@ import type { createAuthService } from './service.js';
 import { parseProfilePatch, type createProfileRepository } from '../../database/profile-repository.js';
 import type { createProfileDetailsRepository } from '../../database/profile-details-repository.js';
 import { parseAcademicPatch, academicPatchSchema, academicResponseSchema } from '../../database/profile-details-contract.js';
+import type { createLearningProgressRepository } from '../../database/learning-progress-repository.js';
+import {
+  MAX_LEARNING_PATCH_BYTES, normalizeLearningIdentity, parseLearningPatch,
+  LearningProgressConflictError, LearningProgressValidationError,
+} from '../../database/learning-progress-contract.js';
+import {
+  LEARNING_PROGRESS_PATH, EXPECTED_USER_HEADER, headerCount, parseExpectedUser,
+  learningHeaders, learningMutationHeaders, learningPatchSchema, learningResponseSchema,
+  projectLearningResponse,
+} from './learning-progress-http.js';
 
 import {
   AUTH_ATTEMPT_TTL_MS,
@@ -21,6 +31,7 @@ interface AuthRoutesOptions {
   service?: AuthService;
   profiles?: ReturnType<typeof createProfileRepository>;
   details?: ReturnType<typeof createProfileDetailsRepository>;
+  learningProgress?: ReturnType<typeof createLearningProgressRepository>;
   frontendOrigin: string;
 }
 
@@ -120,7 +131,7 @@ export async function authRoutes(
   app: FastifyInstance,
   options: AuthRoutesOptions
 ): Promise<void> {
-  const { service, profiles, details, frontendOrigin } = options;
+  const { service, profiles, details, learningProgress, frontendOrigin } = options;
 
   await app.register(cookie);
 
@@ -531,4 +542,99 @@ export async function authRoutes(
     } catch { httpError(503); }
   });
 
+
+  // Phase 05.5: account-scoped chapter and lab completion only.
+  // The expected-user header prevents a queued request from applying to a
+  // different current cookie/session. It is not the identity source.
+  function expectedLearningUser(request: FastifyRequest): string {
+    try { return parseExpectedUser(request.headers[EXPECTED_USER_HEADER], request.raw.rawHeaders); }
+    catch { httpError(400); }
+  }
+
+  async function learningGuard(request: FastifyRequest): Promise<void> {
+    // Fixed literal path, no query parameters, even if a parser would strip one.
+    if (request.raw.url !== LEARNING_PROGRESS_PATH) httpError(400);
+    expectedLearningUser(request);
+    const cookie = request.headers.cookie;
+    if (cookie && cookie.split(';').filter(part => part.trim().split('=', 1)[0]?.trim() === SESSION_COOKIE).length > 1) {
+      httpError(400);
+    }
+    if (request.method === 'GET') {
+      // GET is read-only and bodyless. Fastify does not parse GET bodies.
+      const length = request.headers['content-length'];
+      if ((length !== undefined && length !== '0') || request.headers['transfer-encoding'] !== undefined) httpError(400);
+    } else {
+      assertMutation(request, frontendOrigin);
+      for (const name of ['origin', 'x-masar-auth', 'content-type']) {
+        if (headerCount(request.raw.rawHeaders, name) !== 1) httpError(400);
+      }
+    }
+  }
+
+  async function requireLearningIdentity(request: FastifyRequest, reply: FastifyReply): Promise<string> {
+    const expected = expectedLearningUser(request);
+    const identity = await requireProfileIdentity(request, reply);
+    let verifiedId: string;
+    try { verifiedId = normalizeLearningIdentity(identity.id); }
+    catch { httpError(503); }
+    if (expected !== verifiedId) httpError(403);
+    // Only the independently verified identity is ever given to the repository.
+    return verifiedId;
+  }
+
+  function learningError(error: unknown): never {
+    if (error instanceof LearningProgressConflictError) httpError(409);
+    if (error instanceof LearningProgressValidationError) httpError(400);
+    // Includes a missing schema, DB disconnect, exhausted revision or invalid
+    // repository projection. Never return a false empty snapshot or raw error.
+    httpError(503);
+  }
+
+  app.get(LEARNING_PROGRESS_PATH, {
+    exposeHeadRoute: false,
+    onRequest: learningGuard,
+    schema: {
+      tags: ['Authentication'], querystring: emptyObject,
+      headers: learningHeaders, response: { 200: learningResponseSchema },
+    },
+  }, async (request, reply) => {
+    const userId = await requireLearningIdentity(request, reply);
+    if (!learningProgress) httpError(503);
+    try {
+      return projectLearningResponse(await learningProgress.read(userId), userId);
+    } catch (error) { learningError(error); }
+  });
+
+  app.patch(LEARNING_PROGRESS_PATH, {
+    onRequest: learningGuard,
+    bodyLimit: MAX_LEARNING_PATCH_BYTES,
+    schema: {
+      tags: ['Authentication'], querystring: emptyObject,
+      headers: learningMutationHeaders, body: learningPatchSchema,
+      response: { 200: learningResponseSchema },
+    },
+  }, async (request, reply) => {
+    const userId = await requireLearningIdentity(request, reply);
+    if (!learningProgress) httpError(503);
+    // Exact semantic validation (including duplicate item keys) before DB access.
+    let patch;
+    try { patch = parseLearningPatch(request.body); }
+    catch { httpError(400); }
+    try {
+      return projectLearningResponse(await learningProgress.update(userId, patch), userId, patch);
+    } catch (error) { learningError(error); }
+  });
+
+  // Do not expose Fastify's automatic HEAD handler or allow any other common
+  // HTTP method on this path. Reject before body parsing.
+  app.route({
+    method: ['HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'TRACE'],
+    url: LEARNING_PROGRESS_PATH,
+    schema: { hide: true },
+    onRequest: async (_request, reply) => {
+      reply.header('allow', 'GET, PATCH');
+      httpError(405);
+    },
+    handler: async () => { httpError(405); },
+  });
 }

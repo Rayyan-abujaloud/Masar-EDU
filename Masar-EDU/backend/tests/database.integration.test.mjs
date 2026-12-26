@@ -3,6 +3,9 @@
 
 import test from 'node:test';
 import { createProfileRepository } from '../build/database/profile-repository.js';
+import { createApp } from '../build/app.js';
+import { parseConfig } from '../build/config/env.js';
+import { createAuthService } from '../build/modules/auth/service.js';
 import { createLearningProgressRepository } from '../build/database/learning-progress-repository.js';
 import { LearningProgressConflictError, LearningProgressValidationError, LearningProgressUnavailableError, MAX_LEARNING_REVISION } from '../build/database/learning-progress-contract.js';
 import { createProfileDetailsRepository } from '../build/database/profile-details-repository.js';
@@ -667,6 +670,56 @@ test('real local PostgreSQL: catalog, migrations, restricted role and student pr
     assert.deepEqual(await learners.read(learnerB), b);
     assert.equal((await runtime`select * from masar.student_learning_progress`).length, 0);
     console.log('PASS: Learning account isolation, effective ACL, constraints and transaction-local identity');
+
+    // Real PostgreSQL through the real HTTP handlers, with only the OAuth
+    // provider mocked. No external services and no production credentials.
+    const auth = createAuthService({
+      async begin() {
+        return {
+          authorizationUrl: 'https://example.invalid/authorize',
+          async complete(code) {
+            const identity = { id: code === 'b' ? learnerB : learnerA, email: code + '@example.invalid' };
+            return { identity, async readIdentity() { return identity; }, async signOut() {} };
+          },
+        };
+      },
+    });
+    const session = async code => {
+      const attempt = await auth.begin();
+      return 'masar_auth_session=' + (await auth.complete(attempt.attemptId, code)).sessionId;
+    };
+    const cookieA = await session('a');
+    const cookieB = await session('b');
+    const api = await createApp(parseConfig({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }), {
+      auth, learningProgress: learners,
+    });
+    try {
+      const url = '/api/v1/auth/learning/progress';
+      const head = (cookie, id) => ({ host: '127.0.0.1:3001', cookie, 'x-masar-expected-user': id });
+      const mutation = (cookie, id, payload) => api.inject({
+        method: 'PATCH', url, payload,
+        headers: { ...head(cookie, id), origin: 'http://127.0.0.1:5500', 'x-masar-auth': '1', 'content-type': 'application/json' },
+      });
+      const loaded = await api.inject({ method: 'GET', url, headers: head(cookieA, learnerA) });
+      assert.equal(loaded.statusCode, 200, loaded.body);
+      assert.deepEqual(loaded.json(), merged);
+      const forbidden = await mutation(cookieB, learnerA, patch(5, chapter(1)));
+      assert.equal(forbidden.statusCode, 403);
+      assert.deepEqual(await learners.read(learnerA), merged);
+      assert.deepEqual(await learners.read(learnerB), b);
+      const changed = await mutation(cookieB, learnerB, patch(1, lab(1)));
+      assert.equal(changed.statusCode, 200, changed.body);
+      assert.deepEqual(changed.json(), { ...b, revision: 2, passedLabs: [1] });
+      const stale = await mutation(cookieB, learnerB, patch(1, chapter(2, false)));
+      assert.equal(stale.statusCode, 409);
+      assert.equal(stale.json().error.code, 'CONFLICT');
+      assert.deepEqual(await learners.read(learnerA), merged);
+      assert.deepEqual(await learners.read(learnerB), changed.json());
+      console.log('PASS: Real PostgreSQL through learning API, cookie swap isolation and HTTP 409');
+    } finally {
+      await api.close();
+    }
+
 
     // Verify transaction rollback and revision exhaustion without altering the schema.
     await assert.rejects(withIdentity(rollbackLearner, async tx => {
