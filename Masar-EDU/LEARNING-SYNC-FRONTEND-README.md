@@ -1,6 +1,6 @@
 # Phase 05.5 — frontend handoff (Mahmoud)
 
-Base: agreed Part A commit on feature/cloud-learning-sync.
+Base: Rayyan’s tested and pushed Part B/C backend handoff commit on feature/cloud-learning-sync.
 Branch: feature/cloud-learning-sync-frontend. PR into feature/cloud-learning-sync.
 API, server persistence and revision semantics are in LEARNING-SYNC-ARCHITECTURE.md.
 No cloud credentials, migration, deployment, release tag or platform redesign
@@ -153,8 +153,10 @@ No platform redesign, fake cloud mode, extra features or release/version edits.
 
 ## F. Handoff sequence
 
-After both teammates agree Part A, start frontend from its committed baseline
-using a no-track branch. Work against fixtures matching the exact API contract;
+After Rayyan finishes Parts B/C and pushes the locally tested backend handoff,
+Mahmoud starts frontend from that commit when available using a no-track
+branch. Work is sequential, with a shared ChatGPT account; no simultaneous
+work is required. Work against fixtures matching the exact API contract;
 do not modify backend or migration files in frontend PR. Coordinate shared CI
 files with Rayyan. Push frontend branch after tests/secret scan; PR into
 feature/cloud-learning-sync. Rayyan reviews combined integration, performs

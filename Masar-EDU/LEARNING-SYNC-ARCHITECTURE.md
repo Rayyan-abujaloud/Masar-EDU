@@ -4,7 +4,7 @@ Status: Part A / proposed implementation contract, based on v2.18.0
 (merge 8dd99a994b7cea92a5e701bb1f64ed7db247d616).
 Candidate: v2.19.0; do not bump or tag until integration approval.
 Integration branch: feature/cloud-learning-sync.
-Frontend branch: feature/cloud-learning-sync-frontend (from the agreed Part A commit).
+Frontend branch: feature/cloud-learning-sync-frontend (from Rayyan’s tested and pushed backend handoff commit).
 This document is a design handoff; it does not enable synchronization, change storage,
 run a migration, or deploy anything.
 
@@ -233,9 +233,11 @@ Rayyan: DB model/migration and API/repository, auth assertion, RLS and
 permission checks, local migration/concurrency tests and restore drill.
 Mahmoud: browser state and sync transport, bridge, adapter, legacy preview,
 account status UI and mock/isolated browser tests; follow frontend handoff.
-Both agree exact contract first, then work in parallel at same Part A commit
-on separate files. Coordinate any shared test/workflow/build edits before
-merging. Frontend PR targets feature/cloud-learning-sync, not main.
+The agreed Part A contract is shared, but work is sequential: Rayyan
+completes and tests Parts B/C, commits and pushes the backend handoff; Mahmoud
+starts Part D/E from that commit when available. They do not need simultaneous
+ChatGPT access or parallel work. Coordinate any shared test/workflow/build
+edits before merging. Frontend PR targets feature/cloud-learning-sync, not main.
 Rayyan integrates and verifies actual two-account/two-browser behavior against
 approved development services, including lost response, cookie swap and
 reload/offline, after local tests. Keep cloudSync false while only architecture,

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { pgSchema, text, integer, primaryKey, foreignKey, check, index, uuid, timestamp } from 'drizzle-orm/pg-core';
+import { pgSchema, text, integer, smallint, primaryKey, foreignKey, check, index, uuid, timestamp } from 'drizzle-orm/pg-core';
 export const masar = pgSchema('masar');
 export const schemaState = masar.table('schema_state', {
   id: integer('id').primaryKey(), version: integer('version').notNull(),
@@ -81,4 +81,17 @@ export const studentProfileDetails = masar.table('student_profile_details', {
   check('student_details_weekly_goal_minutes_valid', sql`${t.weeklyGoalMinutes} BETWEEN 0 AND 10080`),
   check('student_details_learning_format_valid', sql`${t.learningFormat} IN ('reading', 'practice', 'visual', 'mixed')`),
   check('student_details_preferred_languages_valid', sql`cardinality(${t.preferredLanguages}) <= 12 AND (cardinality(${t.preferredLanguages}) = 0 OR (array_ndims(${t.preferredLanguages}) = 1 AND array_lower(${t.preferredLanguages}, 1) = 1)) AND array_position(${t.preferredLanguages}, NULL) IS NULL AND ${t.preferredLanguages} <@ ARRAY['java', 'python', 'sql', 'javascript', 'typescript', 'html', 'css', 'c', 'cpp', 'csharp', 'php', 'go']::text[]`),
+]);
+
+export const studentLearningProgress = masar.table('student_learning_progress', {
+  userId: uuid('user_id').primaryKey().references(() => studentProfiles.userId, { onDelete: 'cascade' }),
+  revision: integer('revision').notNull().default(0),
+  completedChaptersMask: smallint('completed_chapters_mask').notNull().default(0),
+  passedLabsMask: smallint('passed_labs_mask').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+}, t => [
+  check('student_learning_revision_valid', sql`${t.revision} BETWEEN 0 AND 2147483647`),
+  check('student_learning_chapters_valid', sql`${t.completedChaptersMask} BETWEEN 0 AND 127`),
+  check('student_learning_labs_valid', sql`${t.passedLabsMask} BETWEEN 0 AND 255`),
 ]);
