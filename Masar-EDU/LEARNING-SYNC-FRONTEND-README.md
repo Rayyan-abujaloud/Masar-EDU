@@ -162,3 +162,27 @@ files with Rayyan. Push frontend branch after tests/secret scan; PR into
 feature/cloud-learning-sync. Rayyan reviews combined integration, performs
 cloud backup/restore and approved migration, verifies two actual test accounts,
 runs final tests, and handles version/tag only after approval.
+
+## G. Frontend integration verification
+
+The browser integration uses explicit scope tokens for chapter actions, the Java
+lab worker, practice scores and debounced navigation. Account metadata stays
+within the opaque IndexedDB record; legacy device records and analytics are
+separate. A held edit or worker response cannot change a newly activated scope.
+An auth transition invalidates other participating tabs using non-identifying
+BroadcastChannel messages; unsupported coordination or corrupt account storage
+blocks account writes. Unverified reloads display only the labelled device view.
+The account copy form requires a fresh verified server read, explicit selected
+true flags and server acknowledgement/observed state; no implicit migration.
+Local navigation metadata uses best-effort debounced/visibility saves; browsers
+can interrupt a pending write on abrupt close.
+
+Frontend tests (isolated, without cloud credentials):
+```
+node --test tests/test_learning_sync.cjs tests/test_learning_sync_adapter.cjs
+python tests/test_learning_sync_store.py
+python tests/test_learning_sync_ui.py
+python tests/test_account_ui.py
+```
+Run all existing Node and UI regression suites before the frontend PR. No
+migration or capability/version changes are included in frontend integration.

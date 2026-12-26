@@ -5,12 +5,11 @@
   const nextList = document.querySelector('[data-next-list]');
   function render() {
     const progress = loadProgress();
-    let daily = {}, passed = [];
+    let daily = {}, passed = readPassedLabs();
     try {
       daily = JSON.parse(localStorage.getItem(weekKey) || '{}') || {};
-      for (let n = 1; n <= 8; n++) if (localStorage.getItem('masar-java-lab-' + n) === 'passed') passed.push(n);
     } catch { /* No browser storage: show only known progress. */ }
-    document.querySelector('[data-dashboard-labs]').textContent = passed.length;
+    document.querySelector('[data-dashboard-labs]').textContent = ['checking','blocked'].includes(progressStatus())?'—':passed.length;
     const date = new Date();
     const days = Array.from({length:7}, (_,i) => {
       const day = new Date(date.getFullYear(),date.getMonth(),date.getDate()-6+i);
@@ -25,7 +24,7 @@
     };
     const total=days.reduce((sum,d)=>sum+d.ms,0), max=Math.max(60000,...days.map(d=>d.ms));
     document.querySelector('[data-week-total]').textContent=format(total);
-    document.querySelector('[data-week-note]').textContent=ui('يبدأ تسجيل النشاط اليومي من هذه النسخة.','Daily tracking starts with this version.');
+    document.querySelector('[data-week-note]').textContent=ui('وقت ونشاط الدراسة على هذا المتصفح فقط.','Study time and activity are device-local only.');
     chart.setAttribute('aria-label',ui('نشاط آخر سبعة أيام','Study activity over the last seven days'));
     chart.replaceChildren();
     for(const {day,ms} of days) {
@@ -37,6 +36,7 @@
       const bar=document.createElement('span'); bar.style.height=Math.max(2,ms/max*100)+'%'; bar.className=ms?'has-activity':'no-activity';
       track.append(bar); const caption=document.createElement('span'); caption.textContent=label; col.append(track,caption); chart.append(col);
     }
+    if(['checking','blocked'].includes(progressStatus())){nextList.textContent=ui('التقدّم غير متاح بعد.','Progress not yet available.');return;}
     const chapter=Array.from({length:7},(_,i)=>i+1).find(n=>!progress.done.includes(n));
     const lab=Array.from({length:8},(_,i)=>i+1).find(n=>!passed.includes(n));
     const tasks=[];
@@ -53,5 +53,6 @@
     }
   }
   render(); window.addEventListener('pageshow',render);
+  window.addEventListener('masar-progress-change',render);
   window.addEventListener('storage',event=>{if(!event.key||event.key===weekKey||event.key===storageKey||event.key.startsWith('masar-java-lab-'))render();});
 })();

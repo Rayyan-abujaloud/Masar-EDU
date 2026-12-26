@@ -815,3 +815,63 @@ test('academic bridge rejects malformed upstream data and sanitizes errors', asy
   assert.equal(response.status,401);
   assert.ok(!(await response.text()).includes('private provider error'));
 });
+
+const LEARNING = '/learning/progress';
+const LEARNER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const OTHER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const learning = {version:1,userId:LEARNER,revision:1,completedChapters:[1],passedLabs:[]};
+const completed = {baseRevision:0,changes:[{kind:'chapter',number:1,completed:true}]};
+const learnHeaders = {'x-masar-expected-user':LEARNER, cookie:'masar_auth_session='+SESSION};
+test('learning bridge forwards fixed path and only allowed identity assertion and session cookie', async t => {
+  const calls=[];
+  const port=await listen(t,async(req,res)=>{
+    let body=''; for await(const chunk of req)body+=chunk;
+    calls.push({url:req.url,method:req.method,headers:req.headers,body});
+    json(res,200,learning);
+  });
+  const base=await gateway(t,port);
+  const result=await fetch(base+PATH+LEARNING,{headers:{...learnHeaders,cookie:learnHeaders.cookie+'; masar_auth_attempt='+ATTEMPT+'; unrelated=secret',authorization:'secret','x-extra':'secret'}});
+  assert.equal(result.status,200);
+  assert.deepEqual(await result.json(),learning);
+  const updated=await fetch(base+PATH+LEARNING,{method:'PATCH',headers:{...mutationHeaders,...learnHeaders},body:JSON.stringify(completed)});
+  assert.equal(updated.status,200);
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].headers.cookie,learnHeaders.cookie);
+  assert.equal(calls[0].headers['x-masar-expected-user'],LEARNER);
+  assert.equal(calls[0].headers.authorization,undefined);
+  assert.equal(calls[0].headers['x-extra'],undefined);
+  assert.equal(calls[0].body,'');
+  assert.deepEqual(JSON.parse(calls[1].body),completed);
+});
+test('learning bridge rejects query, missing or duplicated assertion, body overrides and oversize before forwarding', async t=>{
+  let calls=0;
+  const port=await listen(t,(_req,res)=>{calls++;json(res,200,learning)});
+  const base=await gateway(t,port);
+  for(const [url,method,headers,body,status] of [
+    [LEARNING,'GET',{},undefined,400],[LEARNING+'?x=1','GET',learnHeaders,undefined,400],
+    [LEARNING,'GET',{...learnHeaders,'x-masar-expected-user':LEARNER.toUpperCase()},undefined,400],
+    [LEARNING,'GET',{...learnHeaders,'x-masar-expected-user':LEARNER+', '+LEARNER},undefined,400],
+    [LEARNING,'POST',learnHeaders,undefined,405],
+    [LEARNING,'PATCH',{...mutationHeaders,...learnHeaders},JSON.stringify({...completed,userId:OTHER}),400],
+    [LEARNING,'PATCH',{...mutationHeaders,...learnHeaders},JSON.stringify({...completed,changes:[{kind:'lab',number:1,completed:false}]}),400],
+    [LEARNING,'PATCH',{...mutationHeaders,...learnHeaders},JSON.stringify(completed)+' '.repeat(4097),413],
+    [LEARNING,'PATCH',{...mutationHeaders,...learnHeaders,origin:'https://example.invalid'},JSON.stringify(completed),403],
+  ]) assert.equal((await fetch(base+PATH+url,{method,headers,body})).status,status);
+  assert.equal(calls,0);
+});
+test('learning bridge preserves conflict and rejects wrong-account or noncanonical upstream data', async t=>{
+  let status=200,payload=learning;
+  const port=await listen(t,(_req,res)=>json(res,status,payload));
+  const base=await gateway(t,port);
+  for(const bad of [{...learning,userId:OTHER},{...learning,completedChapters:[2,1]},{...learning,private:'secret'}]){
+    payload=bad;
+    assert.equal((await fetch(base+PATH+LEARNING,{headers:learnHeaders})).status,503);
+  }
+  for(const code of [409,401,403,429,503]){
+    status=code;payload={private:'secret'};
+    const result=await fetch(base+PATH+LEARNING,{headers:learnHeaders});
+    assert.equal(result.status,code);
+    const text=await result.text();assert.ok(!text.includes('secret'));
+    if(code===409)assert.equal(JSON.parse(text).error.code,'CONFLICT');
+  }
+});
