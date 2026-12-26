@@ -54,3 +54,52 @@ test('adapter gates startup, isolates scoped writes, logout, pause, copy, and ex
   online=false;await p.recheck();assert.equal(p.status().mode,'device');assert.deepEqual([...p.read().done],[3,4]);
   assert(!JSON.stringify([...records]).includes(A));assert(!JSON.stringify(messages).includes(A));assert(!JSON.stringify(messages).includes(B));
 });
+test('another tab observing sign-in during scope activation does not restart the opted-in account',async()=>{
+  let session=null;
+  const records=new Map(),channels=[],messages=[];
+  const client={
+    async getSession(){return session?{status:'authenticated',user:{id:session,email:'fixture@example.invalid'}}:{status:'guest'};},
+    async getLearningProgress(id){assert.equal(id,session);return {version:1,userId:id,revision:0,completedChapters:[],passedLabs:[]};},
+    async updateLearningProgress(){assert.fail('no automatic upload');}
+  };
+  const store={async read(k){return structuredClone(records.get(k)||null);},async update(k,fn){const r=fn(structuredClone(records.get(k)||null));records.set(k,structuredClone(r));return structuredClone(r);}};
+  const locks=new Set();
+  const lock=async(k,fn)=>{if(locks.has(k))throw Object.assign(Error('locked'),{syncCode:'busy'});locks.add(k);try{return await fn();}finally{locks.delete(k);}};
+  class Channel extends EventTarget{
+    constructor(){super();channels.push(this);}
+    postMessage(data){messages.push(data);for(const c of channels){if(c!==this)setImmediate(()=>c.dispatchEvent(new MessageEvent('message',{data})));}}
+  }
+  function tab(){
+    const page=new EventTarget(),doc=new EventTarget();
+    doc.querySelector=s=>s.startsWith('[data-completion]')?{}:null;doc.hidden=false;
+    const module={...sync,createEngine:opts=>sync.createEngine({...opts,store,lock,hash:async id=>id===A?'a'.repeat(64):'b'.repeat(64)})};
+    const ctx={window:page,document:doc,location:{pathname:'/chapters/1/'},localStorage:{getItem:()=>null,setItem:()=>assert.fail('unexpected device write')},
+      BroadcastChannel:Channel,Event,structuredClone,setTimeout,clearTimeout,MasarLearningSync:module,masarLanguage:'en'};
+    page.MasarLearningSync=module;page.MasarAuthClient=client;
+    vm.runInNewContext(fs.readFileSync(require.resolve('../dist/learning-progress-adapter.js'),'utf8'),ctx);
+    return page.MasarProgress;
+  }
+  const b=tab();await b.ready();
+  assert.equal(b.status().status,'guest');
+  session=B;
+  const a=tab();await a.ready();
+  assert.equal(a.status().status,'device-only');
+  // Only the first tab is aware of the sign-in. Its opt-in wakes up the other tab.
+  const v=await a.enable();
+  assert.equal(v.status,'synced');const token=v.token;
+  await wait(()=>b.status().mode==='account');
+  await new Promise(r=>setImmediate(r));
+  assert.equal(a.status().token,token,'an observational sign-in must not invalidate the new account');
+  assert.equal(a.status().status,'synced');
+  assert.equal(b.status().mode,'account');
+  assert.deepEqual(messages,['scope-change']);
+  assert.equal(a.read().done.length,0);
+  assert.equal(b.read().done.length,0);
+  // A real change away from a verified identity still invalidates both tabs.
+  const old=a.capture();session=A;
+  await b.recheck();
+  await wait(()=>a.status().status==='device-only');
+  assert.equal(a.owns(old),false);
+  assert.equal(b.status().status,'device-only');
+  assert.deepEqual(messages,['scope-change','auth-end']);
+});

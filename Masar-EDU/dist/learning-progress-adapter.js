@@ -50,7 +50,11 @@
       const changed=prior&&(prior.status!==s.status||prior.user?.id!==s.user?.id);
       const recovered=!prior&&s.status==='authenticated'&&mode==='device'&&['unavailable','unverified'].includes(lastView.status);
       if((changed||recovered) && !suspended && !disposed) {
-        if(changed)broadcast('auth-end');
+        // A guest has no private account scope to revoke. Echoing an observed
+        // guest -> authenticated transition here can cancel the other tab's
+        // opt-in (and race its Web Lock). Explicit authStart/authEnd still
+        // announce login/logout; invalidate peers when a verified scope changes.
+        if(changed&&prior.status==='authenticated')broadcast('auth-end');
         if(mode!=='checking'){
           engine.invalidate('unverified');
           window.dispatchEvent(new Event('masar-auth-invalidate'));
@@ -132,7 +136,9 @@
     if (!session) { if(!activation&&!suspended)invalidate(); return; }
     if(suspended||disposed) return;
     if(prior && (prior.status!==session.status || prior.user?.id!==session.user?.id)) {
-      invalidate(); broadcast('auth-end'); void activate(true);
+      invalidate();
+      if(prior.status==='authenticated')broadcast('auth-end');
+      void activate(true);
     }
   }
   async function accountChange(key,fn,remote=false) {

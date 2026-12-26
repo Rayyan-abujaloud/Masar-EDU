@@ -205,3 +205,18 @@ test('legacy preview is bounded and never accesses unrelated data',()=>{
   assert.deepEqual(sync.previewLegacy(storage).chapters,[]);
   assert.equal(sync.previewLegacy(storage).chapterWarning,true);
 });
+test('cross-tab local-only updates preserve a confirmed status but new pending changes remain pending',async()=>{
+  const f=fixture(),[e,t]=await enabled(f);
+  const other=f.engine(),v=await other.activate();
+  await other.writeLocal({last:{path:'/chapters/4/',y:120},started:true},v.token);
+  const local=await e.reloadLocal(t);
+  assert.equal(local.status,'synced');
+  assert.deepEqual(local.local.last,{path:'/chapters/4/',y:120});
+  await other.queue([chapter(4)],v.token);
+  assert.equal((await e.reloadLocal(t)).status,'pending');
+  await other.flush(v.token);
+  assert.equal((await e.reloadLocal(t)).status,'cached');
+  assert.equal((await e.flush(t)).status,'synced');
+  await other.pause(v.token);
+  assert.equal((await e.reloadLocal(t)).status,'paused');
+});

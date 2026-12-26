@@ -263,6 +263,14 @@
         return publish(statusFor(s),s);
       } catch(e) { handle(s,e); throw new Error('Learning progress was not saved'); }
     }
+    function cleanLocalStatus(s) {
+      // A cross-tab local-only write is not a loss of server confirmation.
+      // Do not claim synchronization for a new revision or different flags
+      // until this tab has verified the server again.
+      if(current.status==='synced' && current.pendingCount===0 &&
+          JSON.stringify(current.confirmed)===JSON.stringify(s.record.confirmed)) return 'synced';
+      return current.status==='syncing'?'syncing':'cached';
+    }
     async function writeLocal(patch,token) {
       const s = requireScope(token);
       if (!patch || typeof patch !== 'object' || Array.isArray(patch) ||
@@ -272,12 +280,12 @@
         await commit(s,r => {
           r = existing(r); r.local = local({...r.local,...patch}); return r;
         });
-        return publish(statusFor(s,current.status==='synced'?'synced':current.status==='syncing'?'syncing':'cached'),s);
+        return publish(statusFor(s,cleanLocalStatus(s)),s);
       } catch(e) { handle(s,e); throw new Error('Learning progress was not saved'); }
     }
     async function reloadLocal(token) {
       const s = requireScope(token);
-      try { await refreshRecord(s); return publish(statusFor(s),s); }
+      try { await refreshRecord(s); return publish(statusFor(s,cleanLocalStatus(s)),s); }
       catch(e) { return handle(s,e); }
     }
     async function pause(token) {

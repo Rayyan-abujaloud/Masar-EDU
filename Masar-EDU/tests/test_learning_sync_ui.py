@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 from urllib.parse import urlparse
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright, expect, TimeoutError as PlaywrightTimeoutError
 
 dist = Path(__file__).resolve().parents[1] / 'dist'
 origin = 'http://127.0.0.1:5500'
@@ -94,7 +94,14 @@ with sync_playwright() as pw:
         page.goto(origin + path + '?lang=' + lang)
         page.wait_for_function("window.MasarProgress && MasarProgress.status().mode !== 'checking'")
     def await_view(page, status):
-        page.wait_for_function("(expected)=>MasarProgress.status().status===expected", arg=status)
+        try:
+            page.wait_for_function("(expected)=>MasarProgress.status().status===expected", arg=status)
+        except PlaywrightTimeoutError as error:
+            view = page.evaluate("""() => {
+                const {status,mode,enabled,pendingCount,paused} = MasarProgress.status();
+                return {status,mode,enabled,pendingCount,paused};
+            }""")
+            raise AssertionError(f"Expected {status} at {urlparse(page.url).path}; view={view}") from error
     def sync_card(page):
         return page.locator('#student-learning-sync')
 
@@ -200,6 +207,11 @@ with sync_playwright() as pw:
     page.get_by_role('button', name='Sign out', exact=True).click()
     other.wait_for_function("MasarProgress.status().mode==='device'")
     expect(other.locator('[data-mark]')).to_have_attribute('aria-pressed', 'false')
+    # The logout fixture must finish before replacing its shared cookie.
+    # Wait for both tabs' verified guest state, not just hidden private scope.
+    await_view(page, 'guest')
+    await_view(other, 'guest')
+    assert state['user'] is None
     state['user'] = B
     go(page, '/account/')
     sync_card(page).get_by_role('button', name='Enable chapter and lab sync').click()
