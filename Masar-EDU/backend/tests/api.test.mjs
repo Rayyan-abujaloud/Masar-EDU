@@ -17,7 +17,7 @@ test('all five real system endpoints', async t => {
   const status = await get(app, '/api/v1/system/status');
   assert.equal(status.statusCode, 200);
   assert.ok(Number.isInteger(status.json().uptimeSeconds));
-  assert.deepEqual((await get(app, '/api/v1/system/version')).json(), { application: 'Masar EDU', version: '2.18.0', apiVersion: 'v1' });
+  assert.deepEqual((await get(app, '/api/v1/system/version')).json(), { application: 'Masar EDU', version: '2.19.0', apiVersion: 'v1' });
   assert.deepEqual((await get(app, '/api/v1/system/capabilities')).json(), { backend: true, database: false, authentication: false, cloudSync: false, remoteExecution: false });
 });
 test('readiness false produces 503 but liveness stays 200', async t => {

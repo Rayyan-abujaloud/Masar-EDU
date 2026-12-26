@@ -2,7 +2,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { asc, eq } from 'drizzle-orm';
 import type { openDatabase } from './connection.js';
 import { schemaState, courses, chapters, concepts } from './schema.js';
-export const EXPECTED_SCHEMA_VERSION = 3;
+export const EXPECTED_SCHEMA_VERSION = 4;
 export function createCatalogRepository(client: ReturnType<typeof openDatabase>) {
   const db = drizzle(client);
   return {

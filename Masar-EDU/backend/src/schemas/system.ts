@@ -12,7 +12,7 @@ export const versionSchema = Type.Object({ application: text, version: text, api
 export const statusSchema = Type.Object({ status: Type.Literal('ok'), apiVersion: Type.Literal('v1'), uptimeSeconds: Type.Integer({ minimum: 0 }) }, strict);
 export const capabilitiesSchema = Type.Object({
   backend: Type.Literal(true), database: Type.Boolean(), authentication: Type.Boolean(),
-  cloudSync: Type.Literal(false), remoteExecution: Type.Literal(false),
+  cloudSync: Type.Boolean(), remoteExecution: Type.Literal(false),
 }, strict);
 export function routeSchema<T extends Record<number, object>>(tag: string, summary: string, response: T) {
     return { tags: [tag], summary, querystring: noQuery, response: { 400: errorSchema, 403: errorSchema, 429: errorSchema, 500: errorSchema, ...response } };

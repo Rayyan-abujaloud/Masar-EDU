@@ -23,7 +23,7 @@ function fixture(payload, status = 200) {
 test('client is inert until called and exposes only fixed operations', () => {
   const {api,calls} = fixture({});
   assert.ok(Object.isFrozen(api));
-  assert.deepEqual(Object.keys(api).sort(), ['exportAccountData','getProfile','getProfileDetails','getSession','logout','startGoogle','updateProfile','updateProfileDetails']);
+  assert.deepEqual(Object.keys(api).sort(), ['exportAccountData','getLearningProgress','getProfile','getProfileDetails','getSession','logout','startGoogle','updateLearningProgress','updateProfile','updateProfileDetails']);
   assert.equal(calls.length, 0);
 });
 test('verified, guest and disabled sessions expose only approved fields', async () => {
@@ -224,4 +224,58 @@ test('account export in progress cannot complete after logout is started', async
   await api.logout();
   release();
   await assert.rejects(pending,/Account session changed/);
+});
+
+const learningSnapshot = {version:1,userId:id,revision:2,completedChapters:[1,3],passedLabs:[2]};
+const learningPatch = {baseRevision:1,changes:[{kind:'chapter',number:3,completed:true}]};
+function learningFixture(value, status = 200, raw = false) {
+  const calls = [];
+  const api = createClient(async (path, options) => {
+    calls.push({path,options});
+    return new Response(raw ? value : JSON.stringify(value), {status,headers:{'content-type':'application/json'}});
+  });
+  return {api,calls};
+}
+test('learning client sends only fixed paths, expected identity and bounded canonical patch', async () => {
+  const {api,calls} = learningFixture(learningSnapshot);
+  assert.deepEqual(await api.getLearningProgress(id), learningSnapshot);
+  assert.deepEqual(await api.updateLearningProgress(id,learningPatch), learningSnapshot);
+  assert.deepEqual(calls.map(call => call.path), ['/api/v1/auth/learning/progress','/api/v1/auth/learning/progress']);
+  assert.deepEqual(calls[0].options.headers, {'X-Masar-Expected-User':id});
+  assert.equal(calls[0].options.body, undefined);
+  assert.deepEqual(calls[1].options.headers, {'Content-Type':'application/json','X-Masar-Auth':'1','X-Masar-Expected-User':id});
+  assert.deepEqual(JSON.parse(calls[1].options.body), learningPatch);
+  for (const bad of [{...learningPatch,userId:other},{baseRevision:'1',changes:learningPatch.changes},
+    {baseRevision:1,changes:[{kind:'lab',number:1,completed:false}]},
+    {baseRevision:1,changes:[...learningPatch.changes,...learningPatch.changes]}]) {
+    await assert.rejects(api.updateLearningProgress(id,bad), /Invalid learning progress update/);
+  }
+  await assert.rejects(api.getLearningProgress('invalid'), /Invalid learning identity/);
+  assert.equal(calls.length,2);
+});
+test('learning client fails closed on malformed snapshots, wrong account and uncertain PATCH', async () => {
+  for (const bad of [{...learningSnapshot,userId:other},{...learningSnapshot,completedChapters:[3,1]},
+    {...learningSnapshot,passedLabs:[1,1]},{...learningSnapshot,revision:'2'},{...learningSnapshot,private:'secret'}]) {
+    await assert.rejects(learningFixture(bad).api.getLearningProgress(id), /Invalid authentication response/);
+  }
+  await assert.rejects(learningFixture({...learningSnapshot,completedChapters:[1]}).api.updateLearningProgress(id,learningPatch));
+  await assert.rejects(learningFixture(JSON.stringify(learningSnapshot)+' '.repeat(4097),200,true).api.getLearningProgress(id));
+  for (const status of [401,403,409,429,503]) {
+    await assert.rejects(learningFixture({private:'secret'},status).api.getLearningProgress(id), e=>e.status===status&&!e.message.includes('secret'));
+  }
+});
+test('learning client discards requests completed after local logout or cancellation', async () => {
+  let release;
+  const api = createClient(async path => path.endsWith('/logout')
+    ? new Response(JSON.stringify({status:'guest',revocation:'confirmed'}),{status:200})
+    : await new Promise(resolve => { release=()=>resolve(new Response(JSON.stringify(learningSnapshot),{status:200,headers:{'content-type':'application/json'}})); }));
+  const pending=api.getLearningProgress(id);
+  await api.logout();
+  release();
+  await assert.rejects(pending,/Account session changed/);
+  const abort=new AbortController();
+  const cancelled=api.getLearningProgress(id,abort.signal);
+  abort.abort();
+  release();
+  await assert.rejects(cancelled,/Account session changed/);
 });

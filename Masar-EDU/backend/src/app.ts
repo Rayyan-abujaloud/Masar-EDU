@@ -12,10 +12,11 @@ import { authRoutes } from './modules/auth/routes.js';
 import type { createAuthService } from './modules/auth/service.js';
 import type { createProfileRepository } from './database/profile-repository.js';
 import type { createProfileDetailsRepository } from './database/profile-details-repository.js';
-export async function createApp(config: Readonly<Config>, options: { isReady?: () => boolean; database?: DatabaseHealth; auth?: ReturnType<typeof createAuthService>; profiles?: ReturnType<typeof createProfileRepository>; details?: ReturnType<typeof createProfileDetailsRepository> } = {}) {
+import type { createLearningProgressRepository } from './database/learning-progress-repository.js';
+export async function createApp(config: Readonly<Config>, options: { isReady?: () => boolean; database?: DatabaseHealth; auth?: ReturnType<typeof createAuthService>; profiles?: ReturnType<typeof createProfileRepository>; details?: ReturnType<typeof createProfileDetailsRepository>; learningProgress?: ReturnType<typeof createLearningProgressRepository> } = {}) {
   let ready = false;
   const app = Fastify({
-    logger: config.logLevel === 'silent' ? false : { level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] },
+    logger: config.logLevel === 'silent' ? false : { level: config.logLevel, redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-masar-expected-user"]', 'res.headers["set-cookie"]'] },
    logController: new LogController({
   disableRequestLogging: true,
 }),
@@ -51,12 +52,13 @@ export async function createApp(config: Readonly<Config>, options: { isReady?: (
     await app.register(swagger, { openapi: { info: { title: 'Masar EDU API', version: VERSION }, tags: [{ name: 'Health' }, { name: 'System' }, { name: 'Authentication' }] } });
     await app.register(swaggerUI, { routePrefix: '/docs', staticCSP: true, uiConfig: { docExpansion: 'list', deepLinking: false } });
   }
-  await app.register(systemRoutes, { isReady: () => ready && (options.isReady?.() ?? true), databaseStatus: () => options.database?.status() ?? 'disabled', authenticationEnabled: !!options.auth });
+  await app.register(systemRoutes, { isReady: () => ready && (options.isReady?.() ?? true), databaseStatus: () => options.database?.status() ?? 'disabled', authenticationEnabled: !!options.auth, learningProgressConfigured: !!options.learningProgress });
   await app.register(authRoutes, {
     frontendOrigin: config.frontendOrigin,
     ...(options.auth ? { service: options.auth } : {}),
     ...(options.profiles ? { profiles: options.profiles } : {}),
     ...(options.details ? { details: options.details } : {}),
+    ...(options.learningProgress ? { learningProgress: options.learningProgress } : {}),
   });
   return app;
 }

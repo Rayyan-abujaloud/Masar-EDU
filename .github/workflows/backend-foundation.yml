@@ -1,9 +1,9 @@
 name: Backend foundation
 on:
   push:
-    branches: [main, feature/backend-foundation, feature/backend-frontend-integration, feature/database-architecture, feature/database-frontend-integration, feature/authentication, feature/authentication-frontend, feature/student-profile, feature/student-profile-frontend]
+    branches: [main, feature/backend-foundation, feature/backend-frontend-integration, feature/database-architecture, feature/database-frontend-integration, feature/authentication, feature/authentication-frontend, feature/student-profile, feature/student-profile-frontend, feature/cloud-learning-sync, feature/cloud-learning-sync-frontend]
   pull_request:
-    branches: [main, feature/backend-foundation, feature/database-architecture, feature/authentication, feature/student-profile]
+    branches: [main, feature/backend-foundation, feature/database-architecture, feature/authentication, feature/student-profile, feature/cloud-learning-sync]
 permissions:
   contents: read
 jobs:
@@ -32,7 +32,7 @@ jobs:
           npm test
       - name: Legacy regressions and bridge
         working-directory: Masar-EDU
-        run: node --test tests/test_content_expansion.cjs tests/test_planner.cjs tests/test_adaptive.cjs tests/test_adaptive_polish.cjs tests/test_analytics.cjs tests/test_coding_engine.cjs tests/test_advanced_exam.cjs tests/test_guided_lab.cjs tests/test_backend_bridge.cjs tests/test_backend_client.cjs tests/test_auth_bridge.cjs tests/test_auth_client.cjs
+        run: node --test tests/test_content_expansion.cjs tests/test_planner.cjs tests/test_adaptive.cjs tests/test_adaptive_polish.cjs tests/test_analytics.cjs tests/test_coding_engine.cjs tests/test_advanced_exam.cjs tests/test_guided_lab.cjs tests/test_backend_bridge.cjs tests/test_backend_client.cjs tests/test_auth_bridge.cjs tests/test_auth_client.cjs tests/test_learning_sync.cjs tests/test_learning_sync_adapter.cjs
       - name: Docker development service
         working-directory: Masar-EDU
         run: |
@@ -59,7 +59,10 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Isolated account UI
         working-directory: Masar-EDU
-        run: python tests/test_account_ui.py
+        run: |
+          python tests/test_account_ui.py
+          python tests/test_learning_sync_store.py
+          python tests/test_learning_sync_ui.py
   database-integration:
     strategy:
       fail-fast: false

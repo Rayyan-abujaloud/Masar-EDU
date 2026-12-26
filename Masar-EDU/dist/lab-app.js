@@ -88,6 +88,7 @@ if(workspace){
     try { worker=new Worker('/java-worker.js'); }
     catch { stop();output('تعذّر فتح محرّر التنفيذ في هذا المتصفح.',true);return; }
     const activeWorker=worker;
+    const progress = window.MasarProgress, scope = progress?.capture();
     activeWorker.onmessage=({data})=>{
       if(worker!==activeWorker) return;
       stop();
@@ -99,7 +100,14 @@ if(workspace){
         if(data.cases.length)window.MasarAnalyticsEvents?.record("lab:"+workspace.dataset.javaLab,"lab",data.cases.filter(x=>x.pass).length,data.cases.length,Date.now(),{assisted:solutionViewed?true:null});
         output(first.error||first.actual||'لم يُنتج البرنامج أي مخرجات.',!first.pass);
         if(passed){
-          try { localStorage.setItem('masar-java-lab-'+workspace.dataset.javaLab,'passed'); } catch { /* Storage is optional. */ }
+          if(progress) {
+            void progress.passLab(Number(workspace.dataset.javaLab),scope).then(saved=>{
+              if(!saved)terminalStatus.textContent=ui('نجح الحل لكن لم يُحفظ اجتياز المختبر.','Code passed, but lab progress was not saved.');
+              else if(progress.owns(scope))terminalStatus.textContent=ui('تم حفظ اجتياز المختبر.','Lab completion saved locally.');
+            });
+          } else {
+            try { localStorage.setItem('masar-java-lab-'+workspace.dataset.javaLab,'passed'); } catch {}
+          }
         }
       }
     };

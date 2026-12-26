@@ -3,7 +3,10 @@
   'use strict';
   const exports = factory();
   if (typeof module === 'object' && module.exports) module.exports = exports;
-  else root.MasarAuthClient = exports.createClient();
+  else {
+    root.MasarAuthClient = exports.createClient();
+    root.MasarLearningContract = exports.learningContract;
+  }
 })(globalThis, function () {
   'use strict';
 
@@ -130,20 +133,106 @@
     return {userId:data.userId, ...normalized, createdAt:data.createdAt, updatedAt:data.updatedAt};
   }
 
+  // Fixed Phase 05.5 contract shared with the local bridge. No arbitrary paths,
+  // fields, identities in payloads, or raw snapshots passed into storage.
+  const learningLimit = 4096;
+  const learningMaxRevision = 2147483647;
+  const learningId = value => {
+    if (typeof value !== 'string' || value.length !== 36 || !uuid(value)) throw new Error('Invalid learning identity');
+    return value.toLowerCase();
+  };
+  const exact = (value, keys) => object(value) && Reflect.ownKeys(value).length === keys.length &&
+    keys.every(key => Object.hasOwn(value, key));
+  const revision = value => Number.isInteger(value) && value >= 0 && value <= learningMaxRevision;
+  function normalizeLearningPatch(value) {
+    const fail = () => { throw new Error('Invalid learning progress update'); };
+    if (!exact(value, ['baseRevision','changes']) || !revision(value.baseRevision) ||
+        !Array.isArray(value.changes) || value.changes.length < 1 || value.changes.length > 15) fail();
+    const seen = new Set();
+    const changes = [];
+    for (const item of value.changes) {
+      if (!exact(item, ['kind','number','completed']) ||
+          !['chapter','lab'].includes(item.kind) || !Number.isInteger(item.number) ||
+          item.number < 1 || item.number > (item.kind === 'chapter' ? 7 : 8) ||
+          typeof item.completed !== 'boolean' || (item.kind === 'lab' && !item.completed)) fail();
+      const key = item.kind + ':' + item.number;
+      if (seen.has(key)) fail();
+      seen.add(key);
+      changes.push({kind:item.kind,number:item.number,completed:item.completed});
+    }
+    return {baseRevision:value.baseRevision,changes};
+  }
+  function learningIds(value, maximum) {
+    if (!Array.isArray(value) || value.length > maximum) invalid();
+    const result = [];
+    for (const n of value) {
+      if (!Number.isInteger(n) || n < 1 || n > maximum || n <= (result.at(-1) ?? 0)) invalid();
+      result.push(n);
+    }
+    return result;
+  }
+  function projectLearningSnapshot(data, expectedId, patch) {
+    const id = learningId(expectedId);
+    if (!exact(data, ['version','userId','revision','completedChapters','passedLabs']) ||
+        data.version !== 1 || data.userId !== id || !revision(data.revision)) invalid();
+    const completedChapters = learningIds(data.completedChapters, 7);
+    const passedLabs = learningIds(data.passedLabs, 8);
+    if (patch) {
+      if (data.revision !== patch.baseRevision && data.revision !== patch.baseRevision + 1) invalid();
+      for (const change of patch.changes) {
+        if ((change.kind === 'chapter' ? completedChapters : passedLabs).includes(change.number) !== change.completed) invalid();
+      }
+    }
+    return {version:1,userId:id,revision:data.revision,completedChapters,passedLabs};
+  }
+  // Limit actual response bytes, not just a possibly absent Content-Length.
+  async function readLearningJson(response) {
+    if (response.status !== 200 || !response.headers?.get('content-type')?.match(/^application\/json(?:\s*;|$)/i) ||
+        !response.body?.getReader) invalid();
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder('utf-8', {fatal:true});
+    let size = 0, text = '';
+    try {
+      while (true) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > learningLimit) {
+          await reader.cancel().catch(() => {});
+          invalid();
+        }
+        text += decoder.decode(value, {stream:true});
+      }
+      text += decoder.decode();
+      return JSON.parse(text);
+    } catch {
+      await reader.cancel().catch(() => {});
+      invalid();
+    } finally { reader.releaseLock(); }
+  }
+
   function createClient(fetchImpl = (...args) => globalThis.fetch(...args)) {
     // Prevent a pending export from completing after this client starts logout.
     let logoutGeneration = 0;
-    async function request(path, method = 'GET', body = {}) {
+    async function request(path, method = 'GET', body = {}, expectedUser, externalSignal) {
+      const timeout = AbortSignal.timeout(12000);
       const options = {method, credentials:'same-origin', cache:'no-store',
-        redirect:'error', signal:AbortSignal.timeout(12000)};
+        redirect:'error', signal:externalSignal ? AbortSignal.any([timeout,externalSignal]) : timeout};
       if (method !== 'GET') {
         options.headers = {'Content-Type':'application/json','X-Masar-Auth':'1'};
         options.body = JSON.stringify(body);
+      }
+      if (expectedUser !== undefined) {
+        options.headers = {...options.headers, 'X-Masar-Expected-User':expectedUser};
+        if (options.body && new TextEncoder().encode(options.body).length > learningLimit) {
+          throw new Error('Invalid learning progress update');
+        }
       }
       let response;
       try { response = await fetchImpl(base + path, options); }
       catch { throw new Error('Authentication service unavailable'); }
       if (!response.ok) throw Object.assign(new Error('Authentication request failed'), {status:response.status});
+      if (expectedUser !== undefined) return readLearningJson(response);
       let data;
       try { data = await response.json(); } catch { invalid(); }
       if (!object(data)) invalid();
@@ -175,6 +264,19 @@
         requireIdentity(id);
         return projectAcademicDetails((await request('profile/details', 'PATCH', normalizeAcademicPatch(patch))).details, id);
       },
+      async getLearningProgress(id, signal) {
+        const expected = learningId(id), generation = logoutGeneration;
+        const data = await request('learning/progress', 'GET', undefined, expected, signal);
+        if (generation !== logoutGeneration || signal?.aborted) throw new Error('Account session changed');
+        return projectLearningSnapshot(data, expected);
+      },
+      async updateLearningProgress(id, input, signal) {
+        const expected = learningId(id), generation = logoutGeneration;
+        const patch = normalizeLearningPatch(input);
+        const data = await request('learning/progress', 'PATCH', patch, expected, signal);
+        if (generation !== logoutGeneration || signal?.aborted) throw new Error('Account session changed');
+        return projectLearningSnapshot(data, expected, patch);
+      },
       async exportAccountData(id) {
         requireIdentity(id);
         const generation = logoutGeneration;
@@ -203,5 +305,8 @@
   }
   return Object.freeze({ createClient, academicContract:Object.freeze({
     normalizePatch:normalizeAcademicPatch, projectDetails:projectAcademicDetails,
+  }), learningContract:Object.freeze({
+    maxBytes:learningLimit, maxRevision:learningMaxRevision, canonicalId:learningId,
+    isRevision:revision, normalizePatch:normalizeLearningPatch, projectSnapshot:projectLearningSnapshot,
   }) });
 });
