@@ -8,6 +8,7 @@
     (typeof masarLanguage !== 'undefined' && masarLanguage === 'en');
   const t = (ar, english) => en ? english : ar;
   const auth = window.MasarAuthClient;
+  const progressScope = window.MasarProgress;
   const labels = {
     guest: t('ضيف','Guest'), disabled: t('معطّل','Disabled'),
     authenticated: t('متصل','Signed in'), unavailable: t('غير متاح','Unavailable'),
@@ -50,15 +51,15 @@
     const progress = article.querySelector('a[href="/progress/"]');
     const info = article.querySelector('.lead');
     info.className = 'student-note';
-    info.textContent = t('تقدّمك محفوظ في هذا المتصفح ومشترك بين الحسابات التي تستخدمه. لا تتم مزامنته مع حساب Google.',
-      'Progress stays in this browser and is shared across its accounts. It is not synced to your Google account.');
+    info.textContent = t('التقدّم المحلي في هذا المتصفح مشترك بين الحسابات، ولا تتم مزامنته تلقائيًا.',
+      'Device-local study records are shared across accounts using this browser and are not synced automatically.');
     const details = element('div', '', 'student-local-copy');
     const title = element('h2', t('تقدّمي الدراسي','Learning progress'));
     title.id = 'student-progress-title';
     local.setAttribute('aria-labelledby', title.id);
     details.append(title, info);
-    if (typeof loadProgress === 'function' && typeof chapterCount !== 'undefined') {
-      const progressData = loadProgress();
+    if (typeof loadDeviceProgress === 'function' && typeof chapterCount !== 'undefined') {
+      const progressData = loadDeviceProgress();
       if (progressData.started && Array.isArray(progressData.done)) {
         details.append(element('p',t('فصول Java المكتملة على هذا الجهاز: ','Java chapters completed on this device: ') +
           progressData.done.length + ' / ' + chapterCount, 'student-local-summary'));
@@ -88,7 +89,7 @@
     return button;
   }
 
-  let busy = false, pending = false, operation = '';
+  let busy = false, pending = false, operation = '', authInvalidated = false;
   let identity = '', draft = null, syncEditor = null;
   let generation = 0, academicDraft = null, syncAcademic = null, syncExport = null, syncOverview = null;
   let accountBasic = null, accountDetails = null;
@@ -125,17 +126,20 @@
       feedback(t('جارٍ فتح صفحة تسجيل الدخول…','Opening sign-in…'));
       const url = await auth.startGoogle();
       redirecting = true;
+      progressScope?.authStart();
       try {
         location.assign(url);
         // Keep the button locked during navigation. If this document is still
         // active after the hand-off, release it so the user can retry.
         redirectTimer = window.setTimeout(() => {
           stopRedirect();
+          progressScope?.authEnd();
           feedback(t('تعذّر فتح صفحة تسجيل الدخول. حاول مجددًا.','Could not open sign-in. Try again.'), 'error');
           finish();
         }, 12000);
       } catch (error) {
         stopRedirect();
+        progressScope?.authEnd();
         throw error;
       }
     });
@@ -180,6 +184,7 @@
     panel.replaceChildren(view.card);
   }
   function anonymous(state, note = '', tone = 'info') {
+    if(state==='guest'||state==='disabled')progressScope?.observeSession({status:state});
     generation++;
     identity = '';
     draft = null; academicDraft = null;
@@ -209,6 +214,7 @@
   }
   function logout() {
     run('logout', async () => {
+      progressScope?.authStart();
       generation++;
       identity = '';
       draft = null; academicDraft = null;
@@ -221,6 +227,7 @@
           await check(t('تعذّر تأكيد إنهاء الجلسة لدى المزوّد.','Provider sign-out could not be confirmed.'), 'warning');
         } else anonymous(result.status, t('تم تسجيل الخروج.','Signed out.'), 'success');
       } catch { await check(t('تعذّر تأكيد تسجيل الخروج.','Could not confirm sign-out.'), 'warning'); }
+      finally { progressScope?.authEnd(); }
     });
   }
 
@@ -616,7 +623,9 @@
       ? {text:message.textContent, tone:message.dataset.tone} : null;
 
     try {
-      session = await auth.getSession();
+      session = await (progressScope ? progressScope.getSession() : auth.getSession());
+      if(token!==generation)return;
+      if(returned)progressScope?.authEnd();
       // A callback is only a UI hint. Consume it after the server session
       // responds, rather than losing it during a temporary network failure.
       callback = null;
@@ -632,6 +641,8 @@
         return;
       }
     } catch (error) {
+      if(token!==generation)return;
+      progressScope?.observeSession(null);
       anonymous('unavailable', note ? note + ' ' + problem(error) : problem(error), 'error');
       return;
     }
@@ -678,6 +689,7 @@
     }
   }
   function refresh(quiet = false) {
+    if (authInvalidated) return;
     if (busy || redirecting) {
       // Coalesce repeated restoration events into one follow-up check;
       // a session may have changed even during the current request.
@@ -686,6 +698,12 @@
     }
     run('check', () => check('', 'info', quiet), quiet);
   }
+  window.addEventListener('masar-auth-invalidate',()=>{
+    authInvalidated=true;generation++;identity='';draft=null;academicDraft=null;
+    accountBasic=accountDetails=null;syncAcademic=syncExport=syncOverview=null;
+    checking();feedback();
+  });
+  window.addEventListener('masar-auth-refresh',()=>{authInvalidated=false;refresh(true);});
   feedback();
   checking();
   refresh();
@@ -698,6 +716,7 @@
     if (!e.persisted) return;
     if (redirecting) {
       stopRedirect();
+      progressScope?.authEnd();
       pending = false;
       operation = '';
       lock(false);

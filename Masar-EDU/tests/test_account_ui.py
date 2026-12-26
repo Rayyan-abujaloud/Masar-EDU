@@ -36,7 +36,7 @@ def respond(route):
     if path == '/account/':
         html = (dist / 'account/index.html').read_text(encoding='utf8')
         return route.fulfill(content_type='text/html; charset=utf-8', body=html.replace('lang="ar"', 'lang="'+state['language']+'"', 1))
-    if path in ['/styles.css', '/learning.css', '/account.css', '/backend-health.css', '/app.js', '/auth-client.js', '/account-ui.js']:
+    if path in ['/styles.css', '/learning.css', '/account.css', '/backend-health.css', '/app.js', '/auth-client.js', '/account-ui.js', '/learning-sync-engine.js', '/learning-progress-adapter.js', '/learning-sync-ui.js']:
         return route.fulfill(path=dist / path[1:])
     if path == '/language.js':
         return route.fulfill(content_type='application/javascript', body='var masarLanguage=document.documentElement.lang;function ui(a,b){return a;}')

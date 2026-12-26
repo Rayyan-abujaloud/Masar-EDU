@@ -2,11 +2,13 @@
 
 const http = require('node:http');
 const { randomUUID } = require('node:crypto');
-const { academicContract } = require('./dist/auth-client.js');
+const { academicContract, learningContract } = require('./dist/auth-client.js');
 
 const ORIGIN = 'http://127.0.0.1:5500';
 const PREFIX = '/api/v1/auth';
 const DETAILS = PREFIX + '/profile/details';
+const LEARNING = PREFIX + '/learning/progress';
+const EXPECTED_USER = 'x-masar-expected-user';
 
 const ATTEMPT = 'masar_auth_attempt';
 const SESSION = 'masar_auth_session';
@@ -18,6 +20,7 @@ const ROUTES = new Map([
   [`${PREFIX}/logout`, 'POST'],
   [`${PREFIX}/profile`, ['GET', 'PATCH']],
   [DETAILS, ['GET', 'PATCH']],
+  [LEARNING, ['GET', 'PATCH']],
 ]);
 
 const CALLBACK_KEYS = new Map([
@@ -39,6 +42,7 @@ const ERRORS = new Map([
   [403, ['FORBIDDEN', 'Access denied']],
   [404, ['NOT_FOUND', 'Route not found']],
   [405, ['METHOD_NOT_ALLOWED', 'Method not allowed']],
+  [409, ['CONFLICT', 'Resource conflict']],
   [413, ['PAYLOAD_TOO_LARGE', 'Request too large']],
   [415, ['UNSUPPORTED_MEDIA_TYPE', 'JSON required']],
   [429, ['RATE_LIMITED', 'Too many requests']],
@@ -61,7 +65,7 @@ function allowedCookies(pathname) {
 
   if (
     pathname === `${PREFIX}/session` ||
-    pathname === `${PREFIX}/profile` || pathname === DETAILS
+    pathname === `${PREFIX}/profile` || pathname === DETAILS || pathname === LEARNING
   ) {
     return new Set([SESSION]);
   }
@@ -244,6 +248,11 @@ function validMutationPayload(pathname, payload) {
 
   const keys = Object.keys(payload);
 
+  if (pathname === LEARNING) {
+    try { learningContract.normalizePatch(payload); return true; }
+    catch { return false; }
+  }
+
   if (pathname === DETAILS) {
     try { academicContract.normalizePatch(payload); return true; }
     catch { return false; }
@@ -273,7 +282,7 @@ function validMutationPayload(pathname, payload) {
   return true;
 }
 
-function validateSuccess(pathname, payload) {
+function validateSuccess(pathname, payload, expectedUser, learningPatch) {
   if (
     !payload ||
     typeof payload !== 'object' ||
@@ -329,6 +338,10 @@ function validateSuccess(pathname, payload) {
         revocation: payload.revocation,
       };
     }
+  }
+
+  if (pathname === LEARNING) {
+    return learningContract.projectSnapshot(payload, expectedUser, learningPatch);
   }
 
   if (pathname === DETAILS) {
@@ -469,6 +482,8 @@ function createAuthBridge({
 
     let target;
     let cookies;
+    let expectedUser;
+    let learningPatch;
 
     try {
       if (pathname === `${PREFIX}/callback`) {
@@ -485,12 +500,22 @@ function createAuthBridge({
         req.headers.cookie,
         pathname
       );
+      if (pathname === LEARNING) {
+        const raw = req.headers[EXPECTED_USER];
+        let count = 0;
+        for (let i = 0; i < req.rawHeaders.length; i += 2) {
+          if (req.rawHeaders[i].toLowerCase() === EXPECTED_USER) count++;
+        }
+        expectedUser = learningContract.canonicalId(raw);
+        if (count !== 1 || raw !== expectedUser) throw new Error('Invalid account assertion');
+      }
     } catch {
       fail(400);
       return true;
     }
 
-    const bodyLimit = pathname === DETAILS ? 8192 : 1024;
+    const bodyLimit = pathname === LEARNING ? learningContract.maxBytes : pathname === DETAILS ? 8192 : 1024;
+    const responseLimit = pathname === LEARNING ? Math.min(maxBytes, learningContract.maxBytes) : maxBytes;
     const length = req.headers['content-length'];
 
     if (
@@ -502,6 +527,12 @@ function createAuthBridge({
       )
     ) {
       fail(400);
+      return true;
+    }
+
+    if (pathname === LEARNING && mutation && typeof length === 'string' &&
+        /^\d+$/.test(length) && Number(length) > bodyLimit) {
+      fail(413);
       return true;
     }
 
@@ -563,6 +594,7 @@ function createAuthBridge({
       if (cookies) {
         headers.Cookie = cookies;
       }
+      if (pathname === LEARNING) headers['X-Masar-Expected-User'] = expectedUser;
 
       if (mutation) {
         headers.Origin = ORIGIN;
@@ -590,7 +622,7 @@ function createAuthBridge({
           incoming.on('data', chunk => {
             bytes += chunk.length;
 
-            if (bytes > maxBytes) {
+            if (bytes > responseLimit) {
               unavailable();
               incoming.destroy();
               return;
@@ -657,7 +689,7 @@ function createAuthBridge({
 
               const safe = validateSuccess(
                 pathname,
-                payload
+                payload, expectedUser, learningPatch
               );
 
               if (finish()) {
@@ -723,7 +755,10 @@ function createAuthBridge({
           throw new Error('Invalid mutation body');
         }
 
-        forward(JSON.stringify(payload));
+        if (pathname === LEARNING) {
+          learningPatch = learningContract.normalizePatch(payload);
+          forward(JSON.stringify(learningPatch));
+        } else forward(JSON.stringify(payload));
       } catch {
         if (finish()) fail(400);
       }

@@ -322,3 +322,6 @@ html[lang=ar] a.dashboard-course-row>svg{transform:rotate(180deg)}
 .dashboard-v2 .home-features{margin-top:22px}
 @media(max-width:720px){.sidebar-toggle,.nav-section{display:none}.approved .sidebar-inner{padding-block:12px;gap:8px}.dashboard-v2 .dashboard-lower{gap:16px}.dashboard-v2 .dashboard-stats>div{padding:9px 7px}}
 @media(max-width:600px){.dashboard-v2 .dashboard-lower{grid-template-columns:minmax(0,1fr)}.dashboard-v2 .dashboard-stats{font-size:13px}.dashboard-v2 .resume-card{padding:12px}.dashboard-course-row{padding:10px 8px;gap:8px}.dashboard-course-icon{width:28px;height:28px}.dashboard-course-name strong{font-size:13px}.dashboard-v2 .dashboard-hero{margin-bottom:20px}}
+
+.learning-scope-note,.learning-scope-feedback{font-size:.85rem;line-height:1.65;color:var(--muted,#aaa);margin:.75rem 0;}
+.learning-scope-feedback:empty{display:none}.learning-scope-feedback{color:var(--text,#eee);}

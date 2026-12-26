@@ -4,7 +4,7 @@ const chapterCount = 7;
 const chapterPaths = Array.from({length:chapterCount}, (_, i) => '/chapters/' + (i + 1) + '/');
 const learningPath = /^\/(?:chapters\/[1-7]|labs\/[1-8]|exam\/java(?:\/practice)?)\/$/;
 
-function loadProgress() {
+function loadDeviceProgress() {
   try {
     const stored = localStorage.getItem(storageKey);
     const data = JSON.parse(stored || '{}');
@@ -22,13 +22,43 @@ function loadProgress() {
   return {done:[],score:null,last:null,started:false};
 }
 
+const progressScope = window.MasarProgress;
+function loadProgress() { return progressScope ? progressScope.read() : loadDeviceProgress(); }
+function readPassedLabs() {
+  if (progressScope) return progressScope.read().passed;
+  const passed=[];
+  try { for(let n=1;n<=8;n++) if(localStorage.getItem('masar-java-lab-'+n)==='passed')passed.push(n); } catch {}
+  return passed;
+}
 let state = loadProgress();
-function updateProgress(change) {
+if(progressScope&&!document.getElementById('student-account')) {
+  const container=document.querySelector('.dashboard-overview')||document.querySelector('#main');
+  if(container) {
+    const scopeNotice=document.createElement('p');scopeNotice.dataset.progressScope='';scopeNotice.className='learning-scope-note';
+    scopeNotice.setAttribute('role','status');
+    const feedback=document.createElement('p');feedback.dataset.progressFeedback='';feedback.className='learning-scope-feedback';feedback.setAttribute('role','status');
+    if(container.matches('.dashboard-overview'))container.append(scopeNotice,feedback);
+    else container.append(scopeNotice,feedback);
+  }
+}
+function guestChange(change) {
   let stored;
-  try { stored = localStorage.getItem(storageKey); } catch { /* Retain in-memory progress. */ }
-  if (stored) state = loadProgress();
+  try { stored = localStorage.getItem(storageKey); } catch {}
+  if (stored) state = loadDeviceProgress();
   change(state);
-  try { localStorage.setItem(storageKey,JSON.stringify(state)); } catch { /* Browser storage is optional. */ }
+  try { localStorage.setItem(storageKey,JSON.stringify(state)); } catch {}
+}
+function progressStatus() { return progressScope?.status().mode || 'device'; }
+function refreshScopeNotice() {
+  const notice=document.querySelector('[data-progress-scope]');
+  if(!notice)return;
+  const v=progressScope?.status();
+  const label = v?.mode==='checking' ? ui('جارٍ التحقق من نطاق التقدّم…','Checking progress scope…') :
+    v?.mode==='blocked' ? ui('تقدّم الحساب غير متاح. لا تُحفظ تغييرات في النطاق المشترك.','Account progress unavailable. Changes will not be saved to shared storage.') :
+    v?.mode==='account' ? ui('تقدّم حسابك: الفصول والمختبرات فقط.','Account progress: chapters and labs only.') +
+      (v.paused?ui(' المزامنة متوقفة مؤقتًا.',' Sync paused.'):v.pendingCount?ui(' تغييرات محلية بانتظار المزامنة.',' Local changes pending sync.'):v.status==='synced'?ui(' تمت المزامنة.',' Synchronized.'):ui(' نسخة محلية؛ تحقق من حالة المزامنة في حسابي.',' Local account copy; check sync status in Account.')) :
+    ui('تقدّم هذا المتصفح، مشترك بين الحسابات.','Device-local progress, shared across accounts.');
+  notice.textContent=label;
 }
 
 function lessonName(path) {
@@ -57,18 +87,20 @@ function resumeTarget() {
 
 function displayProgress() {
   const percent = Math.round(state.done.length / chapterCount * 100);
+  const unresolved=['checking','blocked'].includes(progressStatus());
+  refreshScopeNotice();
   const resume = resumeTarget();
-  document.querySelectorAll('[data-enrolled]').forEach(node => {node.textContent = state.started ? '1' : '0';});
-  document.querySelectorAll('[data-lessons]').forEach(node => {node.textContent = String(state.done.length);});
+  document.querySelectorAll('[data-enrolled]').forEach(node => {node.textContent = unresolved ? '—' : state.started ? '1' : '0';});
+  document.querySelectorAll('[data-lessons]').forEach(node => {node.textContent = unresolved ? '—' : String(state.done.length);});
   const currentChapter = chapterPaths.indexOf(state.last?.path) + 1;
   document.querySelectorAll('[data-chapter-status]').forEach(node => {
     const n = Number(node.dataset.chapterStatus);
     const complete = state.done.includes(n);
-    node.textContent = ui(complete ? 'مكتمل' : n === currentChapter ? 'قيد الدراسة' : 'لم يبدأ');
+    node.textContent = unresolved ? '—' : ui(complete ? 'مكتمل' : n === currentChapter ? 'قيد الدراسة' : 'لم يبدأ');
     node.classList.toggle('complete',complete);
     node.classList.toggle('is-current',!complete && n === currentChapter);
   });
-  document.querySelectorAll('[data-percent]').forEach(node => {node.textContent = percent + '%';});
+  document.querySelectorAll('[data-percent]').forEach(node => {node.textContent = unresolved ? '—' : percent + '%';});
   document.querySelectorAll('[data-meter]').forEach(meter => {
     meter.setAttribute('aria-valuenow',percent);
     meter.querySelector('i').style.width = percent + '%';
@@ -105,81 +137,90 @@ function displayProgress() {
     node.textContent = state.score === null ? ui('لم تُقدّم الاختبار الشامل بعد.')
       : ui('نتيجة آخر محاولة مكتملة: '+state.score+' من 12.', 'Last completed exam: '+state.score+' of 12.');
   });
+  const labs=readPassedLabs();
+  document.querySelectorAll('[data-lab-tag]').forEach(node=>{
+    const done=labs.includes(Number(node.dataset.labTag));
+    node.classList.toggle('done',done);
+    node.setAttribute('aria-label',unresolved?ui('قيد التحقق','Checking'):done?ui('مختبر مجتاز','Lab passed'):ui('مختبر غير مجتاز','Lab not passed'));
+    node.textContent='LAB '+String(node.dataset.labTag).padStart(2,'0')+(done?' ✓':'');
+  });
   const labProgress = document.querySelector('[data-lab-progress]');
   if (labProgress) {
-    let passed = 0;
-    try {
-      for (let n = 1; n <= 8; n++) {
-        if (localStorage.getItem('masar-java-lab-' + n) === 'passed') passed++;
-      }
-    } catch { /* Saved progress is optional when storage is disabled. */ }
-    labProgress.textContent = passed ? ui('المختبرات المجتازة: '+passed+' من 8.', 'Labs passed: '+passed+' of 8.') : ui('لم تُنجز أي مختبر بعد.');
+    const passed=readPassedLabs().length;
+    labProgress.textContent = unresolved ? '—' : passed ? ui('المختبرات المجتازة: '+passed+' من 8.', 'Labs passed: '+passed+' of 8.') : ui('لم تُنجز أي مختبر بعد.');
   }
 }
 
 const activePath = location.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
 if (learningPath.test(activePath)) {
-  const restoring = new URLSearchParams(location.search).get('resume') === '1' && state.last?.path === activePath;
-  const initialY = restoring ? state.last.y : 0;
-  updateProgress(data => {data.last = {path:activePath,y:initialY};data.started = true;});
-  if (initialY) {
-    window.addEventListener('load', () => window.scrollTo({top:initialY,behavior:'instant'}), {once:true});
-  }
-  let positionTimer;
+  let positionTimer, pendingPosition=null;
   function savePosition() {
-    updateProgress(data => {
-      if (data.last?.path === activePath) data.last.y = Math.round(window.scrollY);
-    });
-  }
-  window.addEventListener('scroll', () => {
     clearTimeout(positionTimer);
-    positionTimer = setTimeout(savePosition,180);
-  }, {passive:true});
-  window.addEventListener('pagehide',savePosition);
+    const value=pendingPosition;pendingPosition=null;
+    if(!value)return;
+    if(progressScope) {
+      if(progressScope.owns(value.key))void progressScope.writeLocal({last:{path:activePath,y:value.y},started:true},value.key);
+    } else guestChange(data=>{if(data.last?.path===activePath)data.last.y=value.y;});
+  }
+  function enter() {
+    const key=progressScope?.capture();
+    if(progressScope&&!key)return;
+    state=loadProgress();
+    const restoring=new URLSearchParams(location.search).get('resume')==='1'&&state.last?.path===activePath;
+    const y=restoring?state.last.y:0;
+    if(progressScope)void progressScope.writeLocal({last:{path:activePath,y},started:true},key);
+    else guestChange(data=>{data.last={path:activePath,y};data.started=true;});
+    if(y) {
+      const restore=()=>{if(!progressScope||progressScope.owns(key))window.scrollTo({top:y,behavior:'instant'});};
+      if(document.readyState==='complete')restore();else window.addEventListener('load',restore,{once:true});
+    }
+  }
+  if(progressScope)void progressScope.ready().then(enter);else enter();
+  window.addEventListener('scroll',()=>{
+    const key=progressScope?.capture();
+    if(progressScope&&!key)return;
+    pendingPosition={key,y:Math.max(0,Math.min(1000000,Math.round(window.scrollY)))};
+    clearTimeout(positionTimer);positionTimer=setTimeout(savePosition,180);
+  },{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)savePosition();});
+  window.addEventListener('pagehide',savePosition,{capture:true});
 }
-
 const mark = document.querySelector('[data-mark]');
+let marking=false;
 function refreshMark() {
-  if (!mark) return;
-  const completed = state.done.includes(Number(mark.dataset.mark));
+  if(!mark)return;
+  const completed=state.done.includes(Number(mark.dataset.mark));
+  mark.disabled=marking||['checking','blocked'].includes(progressStatus());
   mark.setAttribute('aria-pressed',String(completed));
-  mark.textContent = ui(completed ? '✓ الفصل مكتمل' : 'تحديد الفصل كمكتمل');
+  mark.textContent=ui(completed?'✓ الفصل مكتمل':'تحديد الفصل كمكتمل');
 }
-if (mark) {
-  mark.addEventListener('click',() => {
-    const n = Number(mark.dataset.mark);
-    updateProgress(data => {
-      data.done = data.done.includes(n) ? data.done.filter(item => item !== n) : [...data.done,n];
-    });
-    refreshMark();
-    displayProgress();
+function refreshProgress() {
+  state=loadProgress();refreshMark();displayProgress();
+  const n=chapterPaths.indexOf(state.last?.path)+1;
+  const suggested=n&&!state.done.includes(n)?n:chapterPaths.findIndex(path=>path===resumeTarget().path)+1||
+    chapterPaths.findIndex((_,i)=>!state.done.includes(i+1))+1;
+  if(suggested) {
+    const unit=document.querySelector('.unit-list [data-chapter-status="'+suggested+'"]')?.closest('details');
+    if(unit&&!unit.dataset.progressOpened){unit.open=true;unit.dataset.progressOpened='1';}
+  }
+}
+if(mark) {
+  mark.addEventListener('click',async()=>{
+    if(marking)return;
+    const n=Number(mark.dataset.mark),completed=!state.done.includes(n);
+    marking=true;refreshMark();
+    try {
+      if(progressScope)await progressScope.setChapter(n,completed,progressScope.capture());
+      else guestChange(data=>{data.done=completed?[...new Set([...data.done,n])]:data.done.filter(x=>x!==n);});
+    } finally {marking=false;refreshProgress();}
   });
-  refreshMark();
 }
-window.addEventListener('storage',event => {
-  if (event.key === storageKey || event.key === null || event.key?.startsWith('masar-java-lab-')) {
-    state = loadProgress();
-    refreshMark();
-    displayProgress();
-  }
+window.addEventListener('masar-progress-change',refreshProgress);
+window.addEventListener('storage',event=>{
+  if(!progressScope&&(event.key===storageKey||event.key===null||event.key?.startsWith('masar-java-lab-')))refreshProgress();
 });
-window.addEventListener('pageshow',event => {
-  if (event.persisted) {
-    state = loadProgress();
-    refreshMark();
-    displayProgress();
-  }
-});
-displayProgress();
-const lastChapter = chapterPaths.indexOf(state.last?.path) + 1;
-const suggestedChapter = lastChapter && !state.done.includes(lastChapter)
-  ? lastChapter
-  : chapterPaths.findIndex(path => path === resumeTarget().path) + 1
-    || chapterPaths.findIndex((_,index) => !state.done.includes(index+1)) + 1;
-if (suggestedChapter) {
-  const unit = document.querySelector('.unit-list [data-chapter-status="'+suggestedChapter+'"]')?.closest('details');
-  if (unit) unit.open = true;
-}
+window.addEventListener('pageshow',event=>{if(event.persisted)refreshProgress();});
+refreshProgress();
 const sidebarToggle=document.querySelector('[data-sidebar-toggle]');
 if(sidebarToggle){
   const key='masar-sidebar-compact-v2', mobile=window.matchMedia('(max-width:720px)');
@@ -280,7 +321,10 @@ if(quiz){
     score.hidden=false;
     score.textContent=ui('النتيجة '+total+' من '+fields.length+'. أجبت عن '+answered+' من '+fields.length+'.',
       'Score: '+total+' of '+fields.length+'. Answered '+answered+' of '+fields.length+'.');
-    if(answered===fields.length) updateProgress(data => {data.score=total;});
+    if(answered===fields.length) {
+      if(progressScope)void progressScope.writeLocal({score:total,started:true},progressScope.capture());
+      else guestChange(data=>{data.score=total;});
+    }
     score.focus();
   });
   quiz.addEventListener('reset',()=>{
